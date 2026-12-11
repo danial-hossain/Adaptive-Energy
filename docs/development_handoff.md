@@ -1645,7 +1645,15 @@ Known limits: model-written general explanations can be wrong; only direct recog
   **1,231 passed, 32 failed, 3 warnings** in 324.89s. Failures are the known
   local artifact-dependent split, benchmark, and checkpoint tests; the
   previously recorded MCP comparison failure is absent.
-- **Known issues / next bounded task:** the hosted agent HTTP 500 from the
-  prior Render check is still unresolved, and the live site has not yet been
-  checked against this dashboard build. Commit and push, then hard-refresh
-  Render after redeploy and capture the live dashboard at 1440px and 1920px.
+- Commit `754a01e` was pushed to `master`; Render served its expected JS/CSS
+  assets after redeploy. Hard-refreshed live screenshots are
+  `docs/screenshots/dashboard_live_1440.png` and
+  `docs/screenshots/dashboard_live_1920.png`. The live chart showed local
+  `Asia/Dhaka` ticks and the bundled background loaded at both widths.
+- Live `/api/assistant/status` returned HTTP 200 with Gemini available, but a
+  real simple question through `/api/agent/chat` still returned HTTP 500. No
+  agent answer was produced. The frontend mock verified the suggested prompt
+  and approval-card interaction, but does not establish hosted agent health.
+- **Known issues / next bounded task:** hosted agent HTTP 500 remains
+  unresolved. Inspect the Render backend traceback/deployment logs, fix the
+  cause, and repeat the live agent question and approval flow.
