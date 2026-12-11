@@ -15,10 +15,14 @@
   `$env:PLAYWRIGHT_BASE_URL='http://127.0.0.1:8001'; .\.venv\Scripts\python.exe -m pytest frontend\tests\test_loading_theme_playwright.py -q`
   — **5 passed** with throttled loading checks on `/`, `/about`, and `/docs`.
 - Captured all 13 routes at 1440x960 and 1920x1080 under
-  `docs/screenshots/theme/`. The public Render redeploy and its requested
-  cold-start loading screenshot are pending after push.
-- **Next bounded task:** push these changes, verify the Render redeploy, then
-  capture `docs/screenshots/live/loading_state.png` from the live service.
+  `docs/screenshots/theme/`. After pushing `e3c6113` and `e7f6b04`, verified
+  Render served the rebuilt `index-CAy9SI8H.js` bundle. The same 5 Playwright
+  checks passed against the live URL. Captured
+  `docs/screenshots/live/loading_state.png` from `/about` before the app bundle
+  ran; the dusk image loaded, the loader remained visible, and a stale saved
+  `light` preference was ignored.
+- **Release status:** deployed and verified on Render. No remaining work in
+  this UI task.
 
 ## National AI Builders final readiness — closeout rerun (2026-12-12)
 
