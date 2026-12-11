@@ -56,6 +56,7 @@ class DROControllerConfig:
     demand_stress_multiplier: float
     renewable_scarcity_multiplier: float
     random_seed: int
+    solver_backend: str = "scipy_highs"
 
 
 def load_dro_controller_config(path=None) -> DROControllerConfig:
@@ -146,6 +147,7 @@ class DistributionallyRobustMPCController(BaselineController):
             terminal_inventory_value_usd_per_kwh_dc=self.config.terminal_inventory_value_usd_per_kwh_dc,
             power_balance_tolerance_kw=self.config.power_balance_tolerance_kw,
             allow_curtailment=self.config.allow_curtailment,
+            solver_backend=self.config.solver_backend,
         )
 
         self._history: dict[str, Any] = {}

@@ -2,6 +2,7 @@ version: 1
 horizon_hours: 24
 time_step_hours: 1.0
 solver_method: "highs"
+solver_backend: "scipy_highs"
 alpha: 0.95
 risk_aversion_lambda: 1.0
 num_scenarios: 5

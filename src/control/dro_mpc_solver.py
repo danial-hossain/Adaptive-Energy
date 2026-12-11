@@ -38,6 +38,11 @@ class DROSolverConfig:
     terminal_inventory_value_usd_per_kwh_dc: float = 0.14736842105263157
     power_balance_tolerance_kw: float = 1e-4
     allow_curtailment: bool = True
+    solver_backend: str = "scipy_highs"
+
+    def __post_init__(self):
+        if self.solver_backend not in {"scipy_highs", "cvxpy_clarabel"}:
+            raise ValueError("solver_backend must be 'scipy_highs' or 'cvxpy_clarabel'")
 
 
 @dataclass(frozen=True)
@@ -260,15 +265,27 @@ def solve_dro_mpc_linear_program(
         b_ub[row_idx] = 0.0
 
     # Solve using HiGHS
-    res = linprog(
-        c=c_obj,
-        A_ub=a_ub,
-        b_ub=b_ub,
-        A_eq=a_eq,
-        b_eq=b_eq,
-        bounds=bounds,
-        method=dro_config.solver_method,
-    )
+    if dro_config.solver_backend == "cvxpy_clarabel":
+        from src.control.cvxpy_solvers import solve_linear_program_cvxpy
+
+        res = solve_linear_program_cvxpy(
+            c=c_obj,
+            a_eq=a_eq,
+            b_eq=b_eq,
+            a_ub=a_ub,
+            b_ub=b_ub,
+            bounds=bounds,
+        )
+    else:
+        res = linprog(
+            c=c_obj,
+            A_ub=a_ub,
+            b_ub=b_ub,
+            A_eq=a_eq,
+            b_eq=b_eq,
+            bounds=bounds,
+            method=dro_config.solver_method,
+        )
 
     solve_time = time.perf_counter() - start_time
 
@@ -365,15 +382,30 @@ def solve_dro_mpc_linear_program(
     a_ub_inner[0, num_scenarios:] = 1.0
     b_ub_inner = np.array([epsilon])
 
-    inner_adv = linprog(
-        c=c_inner,
-        A_ub=a_ub_inner,
-        b_ub=b_ub_inner,
-        A_eq=a_eq_inner,
-        b_eq=b_eq_inner,
-        bounds=[(0.0, 1.0) for _ in range(num_scenarios)] + [(0.0, 1.0) for _ in range(2 * num_scenarios)],
-        method="highs",
-    )
+    if dro_config.solver_backend == "cvxpy_clarabel":
+        from src.control.cvxpy_solvers import solve_linear_program_cvxpy
+
+        inner_adv = solve_linear_program_cvxpy(
+            c=c_inner,
+            a_ub=a_ub_inner,
+            b_ub=b_ub_inner,
+            a_eq=a_eq_inner,
+            b_eq=b_eq_inner,
+            bounds=[(0.0, 1.0) for _ in range(3 * num_scenarios)],
+        )
+    else:
+        inner_adv = linprog(
+            c=c_inner,
+            A_ub=a_ub_inner,
+            b_ub=b_ub_inner,
+            A_eq=a_eq_inner,
+            b_eq=b_eq_inner,
+            bounds=(
+                [(0.0, 1.0) for _ in range(num_scenarios)]
+                + [(0.0, 1.0) for _ in range(2 * num_scenarios)]
+            ),
+            method="highs",
+        )
     if inner_adv.success:
         adversarial_q = [float(x) for x in inner_adv.x[:num_scenarios]]
     else:

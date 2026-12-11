@@ -1,5 +1,35 @@
 # Development Handoff
 
+## National AI Builders final readiness — Part 3 (2026-12-11)
+
+- Added optional CVXPY/Clarabel backends for the existing CVaR-MPC and DRO-MPC
+  LPs, retaining SciPy HiGHS as the default. CVXPY-to-HiGHS equivalence tests
+  passed for both formulations, including DRO's adversarial secondary LP.
+- Added a separately installed PyTorch Geometric GCN encoder with the
+  existing forecasting encoder's tensor shape contract; shape and gradient
+  tests passed.
+- Added an optional random-initialized Hugging Face PatchTST CPU baseline and
+  ran it on the project synthetic scenario. The chronological 70/15/15 run
+  selected epoch 3 and reported test MAE/RMSE 97.26/122.39 kW versus seasonal
+  persistence at 39.98/63.23 kW. This is synthetic and one small run only.
+- Confirmed PPO training uses Stable-Baselines3 in `src/rl/training.py` and
+  the optional `requirements-rl-training.txt` pin.
+- **Partial:** no meta-policy learner, MCP tool, Smart Control integration,
+  or held-out meta-selector evaluation was implemented. The existing
+  selector remains rule-based. No controller benchmark results were inferred
+  from missing split/checkpoint artifacts.
+- Focused test command:
+  `.\.venv\Scripts\python.exe -m pytest tests/test_cvxpy_solvers.py tests/test_pyg_encoder.py tests/test_hf_forecasting_baseline.py -q -p no:cacheprovider`
+  — included with the adaptive-selector and risk-math checks, the combined
+  command `.\.venv\Scripts\python.exe -m pytest tests/test_cvxpy_solvers.py tests/test_pyg_encoder.py tests/test_hf_forecasting_baseline.py tests/test_adaptive_policy_selector.py tests/test_cvar_math.py tests/test_dro_math.py -q -p no:cacheprovider`
+  passed **54 tests** (24 upstream PyG deprecation warnings). The checkpoint-
+  dependent controller tests still fail **5** times because the local
+  GNN-Transformer checkpoint is absent; these IDs are present in
+  `docs/test_baseline_failures.txt`.
+- **Next bounded task:** Part 4, implement the optional Streamlit/Plotly
+  warehouse dashboard and document orchestration status without promoting
+  unverified integrations to live claims.
+
 ## National AI Builders final readiness — Part 2 (2026-12-11)
 
 - Added NOAA ISD acquisition, station discovery, parsing, canonical weather

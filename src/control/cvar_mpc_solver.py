@@ -28,6 +28,7 @@ class CVaRSolverConfig:
     terminal_inventory_value_usd_per_kwh_dc: float = 0.14736842105263157
     power_balance_tolerance_kw: float = 1e-4
     allow_curtailment: bool = True
+    solver_backend: str = "scipy_highs"
 
     def __post_init__(self):
         a = finite_number(self.alpha, "alpha")
@@ -42,6 +43,8 @@ class CVaRSolverConfig:
 
         if self.solver_method != "highs":
             raise ValueError("solver_method must be 'highs'")
+        if self.solver_backend not in {"scipy_highs", "cvxpy_clarabel"}:
+            raise ValueError("solver_backend must be 'scipy_highs' or 'cvxpy_clarabel'")
 
 
 @dataclass(frozen=True)
@@ -281,15 +284,27 @@ def solve_cvar_mpc_linear_program(
         b_ub[s_idx] = -v_term * e_0
 
     # 4. Solve with HiGHS
-    res = linprog(
-        c=c_obj,
-        A_eq=a_eq,
-        b_eq=b_eq,
-        A_ub=a_ub,
-        b_ub=b_ub,
-        bounds=bounds,
-        method=cvar_config.solver_method,
-    )
+    if cvar_config.solver_backend == "cvxpy_clarabel":
+        from src.control.cvxpy_solvers import solve_linear_program_cvxpy
+
+        res = solve_linear_program_cvxpy(
+            c=c_obj,
+            a_eq=a_eq,
+            b_eq=b_eq,
+            a_ub=a_ub,
+            b_ub=b_ub,
+            bounds=bounds,
+        )
+    else:
+        res = linprog(
+            c=c_obj,
+            A_eq=a_eq,
+            b_eq=b_eq,
+            A_ub=a_ub,
+            b_ub=b_ub,
+            bounds=bounds,
+            method=cvar_config.solver_method,
+        )
     solve_duration = time.perf_counter() - start_time
 
     if not res.success or res.x is None:
