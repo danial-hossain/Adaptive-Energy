@@ -8,19 +8,22 @@
   synthetic fixture ran successfully through the existing code.
 - Phase 15 added `search_project_docs` and deterministic rolling conversation
   memory. Live Qwen 2.5 3B answered one general question and a live planning
-  question; llama3.2:3b was not installed. MiniLM later indexed 1,394 chunks
-  and a live query returned three project-document references.
+  question. A follow-up check confirmed `llama3.2:3b` is installed; Qwen and
+  Llama answered the same battery-SOC question successfully. MiniLM later
+  indexed 1,394 chunks and a live query returned three project-document
+  references.
 - Phase 16 added `requirements-render.txt` and changed Render to
   `adaptive-energy-brain-aeb`; the hosted dependency profile resolved.
-- Phase 17 Docker CLI was present but Docker Desktop/Linux engine unavailable,
-  so n8n remained partial. FastAPI `/webhooks/n8n` authentication was verified
-  with a TestClient request.
-- Final full Python suite: **1,226 passed, 32 failed, 3 warnings**.
+- Phase 17 initially could not start because Docker Desktop was unavailable.
+  The follow-up ran n8n 2.9.4 locally: the upload webhook returned HTTP 200 and
+  completed a 24-hour synthetic simulation (`7551108d469c43ada4299770930a8fcc`).
+  The test copy omitted SMTP and was unpublished afterward.
+- Final full Python suite: **1,226 passed, 32 failed, 5 warnings**.
   The remaining failures correspond to the original 33 missing Colab
   artifact cases except the MCP test that was fixed by adding the real
   document-search tool. No new failure is outside the baseline list.
-- Frontend tests: **12 passed**. Frontend production build succeeded.
-- Live screenshot captures: dashboard, battery, assistant, docs, Swagger, and
+- Frontend tests: **13 passed**. Frontend production build succeeded.
+- Live screenshot captures: refreshed local-time dashboard, battery, assistant, docs, Swagger, and
   pending agent approval. The pending live approval action
   `a7219505ec784002a19254ff55ff410f` was approved and wrote
   `results/agent_runs/d3ef9eea47f84f4ea8f1e17f8f95793f.json`.
@@ -81,7 +84,9 @@ Focused Phase 7 command:
 
 ## Local smoke results
 
-- `ollama list` showed the already-installed `qwen2.5:3b`; no model was pulled.
+- `ollama list` showed the installed `qwen2.5:3b` and `llama3.2:3b`; no model
+  was pulled. The same battery-SOC question received successful answers from
+  both models.
 - Dashboard API and Vite frontend returned HTTP 200 on loopback. Assistant
   status reported Ollama available, configured model `qwen2.5:3b`, and 15 MCP
   tool definitions. A live assistant question returned a concise answer from
@@ -93,20 +98,25 @@ Focused Phase 7 command:
 - An MCP stdio client initialized the documented server command and listed all
   15 tools without import warnings.
 - Captured Dashboard, Battery, and AI Agent screenshots in `docs/screenshots/`.
-- No Gemini API call, Sentence Transformers download, external tunnel,
-  Streamable HTTP listener, Render deployment, Docker, or n8n service was run.
+- A real Gemini assistant question and a real Gemini agent question both
+  succeeded with configured model `gemini-2.5-flash`; PydanticAI warned that it
+  routes to `gemini-3.5-flash-lite`. No key value was printed or committed.
+- No external tunnel or Render deployment was used. The live n8n test did not
+  send email; see `docs/n8n_live_run.md`.
 
 ## Known limitations and full local demo
 
-- The laptop lacks the Colab benchmark splits/checkpoints; therefore 33
+- The laptop lacks the Colab benchmark splits/checkpoints; therefore 32
   baseline artifact-dependent Python tests remain unavailable. Existing GNN
   held-out metrics remain from the documented study. The new tree-baseline
   artifact is synthetic and is not directly comparable to that study.
-- No Gemini key is configured; Gemini remains optional. Sentence Transformers
+- Gemini is optional; the real local checks are recorded above. The currently
+  configured Gemini model emits a deprecation warning. Sentence Transformers
   tests use a fake embedder to avoid downloads. CVaR/DRO/adaptive benchmark
   artifacts and user-selected measurement data are not present locally.
-- n8n and public tunnels are examples only. Do not expose real user data or
-  credentials. The Battery screenshot honestly shows the no-dataset state.
+- The n8n email workflow still needs SMTP and Header Auth credentials; public
+  tunnels remain examples only. Do not expose real user data or credentials.
+  The Battery screenshot honestly shows the no-dataset state.
 
 Start the full local demo from the project root in two PowerShell terminals
 (install assistant dependencies once; start Ollama with the model already

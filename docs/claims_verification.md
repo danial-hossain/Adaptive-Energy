@@ -2,17 +2,17 @@
 
 “Verified live” means exercised against a running local service or generated
 from an actual local run. Unit tests and static configuration checks alone do
-not count. No hosted deployment or cloud tunnel was used. Gemini remains
-unverified because the ignored `.env` had no nonempty `GEMINI_API_KEY` during
-this run.
+not count. No hosted deployment or cloud tunnel was used. A real Gemini
+assistant request and a real Gemini agent request both succeeded; no key value
+was printed or committed.
 
 | Technology / feature | Implemented | File path | Test name / evidence | Verified live | How to demo |
 |---|---|---|---|---|---|
 | Ollama provider | yes | `src/assistant/ollama_service.py` | `tests/test_ollama_assistant.py::test_ollama_chat_contract_and_history` | yes | Run Ollama locally and ask a question in AI Agent. |
 | Qwen2.5:3b | yes | `.env.example`, `src/assistant/ollama_service.py` | Live same-question check: “What does battery state of charge (SOC) mean in an energy storage system?” Answer described the stored/available share of capacity (including a 50% example). | yes | Select `qwen2.5:3b` in the local Ollama assistant. |
 | Llama3.2:3b | yes | `src/assistant/ollama_service.py` | Same live question as Qwen; answer described SOC as the battery capacity available for use, ranging from 0% to 100%. | yes | Select `llama3.2:3b` in the local Ollama assistant. |
-| Gemini provider | partial | `src/assistant/gemini_service.py` | `tests/test_ollama_assistant.py::test_explicit_gemini_selection_uses_gemini` (mocked); no real call because `GEMINI_API_KEY` was not nonempty in `.env` or the process environment. | no | Configure a server-side `GEMINI_API_KEY`, then select Gemini. |
-| PydanticAI agent | yes | `src/assistant/agent.py` | `tests/test_agent.py`; live Ollama `/api/agent/chat` plus approval. Gemini agent call was blocked by the missing configured key. | yes (Ollama) | Ask the planning question from README, then approve the pending simulation. |
+| Gemini provider | yes | `src/assistant/gemini_service.py` | Live assistant question: “What does a battery's state of charge (SOC) percentage indicate?” Gemini described SOC as stored energy relative to total capacity and compared it to a fuel gauge. Configured model `gemini-2.5-flash` returned success; PydanticAI warned that it routes to `gemini-3.5-flash-lite`. | yes | Configure a server-side `GEMINI_API_KEY` and select Gemini. |
+| PydanticAI agent | yes | `src/assistant/agent.py` | `tests/test_agent.py`; live Ollama `/api/agent/chat` plus approval; live Gemini agent question: “In one sentence, what does battery state of charge tell an energy operator?” Gemini described the stored and discharge-ready fraction of total capacity. | yes (Ollama and Gemini) | Ask the planning question from README, then approve the pending simulation. |
 | MCP server | yes | `src/assistant/mcp_server.py` | `tests/test_mcp_server.py::test_mcp_tools_registration`; stdio/HTTP server and 16-tool registry verified | yes | Run the documented MCP stdio client command or Streamable HTTP on port 8765. |
 | MCP `search_project_docs` | yes | `src/assistant/mcp_server.py` | `tests/test_agentic_rag_memory.py::test_document_search_uses_registered_mcp_tool_fallback`; live MiniLM query | yes | Call `search_project_docs` with a project question; hosted builds use BM25 fallback. |
 | MCP `get_system_overview` | yes | `src/assistant/mcp_server.py` | `test_mcp_system_overview` | no | Call `get_system_overview` from an MCP client. |

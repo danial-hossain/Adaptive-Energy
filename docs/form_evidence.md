@@ -13,7 +13,7 @@
 | Embeddings/RAG | `src/assistant/rag.py`; real 1,394-chunk MiniLM ingestion; `tests/test_rag.py` |
 | Agentic RAG | `search_project_docs` in `src/assistant/mcp_server.py`; `tests/test_agentic_rag_memory.py` |
 | Tunneling | `scripts/tunnel.ps1`; `scripts/tunnel.sh`; `docs/tunnel.md` |
-| LLMs used | Same live question (“What does battery state of charge (SOC) mean in an energy storage system?”) answered by Qwen2.5:3b and Llama3.2:3b through Ollama. Qwen described the stored/available share of capacity; Llama described available capacity and its 0–100% range. Gemini assistant/agent calls were not made because `.env` and the process environment had no nonempty `GEMINI_API_KEY`; no key value was printed or committed. |
+| LLMs used | Same live question (“What does battery state of charge (SOC) mean in an energy storage system?”) answered by Qwen2.5:3b and Llama3.2:3b through Ollama. Also made a live Gemini assistant call asking what SOC indicates and a Gemini agent question asking what SOC tells an energy operator; both succeeded with configured model `gemini-2.5-flash` (SDK warned it routes to `gemini-3.5-flash-lite`). No API key value was printed or committed. |
 | Prompt usage | `docs/prompt_library.md`; `AGENT_INSTRUCTIONS` in `src/assistant/agent.py` |
 | Token optimization | `src/assistant/memory.py`; `docs/token_optimization.md`; measured 9,978→7,052 characters |
 | RAG techniques | Contextual headers, heading chunking, 0.95 cosine dedup, hybrid vector/BM25 in `src/assistant/rag.py` |

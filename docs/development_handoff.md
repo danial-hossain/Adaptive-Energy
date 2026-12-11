@@ -1526,9 +1526,12 @@ Known limits: model-written general explanations can be wrong; only direct recog
   run `7551108d469c43ada4299770930a8fcc`. The temporary test workflow was
   unpublished; it omitted SMTP notification and did not use uploaded records.
   See `docs/n8n_live_run.md`.
-- Gemini assistant and agent requests remain unverified: the ignored `.env`
-  and process environment had no nonempty `GEMINI_API_KEY`. No key was printed
-  or committed.
+- A real Gemini assistant request (“What does a battery's state of charge
+  (SOC) percentage indicate?”) and a real Gemini agent request (“In one
+  sentence, what does battery state of charge tell an energy operator?”) both
+  succeeded with configured model `gemini-2.5-flash`. PydanticAI warned that
+  this deprecated model routes to `gemini-3.5-flash-lite`. No key value was
+  printed or committed.
 - Focused Python command:
   `.\.venv\Scripts\python.exe -m pytest tests\test_dashboard_overview.py tests\test_dashboard_opsd.py -q -p no:cacheprovider`
   — **6 passed**. Frontend `npm test --prefix frontend` — **13 passed**;
@@ -1539,7 +1542,6 @@ Known limits: model-written general explanations can be wrong; only direct recog
   `docs/test_baseline_failures.txt`; the previously recorded MCP comparison
   failure is no longer present, and no new failure was observed.
 - **Known issues / next bounded task:** the 32 artifact-dependent baseline
-  failures remain, Gemini needs a configured nonempty key, and the complete
-  n8n email workflow still needs SMTP and Header Auth credentials. After those
-  are supplied, verify the Gemini assistant and agent calls and the full
-  credentialed n8n notification path.
+  failures remain, and the complete n8n email workflow still needs SMTP and
+  Header Auth credentials. Review the Gemini model deprecation notice before
+  the next provider/model configuration update.
