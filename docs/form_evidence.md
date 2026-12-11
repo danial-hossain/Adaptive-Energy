@@ -13,19 +13,19 @@
 | Embeddings/RAG | `src/assistant/rag.py`; real 1,394-chunk MiniLM ingestion; `tests/test_rag.py` |
 | Agentic RAG | `search_project_docs` in `src/assistant/mcp_server.py`; `tests/test_agentic_rag_memory.py` |
 | Tunneling | `scripts/tunnel.ps1`; `scripts/tunnel.sh`; `docs/tunnel.md` |
-| LLMs used | Same live SOC question answered by Qwen2.5:3b and Llama3.2:3b through Ollama. Live Render Gemini assistant call succeeded. The exact Gemini planning request returned the safe error fallback on six attempts; a separate Gemini agent simulation request and approval succeeded for a one-hour synthetic `zero_action` run. A live MCP `get_system_overview` agent request also succeeded. Local planning checks are recorded separately. No key value was printed or committed. |
+| LLMs used | Same live SOC question answered by Qwen2.5:3b and Llama3.2:3b through Ollama. Live Render Gemini assistant call succeeded. After `ba1936c`, the exact Gemini planning request ran three times: two successful responses using published benchmark tools and one `partial` response with `ModelUnavailableError`; no `run_simulation` call occurred. A separate Gemini agent simulation request and approval succeeded for a one-hour synthetic `zero_action` run. No key value was printed or committed. |
 | Prompt usage | `docs/prompt_library.md`; `AGENT_INSTRUCTIONS` in `src/assistant/agent.py` |
 | Token optimization | `src/assistant/memory.py`; `docs/token_optimization.md`; measured 9,978→7,052 characters |
 | RAG techniques | Contextual headers, heading chunking, 0.95 cosine dedup, hybrid vector/BM25 in `src/assistant/rag.py` |
 | MCP servers/tools | `src/assistant/mcp_server.py`; 16 registered tools including `search_project_docs`; `docs/mcp_server.md` |
 | MCP transports | stdio and Streamable HTTP in `src/assistant/mcp_server.py`; live HTTP listener on port 8765 |
 | MCP client/framework | PydanticAI `src/assistant/agent.py`; `tests/test_agent.py` |
-| Evaluation | `docs/claims_verification.md`; `docs/test_baseline_failures.txt`; full suite: 1,234 passed, 32 recorded-baseline failures, 3 warnings; no new failures |
+| Evaluation | `docs/claims_verification.md`; `docs/test_baseline_failures.txt`; latest full suite: 1,235 passed, 32 failures, 3 warnings. All 32 failing test IDs are in the recorded baseline (33 failures); no new failures. Frontend: 18 tests passed and production build succeeded. |
 | Guardrails | Approval gate in `src/assistant/agent.py`; loopback Ollama guard; MCP 168-hour/60-second simulation limits |
 | Workflow automation | Previous live local n8n webhook run (`7551108d469c43ada4299770930a8fcc`) and latest n8n one-shot callback/synthetic run (`020746b529d746a38a14b147dc224e04`) are recorded in `docs/n8n_live_run.md`. The latest run completed 24 synthetic hours; ingress returned 404 for CLI-imported workflows, uploaded records were not consumed, and SMTP was omitted. |
 | Local runtimes/models | Ollama live checks with both installed `qwen2.5:3b` and `llama3.2:3b`, using the same battery-SOC question |
 | AI-DLC | `AGENTS.md`; phase commits; `docs/development_handoff.md`; `specs/` |
 | /docs page | `frontend/src/pages/DocsPage.jsx`; `docs/screenshots/docs_page.png`; `docs/screenshots/gateway/docs_1440.png` and `docs/screenshots/gateway/docs_1920.png` (local port 8787) |
-| Render gateway | `src/dashboard/public_preview.py`; route/static/dependency-isolation tests; all 12 routes and the chart verified against the deployed URL with no browser/HTTP errors. Live Gemini assistant, MCP read-tool, and approval checks succeeded; the exact multi-tool planning question returned a safe error fallback on six attempts. Live screenshots and response summaries are recorded in `docs/screenshots/live/` and `docs/live_agent_check.md`. |
+| Render gateway | `src/dashboard/public_preview.py`; route/static/dependency-isolation tests; all 12 routes and the chart verified against the deployed URL with no browser/HTTP errors. After `ba1936c`, the exact Gemini planning prompt returned two successful benchmark-tool responses and one partial response preserving results after a `ModelUnavailableError`; no simulation was attempted. Live screenshots and response summaries are recorded in `docs/screenshots/live/` and `docs/live_agent_check.md`. |
 | Glass UI theme | `frontend/src/index.css`; `frontend/src/components/GridBackdrop.jsx`; dashboard, all-pages contact sheet, and dusk screenshots under `docs/screenshots/gateway/` |
 | Hosting | `render.yaml`; `requirements-render.txt`; no live Render deployment claim |

@@ -57,6 +57,70 @@ the browser then displayed the successful result.
 }
 ```
 
+## Live planning-prompt retest after `ba1936c`
+
+After Render served the frontend revision from commit `ba1936c`, the exact
+planning prompt was sent three times to `POST /api/agent/chat` with provider
+`gemini` and model `gemini-2.5-flash`. The first and third requests completed
+successfully using published benchmark tools; the second returned honest
+partial results after a `ModelUnavailableError`. None attempted
+`run_simulation`, and no simulation was run.
+
+The numerical benchmark claims in the successful model-generated narratives
+were cross-checked against the published MCP result payloads available in this
+checkout. Those reports are synthetic study artifacts, not live utility
+measurements. `get_forecast` returned `partial` with missing hourly arrays, so
+these responses did not produce or validate an hourly battery schedule.
+
+```json
+{
+  "commit": "ba1936c",
+  "request": "Plan tomorrow's battery schedule and compare GNN-MPC, CVaR-MPC and DRO-MPC",
+  "provider": "gemini",
+  "model": "gemini-2.5-flash",
+  "attempts": [
+    {
+      "attempt": 1,
+      "http_status": 200,
+      "status": "success",
+      "debug": null,
+      "tool_calls": [
+        {"name": "get_controller_comparison", "status": "success"},
+        {"name": "get_risk_results", "status": "success"},
+        {"name": "get_dro_results", "status": "success"},
+        {"name": "get_forecast", "status": "partial"}
+      ]
+    },
+    {
+      "attempt": 2,
+      "http_status": 200,
+      "status": "partial",
+      "debug": "ModelUnavailableError",
+      "tool_calls": [
+        {"name": "get_risk_results", "status": "success"},
+        {"name": "get_dro_results", "status": "success"},
+        {"name": "get_controller_comparison", "status": "success"},
+        {"name": "get_forecast", "status": "partial"}
+      ]
+    },
+    {
+      "attempt": 3,
+      "http_status": 200,
+      "status": "success",
+      "debug": null,
+      "tool_calls": [
+        {"name": "get_risk_results", "status": "success"},
+        {"name": "get_dro_results", "status": "success"},
+        {"name": "get_controller_comparison", "status": "success"},
+        {"name": "get_forecast", "status": "partial"}
+      ]
+    }
+  ],
+  "simulation_requested": false,
+  "secrets_recorded": false
+}
+```
+
 ## Live Render verification
 
 The deployed UI loaded all 12 requested routes at 1440x960 and 1920x1080.
