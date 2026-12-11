@@ -9,6 +9,9 @@ battery dispatch, controller evaluation, risk analysis, and adaptive control.
 It combines a React/Vite interface with a Python HTTP API and includes bounded
 CSV dataset uploads and an optional energy-assistant interface.
 
+**Live demo:** [adaptive-energy-brain-aeb.onrender.com](https://adaptive-energy-brain-aeb.onrender.com)
+The free Render instance may take about 60 seconds to wake.
+
 > [!IMPORTANT]
 > This project is a research prototype. It uses synthetic and simulated data
 > unless a user explicitly uploads and selects a dataset. It is not validated
@@ -96,8 +99,8 @@ and exact lockfile are in `frontend/package.json` and
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/tuwuli07/Adaptive-Energy-Brain.git
-cd Adaptive-Energy-Brain
+git clone https://github.com/danial-hossain/Adaptive-Energy.git
+cd Adaptive-Energy
 ```
 
 ### 2. Create a Python environment

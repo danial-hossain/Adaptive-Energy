@@ -1358,6 +1358,242 @@ body { background: transparent; color: #f0f5ff; font-family: Inter, "Segoe UI", 
 .light .app-shell:has(.dashboard-page) .agent-empty-state > p,
 .light .app-shell:has(.dashboard-page) .agent-suggestions button,
 .light .app-shell:has(.dashboard-page) .agent-tool-card { background: rgba(11,39,80,.06); }
+
+:root {
+  --reference-page-width: 1440px;
+  --reference-content-gap: clamp(14px, 1.15vw, 18px);
+  --reference-content-padding: clamp(16px, 1.55vw, 22px);
+  --reference-heading-size: clamp(34px, 2.92vw, 42px);
+}
+
+html,
+body,
+#root { min-height: 100%; background: transparent !important; }
+
+.dusk-scene {
+  background-color: transparent;
+  background-image: url("./assets/backgrounds/dusk-grid-background-wide.png");
+  background-position: center bottom;
+  background-size: cover;
+}
+
+@media (max-aspect-ratio: 8/5) {
+  .dusk-scene {
+    background-image: url("./assets/backgrounds/dusk-grid-background.png");
+    background-position: center bottom;
+  }
+}
+
+.app-shell,
+.app-shell:has(.dashboard-page) {
+  display: grid !important;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--reference-content-gap);
+  width: min(calc(100% - 32px), var(--reference-page-width));
+  max-width: var(--reference-page-width);
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: 16px;
+  background: transparent !important;
+}
+
+.app-shell > .app-sidebar,
+.app-shell:has(.dashboard-page) > .app-sidebar {
+  position: sticky;
+  inset: auto;
+  top: 16px;
+  grid-column: 1;
+  width: 220px;
+  height: calc(100dvh - 32px);
+  padding: 22px 14px;
+  border: 1px solid var(--reference-glass-border);
+  border-radius: 18px;
+  background: var(--reference-glass);
+}
+
+.app-content,
+.app-shell:has(.dashboard-page) .app-content {
+  grid-column: 2;
+  width: 100%;
+  min-width: 0;
+  min-height: 100dvh;
+  margin: 0;
+  background: transparent;
+}
+
+.app-content main,
+.app-shell:has(.dashboard-page) .app-content main:has(.dashboard-page) {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 100dvh;
+  padding: 0 0 112px;
+  background: transparent;
+}
+
+.page-shell { width: 100%; min-width: 0; }
+.page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 20px; }
+.page-header-title { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.page-header h1,
+.app-content main h1 {
+  color: #fff !important;
+  font-size: var(--reference-heading-size) !important;
+  font-weight: 700 !important;
+  line-height: 1.12 !important;
+  letter-spacing: -.025em !important;
+  text-shadow: 0 2px 24px rgba(0,0,30,.6);
+}
+.page-header p,
+.overview-heading p,
+.docs-hero p { max-width: 760px; color: #dbe4ff !important; font-size: 15px; line-height: 1.55; }
+.page-header-badge { color: #eaffff; border: 1px solid rgba(62,232,255,.42); border-radius: 999px; padding: 5px 10px; font-size: 12px; }
+.page-header-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.overview-heading h1 span,
+.app-content main h1 span { color: #fff !important; }
+
+.surface,
+.glass-panel,
+.app-sidebar,
+.floating-assistant,
+.light .surface,
+.light .glass-panel,
+.light .app-sidebar,
+.light .floating-assistant {
+  background: var(--reference-glass) !important;
+  border: 1px solid var(--reference-glass-border) !important;
+  box-shadow: var(--reference-glass-shadow);
+  color: var(--reference-text) !important;
+  backdrop-filter: blur(9px) saturate(140%);
+  -webkit-backdrop-filter: blur(9px) saturate(140%);
+}
+
+.dark .app-content :is(article, section, aside, form, div)[class*="bg-white"],
+.dark .app-content :is(article, section, aside, form, div)[class*="bg-slate-"],
+.dark .app-content :is(article, section, aside, form, div)[class*="bg-blue-"],
+.dark .app-content :is(article, section, aside, form, div)[class*="bg-indigo-"] {
+  background-color: var(--reference-glass) !important;
+  border-color: var(--reference-glass-border);
+  backdrop-filter: blur(9px) saturate(140%);
+  -webkit-backdrop-filter: blur(9px) saturate(140%);
+}
+
+.surface :is(h2, h3, dt, dd, p, span, small, label),
+.app-content :is(p, label, .caption, .text-slate-500, .text-slate-400) {
+  color: var(--reference-muted);
+}
+.app-content .eyebrow,
+.app-content .text-link,
+.docs-section a { color: #9cefff; }
+.surface table,
+.data-table,
+.app-content table { background: rgba(8,18,52,.28); color: var(--reference-text); }
+.system-status {
+  height: auto !important;
+  min-height: 0;
+  gap: 8px !important;
+  overflow: visible;
+  border-color: var(--reference-glass-border) !important;
+  background: var(--reference-glass) !important;
+}
+.system-status-row,
+.system-status-source { min-width: 0; align-items: flex-start; }
+.system-status-row > span:last-child,
+.system-status-source > span:last-of-type {
+  overflow: visible !important;
+  white-space: normal !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere;
+}
+.system-status-source { display: grid; grid-template-columns: 8px minmax(0,1fr); }
+.system-status-source select { grid-column: 2; width: 100%; min-width: 0; }
+
+.app-content .button-primary,
+.app-content .button-primary:hover:not(:disabled),
+.app-content .button-primary:disabled,
+.app-content .agent-send,
+.app-content .agent-send:disabled,
+.app-content .agent-approve,
+.app-content button[class*="bg-blue"],
+.app-content a[class*="bg-blue"] {
+  border: 1px solid var(--reference-cyan) !important;
+  color: #05213a !important;
+  background: var(--reference-cyan) !important;
+  box-shadow: 0 0 24px rgba(62,232,255,.55);
+  opacity: 1;
+}
+.app-content .button-secondary,
+.app-content .button-secondary:hover,
+.app-content .agent-reject {
+  border: 1px solid rgba(255,255,255,.42) !important;
+  color: #f7f9ff !important;
+  background: transparent !important;
+}
+.app-content :is(input, select, textarea) {
+  color: #f0f5ff;
+  border-color: rgba(160,200,255,.28);
+  background-color: rgba(0,0,30,.3);
+}
+.app-content :is(input, select, textarea)::placeholder { color: #b7c5df; }
+.assistant-composer { background: transparent !important; }
+.floating-assistant .assistant-composer button {
+  border: 1px solid var(--reference-cyan) !important;
+  color: #05213a !important;
+  background: var(--reference-cyan) !important;
+  box-shadow: 0 0 24px rgba(62,232,255,.55);
+  opacity: 1;
+}
+.agent-suggestions button,
+.assistant-prompts button { border-color: rgba(255,255,255,.42); background: transparent; }
+.assistant-launcher {
+  right: 24px;
+  bottom: 24px;
+  border: 1px solid var(--reference-cyan);
+  color: #05213a;
+  background: var(--reference-cyan);
+  box-shadow: 0 0 24px rgba(62,232,255,.55);
+}
+.assistant-launcher:hover { color: #05213a; background: #64efff; }
+.app-content main { padding-bottom: 124px; }
+.dashboard-page { min-height: calc(100dvh - 48px); height: auto; }
+.dashboard-hero { height: auto; min-height: 205px; }
+.dashboard-chart-error { display: grid; min-height: 240px; place-content: center; justify-items: center; gap: 12px; color: #f0f5ff; text-align: center; }
+.dashboard-chart-error p { margin: 0; color: #dbe4ff; }
+.agent-message.is-error { border: 1px solid rgba(251,191,36,.5); background: rgba(120,72,12,.2); }
+.agent-message small { display: block; margin-top: 6px; color: #f9d982; font-size: 10px; }
+
+@media (max-width: 1050px) {
+  .app-shell,
+  .app-shell:has(.dashboard-page) { grid-template-columns: 210px minmax(0,1fr); }
+  .app-shell > .app-sidebar,
+  .app-shell:has(.dashboard-page) > .app-sidebar { width: 210px; }
+  .page-header { align-items: flex-start; flex-direction: column; }
+}
+
+@media (max-width: 767px) {
+  .app-shell,
+  .app-shell:has(.dashboard-page) {
+    display: block !important;
+    width: 100%;
+    padding: 0;
+  }
+  .app-shell > .app-sidebar,
+  .app-shell:has(.dashboard-page) > .app-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 40;
+    width: 260px;
+    height: 100dvh;
+  }
+  .app-content,
+  .app-shell:has(.dashboard-page) .app-content { width: 100%; margin: 0; }
+  .app-content main,
+  .app-shell:has(.dashboard-page) .app-content main:has(.dashboard-page) { padding: 64px 12px 124px; }
+  .dashboard-page { min-height: auto; height: auto; grid-template-rows: auto auto auto; }
+  .dashboard-hero { min-height: auto; }
+  .dashboard-chart-error { min-height: 220px; }
+  .assistant-launcher { right: 16px; bottom: 16px; }
+}
 .light .app-shell:has(.dashboard-page) .agent-tool-card code { color: #075985; }
 
 @media (min-width: 768px) and (max-width: 1100px) {

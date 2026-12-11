@@ -7,6 +7,7 @@ import FloatingAssistant, { AssistantContext } from './FloatingAssistant';
 import Sidebar from './Sidebar';
 import GridBackdrop from './GridBackdrop';
 import { api } from '../api/client';
+import { PageShell } from './DesignSystem';
 
 export default function Layout() {
   const { source, setSource, datasets, activeMeta } = useDataSource();
@@ -78,7 +79,9 @@ export default function Layout() {
             <Menu size={20} />
           </button>
           <main>
-            <SourceBoundary />
+            <PageShell>
+              <SourceBoundary />
+            </PageShell>
           </main>
         </div>
         <FloatingAssistant

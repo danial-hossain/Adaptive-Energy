@@ -1,4 +1,5 @@
 import asyncio
+import builtins
 from unittest.mock import patch
 
 import pytest
@@ -152,3 +153,53 @@ def test_test_model_can_select_a_configured_mcp_tool():
 
     assert response["answer"] == "The forecast tool was called."
     assert [call["name"] for call in response["tool_calls"]] == ["get_forecast"]
+
+
+def test_gemini_model_does_not_import_openai(monkeypatch):
+    original_import = builtins.__import__
+
+    def reject_openai(name, *args, **kwargs):
+        if name.startswith(("openai", "pydantic_ai.models.openai", "pydantic_ai.providers.openai")):
+            raise ImportError("OpenAI provider is not installed")
+        return original_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", reject_openai)
+    monkeypatch.setattr(agent.GEMINI_SERVICE, "get_api_key", lambda: "test-key")
+
+    model = agent._create_model("gemini", "gemini-2.5-flash")
+
+    assert model.__class__.__name__ == "GoogleModel"
+
+
+def test_memory_transport_runs_agent_without_spawning_subprocess(monkeypatch):
+    import subprocess
+
+    original_import = builtins.__import__
+
+    def reject_openai(name, *args, **kwargs):
+        if name.startswith(("openai", "pydantic_ai.models.openai", "pydantic_ai.providers.openai")):
+            raise ImportError("OpenAI provider is not installed")
+        return original_import(name, *args, **kwargs)
+
+    monkeypatch.setenv("AGENT_MCP_TRANSPORT", "memory")
+    monkeypatch.setattr(builtins, "__import__", reject_openai)
+    monkeypatch.setattr(
+        subprocess,
+        "Popen",
+        lambda *args, **kwargs: pytest.fail("memory transport must not spawn a subprocess"),
+    )
+
+    async def run_with_cached_toolset():
+        toolset = agent._create_mcp_toolset()
+        assert toolset is agent._create_mcp_toolset()
+        return await agent.run_agent_chat(
+            "Summarize the system.",
+            provider="test",
+            model_override=_function_model([("get_system_overview", {})]),
+            toolset_override=toolset,
+        )
+
+    response = asyncio.run(run_with_cached_toolset())
+
+    assert response["status"] == "success"
+    assert response["tool_calls"][0]["name"] == "get_system_overview"

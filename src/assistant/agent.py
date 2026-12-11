@@ -1,6 +1,7 @@
 """PydanticAI agent backed by the local MCP server and approval-gated actions."""
 
 from dataclasses import dataclass, field
+import asyncio
 import json
 import os
 from pathlib import Path
@@ -9,6 +10,7 @@ import threading
 import time
 from typing import Any, Literal
 import uuid
+import weakref
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
@@ -21,6 +23,13 @@ ROOT = Path(__file__).resolve().parents[2]
 AGENT_TIMEOUT_SECONDS = 90
 AGENT_TOOL_CALL_LIMIT = 8
 PENDING_ACTION_TTL_SECONDS = 15 * 60
+_MCP_TOOLSETS_BY_LOOP = weakref.WeakKeyDictionary()
+_MCP_TOOLSETS_LOCK = threading.Lock()
+_AGENT_RUNTIME_LOCK = threading.Lock()
+_AGENT_RUNTIME_READY = threading.Event()
+_AGENT_RUNTIME_LOOP = None
+_AGENT_RUNTIME_THREAD = None
+_AGENT_RUNTIME_ERROR = None
 
 AGENT_INSTRUCTIONS = """You are Adaptive Energy Brain's research assistant. Answer clearly and distinguish documented research artifacts from user-provided data. Do not invent measurements, controller performance, or physical capabilities. All research results are synthetic case-study references, not live utility telemetry. Use MCP tools for factual project information.
 
@@ -88,12 +97,10 @@ def _available_provider_model(provider: str | None, model: str | None) -> tuple[
 
 
 def _create_model(provider: str, model_name: str):
-    from pydantic_ai.models.google import GoogleModel
-    from pydantic_ai.models.openai import OpenAIChatModel
-    from pydantic_ai.providers.google import GoogleProvider
-    from pydantic_ai.providers.openai import OpenAIProvider
-
     if provider == "ollama":
+        from pydantic_ai.models.openai import OpenAIChatModel
+        from pydantic_ai.providers.openai import OpenAIProvider
+
         return OpenAIChatModel(
             model_name,
             provider=OpenAIProvider(
@@ -102,6 +109,9 @@ def _create_model(provider: str, model_name: str):
             ),
         )
     if provider == "gemini":
+        from pydantic_ai.models.google import GoogleModel
+        from pydantic_ai.providers.google import GoogleProvider
+
         key = GEMINI_SERVICE.get_api_key()
         if not key:
             raise ValueError("Gemini is not configured. Set GEMINI_API_KEY on the backend.")
@@ -110,26 +120,55 @@ def _create_model(provider: str, model_name: str):
 
 
 def _create_mcp_toolset():
-    from fastmcp.client.transports import StdioTransport
+    transport_mode = os.environ.get("AGENT_MCP_TRANSPORT", "stdio").strip().lower()
+    if transport_mode not in {"stdio", "memory"}:
+        raise ValueError("AGENT_MCP_TRANSPORT must be 'stdio' or 'memory'.")
+
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        loop = None
+
+    if loop is not None:
+        with _MCP_TOOLSETS_LOCK:
+            loop_toolsets = _MCP_TOOLSETS_BY_LOOP.setdefault(loop, {})
+            if transport_mode in loop_toolsets:
+                return loop_toolsets[transport_mode]
+
     from pydantic_ai.mcp import MCPToolset
 
-    environment = os.environ.copy()
-    existing_pythonpath = environment.get("PYTHONPATH")
-    environment["PYTHONPATH"] = (
-        str(ROOT) if not existing_pythonpath else str(ROOT) + os.pathsep + existing_pythonpath
-    )
-    return MCPToolset(
-        StdioTransport(
+    if transport_mode == "memory":
+        from fastmcp.client.transports import FastMCPTransport
+        from src.assistant.mcp_server import mcp_server
+
+        transport = FastMCPTransport(mcp_server)
+    else:
+        from fastmcp.client.transports import StdioTransport
+
+        environment = os.environ.copy()
+        existing_pythonpath = environment.get("PYTHONPATH")
+        environment["PYTHONPATH"] = (
+            str(ROOT) if not existing_pythonpath else str(ROOT) + os.pathsep + existing_pythonpath
+        )
+        transport = StdioTransport(
             command=sys.executable,
             args=[str(ROOT / "src" / "assistant" / "mcp_server.py"), "--transport", "stdio"],
             env=environment,
             cwd=str(ROOT),
-        ),
+        )
+
+    toolset = MCPToolset(
+        transport,
         process_tool_call=_process_mcp_tool_call,
         tool_error_behavior="failed",
         init_timeout=AGENT_TIMEOUT_SECONDS,
         read_timeout=AGENT_TIMEOUT_SECONDS,
     )
+    if loop is not None:
+        with _MCP_TOOLSETS_LOCK:
+            loop_toolsets = _MCP_TOOLSETS_BY_LOOP.setdefault(loop, {})
+            return loop_toolsets.setdefault(transport_mode, toolset)
+    return toolset
 
 
 def _short_result(result: Any) -> Any:
@@ -273,6 +312,53 @@ async def run_agent_chat(
             "within 15 minutes."
         )
     return response
+
+
+def _hold_memory_mcp_connection(loop):
+    async def hold():
+        global _AGENT_RUNTIME_ERROR
+        try:
+            toolset = _create_mcp_toolset()
+            async with toolset:
+                _AGENT_RUNTIME_READY.set()
+                await asyncio.Event().wait()
+        except BaseException as exc:
+            _AGENT_RUNTIME_ERROR = exc
+            _AGENT_RUNTIME_READY.set()
+            raise
+
+    asyncio.set_event_loop(loop)
+    loop.create_task(hold())
+    loop.run_forever()
+
+
+def run_agent_chat_sync(**kwargs) -> dict[str, Any]:
+    """Run hosted agent requests on one loop with a reused in-memory MCP session."""
+    global _AGENT_RUNTIME_LOOP, _AGENT_RUNTIME_THREAD
+    if os.environ.get("AGENT_MCP_TRANSPORT", "stdio").strip().lower() != "memory":
+        return asyncio.run(run_agent_chat(**kwargs))
+
+    with _AGENT_RUNTIME_LOCK:
+        if _AGENT_RUNTIME_THREAD is None:
+            _AGENT_RUNTIME_LOOP = asyncio.new_event_loop()
+            _AGENT_RUNTIME_THREAD = threading.Thread(
+                target=_hold_memory_mcp_connection,
+                args=(_AGENT_RUNTIME_LOOP,),
+                name="agent-mcp-memory",
+                daemon=True,
+            )
+            _AGENT_RUNTIME_THREAD.start()
+    if not _AGENT_RUNTIME_READY.wait(timeout=AGENT_TIMEOUT_SECONDS):
+        raise RuntimeError("The in-memory MCP connection did not become ready.")
+    if _AGENT_RUNTIME_ERROR is not None:
+        raise RuntimeError("The in-memory MCP connection could not be established.") from _AGENT_RUNTIME_ERROR
+
+    future = asyncio.run_coroutine_threadsafe(run_agent_chat(**kwargs), _AGENT_RUNTIME_LOOP)
+    try:
+        return future.result(timeout=AGENT_TIMEOUT_SECONDS + 5)
+    except TimeoutError:
+        future.cancel()
+        raise
 
 
 def get_pending_action(action_id: str) -> PendingAction | None:

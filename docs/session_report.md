@@ -1,5 +1,35 @@
 # Ten-phase implementation report
 
+## Render gateway and UI continuation (2026-12-11)
+
+- Implemented lazy provider-specific model imports, cached in-memory MCP
+  transport for Render, safe server-side exception logging with plain-assistant
+  fallback, bounded chart retries with visible errors, shared page-shell
+  primitives, consistent all-route layout, wide dusk artwork, and revised
+  cyan/glass styling.
+- Local gateway browser sweep on port 8787: all 12 required routes returned
+  HTTP 200 at 1440x960 and 1920x1080; sidebar x/width matched on each route
+  (x=32 at 1440 and x=256 at 1920; width 220); no browser console errors;
+  dashboard chart rendered; 390px view had no horizontal overflow. The sunset
+  horizon and silhouettes are visible in local 1920x900 and 1440x960 captures.
+  See `docs/screenshots/gateway/`. These are local gateway captures, not live
+  Render screenshots.
+- Real local Gemini gateway checks: assistant request succeeded; the requested
+  agent planning question succeeded after a transient 503; a one-hour
+  synthetic `zero_action` approval request was approved and completed. Details
+  are in `docs/live_agent_check.md`, explicitly labeled local. No key was
+  printed or committed.
+- Frontend tests: **18 passed**. `npm run build --prefix frontend` succeeded.
+- Full suite command:
+  `.\.venv\Scripts\python.exe -m pytest tests -q -p no:cacheprovider --tb=no`
+  — **1,234 passed, 32 failed, 3 warnings**. All 32 failing test IDs are in
+  `docs/test_baseline_failures.txt`; one baseline failure was resolved and no
+  new failures were introduced.
+- Not completed: pushing/deploying the changes and verifying/screenshotting
+  the live Render site. `gh auth status` reports no authenticated GitHub
+  session, so current hosted agent behavior and true live screenshots remain
+  unverified.
+
 ## Phase 11–18 continuation (2026-12-11)
 
 - Phase 14 added the real OPSD 2020-10-06 Germany loader, ignored raw cache,

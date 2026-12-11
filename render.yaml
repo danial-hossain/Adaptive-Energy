@@ -13,3 +13,5 @@ services:
         value: gemini
       - key: GEMINI_MODEL
         value: gemini-2.5-flash
+      - key: AGENT_MCP_TRANSPORT
+        value: memory

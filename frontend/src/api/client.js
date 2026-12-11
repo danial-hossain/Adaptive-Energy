@@ -12,6 +12,7 @@ import {
   generateSampleAdaptiveTrajectory,
   generateSampleTimeseries
 } from './fallbackData';
+import { fetchTimeseriesWithRetry } from './timeseries';
 
 const BASE_URL = '/api';
 
@@ -39,7 +40,7 @@ export const api = {
     return fetchJson('/overview', FALLBACK_OVERVIEW);
   },
 
-  async getTimeseries({ controllerId = 'mpc_gnn_transformer', partition = 'test', downsample = 1, limit = 1313 } = {}) {
+  async getTimeseries({ controllerId = 'mpc_gnn_transformer', partition = 'test', downsample = 1, limit = 1313, strict = false } = {}) {
     const query = new URLSearchParams({
       controller_id: controllerId,
       partition,
@@ -54,6 +55,9 @@ export const api = {
       downsample_factor: downsample,
       data: generateSampleTimeseries(72),
     };
+    if (strict) {
+      return fetchTimeseriesWithRetry(`${BASE_URL}/energy/timeseries?${query.toString()}`);
+    }
     return fetchJson(`/energy/timeseries?${query.toString()}`, fallback);
   },
 
@@ -165,6 +169,7 @@ export const api = {
       });
       const result = await response.json();
       if (!response.ok || ['error', 'unavailable', 'invalid_input'].includes(result.status)) {
+        if (result.status === 'error' && result.answer) return result;
         throw new Error(result.error || result.answer || 'The agent could not answer.');
       }
       return result;

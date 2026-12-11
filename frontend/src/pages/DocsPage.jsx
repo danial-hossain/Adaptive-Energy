@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ExternalLink, FileText } from 'lucide-react';
 import { api } from '../api/client';
+import { DEMO_VIDEO_URL, hasDemoVideo } from '../config/site';
 
-const DEMO_VIDEO_URL = 'https://example.invalid/adaptive-energy-brain-demo-video';
 const GITHUB_URL = 'https://github.com/danial-hossain/Adaptive-Energy';
 const GITHUB_SOURCE_URL = `${GITHUB_URL}/blob/master`;
 const SWAGGER_URL = 'http://localhost:8001/docs';
@@ -108,7 +108,7 @@ export default function DocsPage() {
         <div className="docs-links">
           <a href={GITHUB_URL} target="_blank" rel="noreferrer">GitHub <ExternalLink size={14} aria-hidden="true" /></a>
           <a href={SWAGGER_URL} target="_blank" rel="noreferrer">Local Swagger <ExternalLink size={14} aria-hidden="true" /></a>
-          <a href={DEMO_VIDEO_URL} target="_blank" rel="noreferrer">Demo video (placeholder) <ExternalLink size={14} aria-hidden="true" /></a>
+          {hasDemoVideo() && <a href={DEMO_VIDEO_URL} target="_blank" rel="noreferrer">Demo video <ExternalLink size={14} aria-hidden="true" /></a>}
         </div>
       </header>
 

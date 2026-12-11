@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Settings2 } from 'lucide-react';
 import { api } from '../api/client';
+import { GlassCard } from './DesignSystem';
 
 const SUGGESTED_QUESTIONS = [
   "Plan tomorrow's battery schedule and compare GNN-MPC, CVaR-MPC and DRO-MPC",
@@ -48,6 +49,7 @@ export default function DashboardAgentPanel({ status }) {
         role: 'assistant',
         text: response.answer || 'The agent returned no answer.',
         toolCalls: response.tool_calls || [],
+        status: response.status,
         actionId: response.action_id,
         approval: response.status === 'approval_required' ? 'pending' : null,
         provider: response.provider || provider,
@@ -84,7 +86,7 @@ export default function DashboardAgentPanel({ status }) {
   }
 
   return (
-    <aside className="surface dashboard-agent-panel" aria-label="AI Agent">
+    <GlassCard as="aside" className="dashboard-agent-panel" aria-label="AI Agent">
       <div className="dashboard-panel-heading">
         <h2>AI Agent</h2>
         <span className="agent-status-badge">Agent mode · {model || 'checking model'}</span>
@@ -104,7 +106,10 @@ export default function DashboardAgentPanel({ status }) {
         )}
         {messages.map(message => (
           <React.Fragment key={message.id}>
-            <div className={`agent-message ${message.role}`}>{message.text}</div>
+            <div className={`agent-message ${message.role}${message.status === 'error' ? ' is-error' : ''}`}>
+              {message.text}
+              {message.status === 'error' && <small>Agent unavailable · plain assistant fallback</small>}
+            </div>
             {message.role === 'assistant' && message.toolCalls.map((call, index) => {
               const callStatus = call.result?.status;
               const waiting = call.name === 'run_simulation' && message.approval === 'pending';
@@ -148,6 +153,6 @@ export default function DashboardAgentPanel({ status }) {
           <span>Send</span>
         </button>
       </form>
-    </aside>
+    </GlassCard>
   );
 }

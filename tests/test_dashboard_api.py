@@ -152,6 +152,35 @@ def test_agent_chat_api_passes_validated_payload_to_agent(monkeypatch):
     assert response["body"]["provider"] == "ollama"
 
 
+def test_agent_chat_failure_returns_safe_plain_assistant_fallback(monkeypatch):
+    from src.assistant import agent, energy_assistant
+
+    handler = APIRequestHandler.__new__(APIRequestHandler)
+    body = json.dumps({"message": "Explain battery state of charge", "provider": "gemini"}).encode()
+    handler.headers = {"Content-Length": str(len(body))}
+    handler.rfile = io.BytesIO(body)
+    response = {}
+    monkeypatch.setattr(handler, "send_json", lambda value, status=200: response.update({"body": value, "status": status}))
+
+    async def failing_agent(*args, **kwargs):
+        raise RuntimeError("private provider failure")
+
+    monkeypatch.setattr(agent, "run_agent_chat", failing_agent)
+    monkeypatch.setattr(
+        energy_assistant,
+        "answer_energy_query",
+        lambda **kwargs: {"status": "success", "answer": "It indicates the remaining share of capacity."},
+    )
+
+    handler.handle_agent_chat()
+
+    assert response["status"] == 200
+    assert response["body"]["status"] == "error"
+    assert "plain assistant can still help" in response["body"]["answer"]
+    assert "remaining share of capacity" in response["body"]["answer"]
+    assert "private provider failure" not in json.dumps(response["body"])
+
+
 def test_agent_approval_api_routes_to_approval_handler(monkeypatch):
     from src.assistant import agent
 

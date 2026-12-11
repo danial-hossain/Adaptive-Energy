@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { api } from '../api/client';
 import MetricCard from '../components/MetricCard';
+import { PageHeader } from '../components/DesignSystem';
 import { formatNumber } from '../utils/formatters';
 import {
   ResponsiveContainer,
@@ -42,8 +43,11 @@ export default function ForecastingPage() {
 
   if (loading || !metrics) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="w-8 h-8 border-3 border-blue-500 border-t-transparent rounded-full animate-spin" />
+      <div className="space-y-6">
+        <PageHeader title="Forecast" subtitle="Review documented model metrics and an illustrative forecast trajectory." />
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="w-8 h-8 border-3 border-cyan-300 border-t-transparent rounded-full animate-spin" />
+        </div>
       </div>
     );
   }
@@ -86,6 +90,7 @@ export default function ForecastingPage() {
 
   return (
     <div className="space-y-6">
+      <PageHeader title="Forecast" subtitle="Review documented model metrics and an illustrative forecast trajectory." />
       {/* 1. Header & Plain-English Explainer Banner */}
       <div className="bg-blue-500/10 border border-blue-500/20 rounded-3xl p-5 text-xs text-blue-900 dark:text-blue-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-start gap-3">

@@ -11,7 +11,7 @@ flowchart LR
     UI -->|POST /api/agent/approve| API
     API --> Agent[PydanticAI agent]
     Agent -->|Ollama OpenAI-compatible API or Gemini| Model[Selected model]
-    Agent -->|stdio MCP client| MCP[MCP server]
+    Agent -->|stdio locally / in-memory on Render| MCP[MCP server]
     MCP --> Tools[Existing data tools and simulator]
     Agent -->|run_simulation request| Gate[Pending approval store]
     Gate -->|approve only| Tools
@@ -32,8 +32,11 @@ simulation through the MCP server; it does not grant access to arbitrary
 controllers or data. After a successful run the selected model explains the
 saved result.
 
-The agent subprocess invokes the existing MCP server over stdio. The server
-process and all PydanticAI models can be tested locally with `TestModel` and
+`AGENT_MCP_TRANSPORT` selects `stdio` (the local default) or `memory`. The
+Render profile uses `memory`, reusing the existing in-process MCP server and a
+long-lived client session without starting a second Python process. The local
+stdio mode invokes the existing MCP server as a subprocess. The server and all
+PydanticAI models can be tested locally with `TestModel` and
 `FunctionModel`; tests do not contact Ollama, Gemini, or the internet. Install
 the optional pinned dependencies with:
 

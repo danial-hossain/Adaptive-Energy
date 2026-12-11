@@ -6,6 +6,7 @@ import { api } from '../api/client';
 import DashboardAgentPanel from '../components/DashboardAgentPanel';
 import { useDataSource } from '../context/DataSourceContext';
 import { buildLocalDayChart, formatDashboardHour } from '../utils/dashboardChart';
+import { PrimaryButton, SecondaryButton } from '../components/DesignSystem';
 
 const PLANNING_PROMPT = "Plan tomorrow's battery schedule and compare GNN-MPC, CVaR-MPC and DRO-MPC.";
 const CHART_TICKS = [0, 4, 8, 12, 16, 20, 24];
@@ -33,18 +34,27 @@ export default function OverviewDashboard() {
   const [overview, setOverview] = useState(null);
   const [series, setSeries] = useState(null);
   const [seriesLoaded, setSeriesLoaded] = useState(false);
+  const [seriesError, setSeriesError] = useState('');
+  const [seriesRequest, setSeriesRequest] = useState(0);
   const [assistantStatus, setAssistantStatus] = useState(null);
 
   useEffect(() => {
     let active = true;
     api.getOverview().then(value => { if (active) setOverview(value); }).catch(() => { if (active) setOverview(null); });
-    api.getTimeseries({ limit: 24 })
+    setSeriesLoaded(false);
+    setSeriesError('');
+    api.getTimeseries({ limit: 24, strict: true })
       .then(value => { if (active) setSeries(value); })
-      .catch(() => { if (active) setSeries(null); })
+      .catch(error => {
+        if (active) {
+          setSeries(null);
+          setSeriesError(error.message || 'Chart data could not be loaded.');
+        }
+      })
       .finally(() => { if (active) setSeriesLoaded(true); });
     api.getAssistantStatus().then(value => { if (active) setAssistantStatus(value); }).catch(() => { if (active) setAssistantStatus(null); });
     return () => { active = false; };
-  }, []);
+  }, [seriesRequest]);
 
   const uploaded = source !== 'none';
   const localTimezone = uploaded
@@ -77,8 +87,8 @@ export default function OverviewDashboard() {
         <h1>{greeting()}, grid operator</h1>
         <p>Forecast solar and demand, schedule the battery, and hedge price risk with CVaR and DRO, then ask the agent to explain or plan the next 24 hours.</p>
         <div className="dashboard-actions">
-          <button className="button-primary" onClick={openAgent}>Plan tomorrow&apos;s schedule</button>
-          <Link className="button-secondary" to="/data">Upload energy data</Link>
+          <PrimaryButton onClick={openAgent}>Plan tomorrow&apos;s schedule</PrimaryButton>
+          <SecondaryButton as={Link} to="/data">Upload energy data</SecondaryButton>
         </div>
       </section>
 
@@ -140,6 +150,13 @@ export default function OverviewDashboard() {
             {chartLoading ? (
               <div className="dashboard-chart-skeleton" role="status" aria-label="Loading chart data">
                 <span /><span /><span />
+              </div>
+            ) : seriesError ? (
+              <div className="dashboard-chart-error" role="alert">
+                <p>{seriesError}</p>
+                <button type="button" className="button-secondary" onClick={() => setSeriesRequest(value => value + 1)}>
+                  Retry chart data
+                </button>
               </div>
             ) : chartData.data.length ? (
               <ResponsiveContainer width="100%" height="100%">

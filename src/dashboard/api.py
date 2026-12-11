@@ -323,7 +323,13 @@ class APIRequestHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": "Endpoint not found", "path": path}, status=404)
         except Exception as e:
             logger.exception("Error handling POST request")
-            self.send_json({"error": str(e), "path": path}, status=500)
+            if path in {"/api/agent/chat", "/api/agent/approve"}:
+                self.send_json({
+                    "status": "error",
+                    "answer": "The AI agent is temporarily unavailable. Please try again shortly.",
+                }, status=200)
+            else:
+                self.send_json({"error": str(e), "path": path}, status=500)
 
     def handle_datasets(self, path, write=False):
         """Separate bounded upload API; no research files are ever written."""
@@ -450,16 +456,51 @@ class APIRequestHandler(BaseHTTPRequestHandler):
         if not isinstance(data, dict):
             self.send_json({"error": "Provide a JSON object with a message."}, status=400)
             return
-        from src.assistant.agent import run_agent_chat
+        from src.assistant.agent import run_agent_chat_sync
 
-        response = asyncio.run(
-            run_agent_chat(
-                message=data.get("message", ""),
-                provider=data.get("provider"),
-                model=data.get("model"),
-                history=data.get("history"),
+        message = data.get("message", "")
+        provider = data.get("provider")
+        model = data.get("model")
+        history = data.get("history")
+
+        def plain_assistant_fallback():
+            answer = "The AI agent is temporarily unavailable. "
+            try:
+                from src.assistant.energy_assistant import answer_energy_query
+
+                fallback = answer_energy_query(
+                    message=message,
+                    history=history,
+                    provider=provider,
+                    model=model,
+                )
+                if fallback.get("status") == "success" and fallback.get("answer"):
+                    answer += "The plain assistant can still help: " + fallback["answer"]
+                else:
+                    answer += "Please try again shortly."
+            except Exception:
+                logger.exception("Plain assistant fallback failed after agent error")
+                answer += "Please try again shortly."
+            return {
+                "status": "error",
+                "answer": answer,
+                "tool_calls": [],
+                "sources": [],
+            }
+
+        try:
+            response = run_agent_chat_sync(
+                message=message,
+                provider=provider,
+                model=model,
+                history=history,
             )
-        )
+            if response.get("status") in {"error", "unavailable"}:
+                logger.warning("Agent returned non-success status: %s", response.get("status"))
+                response = plain_assistant_fallback()
+        except Exception:
+            logger.exception("Agent request failed")
+            response = plain_assistant_fallback()
         self.send_json(response, status=200)
 
     def handle_agent_approve(self):
