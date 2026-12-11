@@ -1,6 +1,6 @@
 embedding:
   model_name: all-MiniLM-L6-v2
-  local_files_only: true
+  local_files_only: false
 chunking:
   max_size_chars: 900
   overlap_chars: 150

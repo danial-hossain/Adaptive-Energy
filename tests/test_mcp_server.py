@@ -35,7 +35,7 @@ from src.assistant.orchestrator import AssistantOrchestrator
 
 def test_mcp_tools_registration():
     tools = list_registered_tools()
-    assert len(tools) == 15
+    assert len(tools) == 16
     tool_names = {t["name"] for t in tools}
     expected = {
         "get_system_overview",
@@ -53,6 +53,7 @@ def test_mcp_tools_registration():
         "get_adaptive_policy_results",
         "get_simulation_metadata",
         "get_research_limitations",
+        "search_project_docs",
     }
     assert tool_names == expected
     assert REQUIRES_APPROVAL == {"run_simulation"}

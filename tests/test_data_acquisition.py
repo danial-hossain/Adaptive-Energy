@@ -52,13 +52,13 @@ class Response(io.BytesIO):
         return "https://example.org/test.csv"
 
 
-def test_project_configuration_has_five_pending_categories(tmp_path):
+def test_project_configuration_has_pending_sources_and_categories(tmp_path):
     root = Path(__file__).resolve().parents[1]
     sources = acq.load_sources(root / "configs/data_sources.yaml")
     assert {s["category"] for s in sources} == {
         "solar", "wind", "demand", "weather", "grid_prices",
     }
-    assert len(sources) == 5
+    assert len(sources) == 6
     for source in sources:
         assert source["status"] == "pending"
         assert source["download_url"] is None
@@ -214,7 +214,7 @@ def test_invalid_config_and_missing_config(tmp_path):
 def test_cli_skips_pending_config(capsys):
     assert main(["--dry-run"]) == 0
     output = capsys.readouterr().out
-    assert output.count('"status": "skipped"') == 5
+    assert output.count('"status": "skipped"') == 6
     assert "pending" in output
 
 

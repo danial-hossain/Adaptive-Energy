@@ -97,7 +97,8 @@ def test_assistant_status_payload():
     from src.assistant.rag import RAG_PIPELINE
 
     tools = list_registered_tools()
-    assert len(tools) == 15
+    assert len(tools) == 16
+    assert "search_project_docs" in {tool["name"] for tool in tools}
     chunks = RAG_PIPELINE.get_collection().count()
     assert chunks >= 200
 
@@ -140,7 +141,7 @@ def test_agent_chat_api_passes_validated_payload_to_agent(monkeypatch):
     response = {}
     monkeypatch.setattr(handler, "send_json", lambda value, status=200: response.update({"body": value, "status": status}))
 
-    async def fake_agent_chat(message, provider, model):
+    async def fake_agent_chat(message, provider, model, history=None):
         return {"status": "success", "answer": message, "provider": provider, "model": model}
 
     monkeypatch.setattr(agent, "run_agent_chat", fake_agent_chat)

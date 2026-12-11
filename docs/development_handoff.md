@@ -1484,3 +1484,25 @@ Known limits: model-written general explanations can be wrong; only direct recog
   configuration with notification credentials disabled.
 - **Next bounded task:** Phase 18, run final full verification, screenshots,
   live checks, claims/session/form evidence, and push.
+
+## Phase 18: Final verification and handoff
+
+- Final full Python suite: **1,226 passed, 32 failed, 3 warnings**. The
+  remaining failures are the recorded Colab/split/checkpoint/benchmark artifact
+  baseline cases; no failure was introduced outside that baseline.
+- Frontend: **12 tests passed** and the Vite production build succeeded.
+- Captured `dashboard.png`, `dashboard_reference.png`, `battery.png`,
+  `assistant.png`, `agent_approval.png`, `docs_page.png`, and `swagger.png`
+  in `docs/screenshots/`.
+- FastAPI Swagger returned HTTP 200 on `127.0.0.1:8001/docs`. MCP Streamable
+  HTTP started on `127.0.0.1:8765` and answered its MCP JSON-RPC probe.
+- Real MiniLM ingestion downloaded and indexed **1,394 chunks**, skipped 26
+  duplicates, and returned project-document matches for a live query.
+- Prefect one-shot flow completed; OPSD 720-hour data loaded and ran a one-step
+  existing-simulator replay. The live Qwen 3B agent created an approval action
+  and approval created run
+  `d3ef9eea47f84f4ea8f1e17f8f95793f.json`.
+- Docker/n8n remained partial because the Docker Desktop Linux engine was not
+  running. `/webhooks/n8n` header authentication was verified.
+- Updated `docs/claims_verification.md`, `docs/session_report.md`,
+  `docs/form_evidence.md`, `docs/n8n_live_run.md`, and this handoff.

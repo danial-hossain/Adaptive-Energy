@@ -1,5 +1,34 @@
 # Ten-phase implementation report
 
+## Phase 11–18 continuation (2026-12-11)
+
+- Phase 14 added the real OPSD 2020-10-06 Germany loader, ignored raw cache,
+  synthetic offline fixture, canonical mapping, simulator adapter, and
+  shared-split tree baseline adapter. The 720-hour real cache and 30-day
+  synthetic fixture ran successfully through the existing code.
+- Phase 15 added `search_project_docs` and deterministic rolling conversation
+  memory. Live Qwen 2.5 3B answered one general question and a live planning
+  question; llama3.2:3b was not installed. MiniLM later indexed 1,394 chunks
+  and a live query returned three project-document references.
+- Phase 16 added `requirements-render.txt` and changed Render to
+  `adaptive-energy-brain-aeb`; the hosted dependency profile resolved.
+- Phase 17 Docker CLI was present but Docker Desktop/Linux engine unavailable,
+  so n8n remained partial. FastAPI `/webhooks/n8n` authentication was verified
+  with a TestClient request.
+- Final full Python suite: **1,226 passed, 32 failed, 3 warnings**.
+  The remaining failures correspond to the original 33 missing Colab
+  artifact cases except the MCP test that was fixed by adding the real
+  document-search tool. No new failure is outside the baseline list.
+- Frontend tests: **12 passed**. Frontend production build succeeded.
+- Live screenshot captures: dashboard, battery, assistant, docs, Swagger, and
+  pending agent approval. The pending live approval action
+  `a7219505ec784002a19254ff55ff410f` was approved and wrote
+  `results/agent_runs/d3ef9eea47f84f4ea8f1e17f8f95793f.json`.
+- MCP Streamable HTTP started on `127.0.0.1:8765`; a protocol probe reached
+  the MCP endpoint and received the expected missing-session JSON-RPC response.
+- Prefect one-shot flow completed and persisted 24 synthetic forecast rows plus
+  one 24-hour synthetic simulation through DuckDB/Parquet views.
+
 ## Phase summaries and files
 
 | Phase | Summary | Main files changed |
