@@ -1,0 +1,15 @@
+{"question":"What were the held-out test MAE and RMSE for the GNN-Transformer compared with seasonal persistence?","expected_source":"README.md"}
+{"question":"What shared interface do rule-based baseline controllers implement?","expected_source":"docs/baseline_architecture.md"}
+{"question":"How does the physical simulator use AgentObservation and BatteryAction?","expected_source":"docs/simulation_architecture.md"}
+{"question":"How does the forecasting training loop use masked target loss and avoid test leakage?","expected_source":"docs/part5_completion_report.md"}
+{"question":"How is GNN-Transformer forecast performance evaluated against seasonal persistence?","expected_source":"docs/part5_completion_report.md"}
+{"question":"How do I configure the MCP server to use stdio or Streamable HTTP?","expected_source":"docs/mcp_server.md"}
+{"question":"How long does a pending simulation approval remain valid?","expected_source":"docs/agent.md"}
+{"question":"What peak cost reduction did CVaR achieve under compound adverse stress?","expected_source":"docs/part10_completion_report.md"}
+{"question":"How does DRO use an L1 ambiguity set and ambiguity radius?","expected_source":"docs/part11_completion_report.md"}
+{"question":"How does adaptive policy selection route operating regimes to controllers?","expected_source":"docs/part12_completion_report.md"}
+{"question":"How must preprocessing and chronological train validation test splits avoid leakage?","expected_source":"docs/data_requirements.md"}
+{"question":"Which dataset provenance metadata records source license origin units and timezone?","expected_source":"docs/dataset_acquisition.md"}
+{"question":"How does the Windows storage setup keep machine-specific paths in .env.storage?","expected_source":"docs/windows_storage_setup.md"}
+{"question":"What are the safety limitations of PPO training and evaluation?","expected_source":"docs/drl_evaluation_protocol.md"}
+{"question":"What UI design changes describe the project glassmorphism and mobile layout?","expected_source":"docs/part13_5_ui_ux_redesign_report.md"}

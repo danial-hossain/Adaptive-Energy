@@ -36,6 +36,7 @@ def main():
     print("\n--- Ingestion Summary ---")
     print(f"Status: {result.get('status')}")
     print(f"Total Chunks: {result.get('chunk_count')}")
+    print(f"Semantic Duplicates Skipped: {result.get('skipped_duplicate_count', 0)}")
     print(f"Ingested Files ({len(result.get('ingested_files', []))}):")
     for f in result.get("ingested_files", []):
         print(f"  + {f}")

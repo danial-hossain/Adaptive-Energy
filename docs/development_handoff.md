@@ -71,6 +71,29 @@
 - **Next bounded task:** Phase 4, upgrade contextual RAG and add local-only
   retrieval evaluation.
 
+## Phase 4: Contextual RAG and hybrid retrieval
+
+- Reworked `src/assistant/rag.py` to load an explicit Sentence Transformers
+  `all-MiniLM-L6-v2` embedder lazily in local-only mode, store the embedding
+  model in collection metadata, chunk Markdown by heading paths and
+  paragraphs, and prepend deterministic document/section/summary context.
+- Added cosine-similarity deduplication at the configured 0.95 threshold and
+  hybrid vector/BM25 ranking using weights from `configs/rag.yaml`. Ingestion
+  now covers `README.md` and all `docs/*.md`; it reports indexed and skipped
+  chunk counts. Added a 15-question labelled set, `scripts/eval_rag.py`,
+  `docs/rag.md`, and a fake-embedder evaluation test requiring hit@3 >= 0.7.
+- Pinned `sentence-transformers==5.2.0` and `rank-bm25==0.2.2`. The
+  `all-MiniLM-L6-v2` model is not cached on this laptop; no model was
+  downloaded. Real embedding ingestion/evaluation therefore remains unverified
+  here. Tests inject a deterministic fake embedder; its curated score was
+  **12/15 (0.800) hit@3**.
+- Focused command:
+  `.\.venv\Scripts\python.exe -m pytest tests\test_rag.py tests\test_gemini_assistant.py tests\test_dashboard_api.py -q -p no:cacheprovider --tb=short -k "not test_api_data_source_loads_test_benchmark and not test_api_data_source_loads_val_benchmark and not test_api_data_source_loads_hourly_records and not test_agent_chat_api and not test_agent_approval_api"`
+  passed **20 tests**, with 5 deselected. `pip check` reported no broken
+  requirements.
+- **Next bounded task:** Phase 5, expose the existing data-source functions
+  through the typed FastAPI/Swagger service.
+
 ## Previous task: Forecast result consistency and assistant dependencies
 
 - Corrected MCP forecast metrics and offline response to use the Part 5

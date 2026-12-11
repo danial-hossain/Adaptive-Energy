@@ -75,8 +75,15 @@ def test_api_data_source_loads_adaptive_results():
     assert "rationale" in first_step
 
 
-def test_assistant_orchestrator_integration():
+def test_assistant_orchestrator_integration(monkeypatch):
+    from src.assistant.rag import RetrievedChunk
     from src.assistant.orchestrator import ASSISTANT_ORCHESTRATOR
+
+    chunk = RetrievedChunk("api-test", "Verified project reference.", "README.md", "Overview", 0.1, 0.9)
+    monkeypatch.setattr(
+        "src.assistant.orchestrator.RAG_PIPELINE.retrieve",
+        lambda *args, **kwargs: [chunk],
+    )
     res = ASSISTANT_ORCHESTRATOR.answer_query("What is the battery inverter power limit?")
     assert res["status"] in ("success", "offline_fallback", "fallback_on_error")
     assert "150" in res["answer"]

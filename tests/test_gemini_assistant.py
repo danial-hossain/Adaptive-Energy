@@ -5,6 +5,23 @@ import pytest
 
 from src.assistant.gemini_service import GeminiService
 from src.assistant.orchestrator import AssistantOrchestrator
+from src.assistant.rag import RetrievedChunk
+
+
+@pytest.fixture(autouse=True)
+def mocked_rag_retrieval(monkeypatch):
+    chunk = RetrievedChunk(
+        chunk_id="offline-test",
+        text="Verified local project documentation excerpt.",
+        source_file="README.md",
+        section_title="Architecture",
+        distance=0.1,
+        relevance_score=0.9,
+    )
+    monkeypatch.setattr(
+        "src.assistant.orchestrator.RAG_PIPELINE.retrieve",
+        lambda *args, **kwargs: [chunk],
+    )
 
 
 def test_gemini_service_unconfigured():

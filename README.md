@@ -113,6 +113,10 @@ dependencies as well:
 python -m pip install -r requirements-assistant.txt
 ```
 
+The contextual RAG index uses the locally cached `all-MiniLM-L6-v2` Sentence
+Transformers model and never downloads it at runtime. See
+[docs/rag.md](docs/rag.md) for indexing and source-retrieval evaluation.
+
 If PowerShell blocks virtual-environment activation:
 
 ```powershell

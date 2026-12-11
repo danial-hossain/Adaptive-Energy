@@ -1,0 +1,11 @@
+embedding:
+  model_name: all-MiniLM-L6-v2
+  local_files_only: true
+chunking:
+  max_size_chars: 900
+  overlap_chars: 150
+deduplication:
+  cosine_similarity_threshold: 0.95
+hybrid_search:
+  vector_weight: 0.7
+  bm25_weight: 0.3
