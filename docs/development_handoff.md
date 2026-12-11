@@ -1468,3 +1468,19 @@ Known limits: model-written general explanations can be wrong; only direct recog
   passed **9 tests**, including simulated missing ChromaDB.
 - **Next bounded task:** Phase 17, inspect Docker availability and run or
   document the n8n workflows honestly.
+
+## Phase 17: n8n Docker validation
+
+- Docker CLI version `29.8.1` is present. Docker Desktop/Linux engine startup
+  was unavailable: the Docker Desktop process and executable were not found,
+  and `docker compose up -d` could not connect to
+  `npipe:////./pipe/dockerDesktopLinuxEngine`.
+- Started FastAPI locally on port 8001 and verified the secret-header webhook
+  contract with a TestClient request. `POST /webhooks/n8n` returned HTTP 200
+  for a `dataset_uploaded` event and did not create a simulation run.
+- No n8n container, workflow import, credentialed notification, or workflow
+  execution was possible. `docs/n8n_live_run.md` records the exact status and
+  the docker-engine limitation. The n8n workflow JSON remains partial/example
+  configuration with notification credentials disabled.
+- **Next bounded task:** Phase 18, run final full verification, screenshots,
+  live checks, claims/session/form evidence, and push.
