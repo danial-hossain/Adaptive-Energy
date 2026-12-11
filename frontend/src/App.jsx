@@ -13,6 +13,7 @@ const AdaptiveControl = lazy(() => import('./pages/AdaptiveControl'));
 const SimulationExplorer = lazy(() => import('./pages/SimulationExplorer'));
 const ResearchResults = lazy(() => import('./pages/ResearchResults'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
+const AIAssistant = lazy(() => import('./pages/AIAssistant'));
 
 const MyEnergyData = lazy(() => import('./pages/MyEnergyData'));
 
@@ -29,7 +30,7 @@ export default function App() {
           <Route path="comparison" element={<ControllerComparison />} />
           <Route path="risk" element={<RiskAnalytics />} />
           <Route path="adaptive" element={<AdaptiveControl />} />
-          <Route path="assistant" element={<Navigate to="/?assistant=open" replace />} />
+          <Route path="assistant" element={<AIAssistant />} />
           <Route path="explorer" element={<SimulationExplorer />} />
           <Route path="research" element={<ResearchResults />} />
           <Route path="about" element={<AboutPage />} />

@@ -4,34 +4,48 @@ import SourceBoundary from './SourceBoundary';
 import { useDataSource } from '../context/DataSourceContext';
 import FloatingAssistant, { AssistantContext } from './FloatingAssistant';
 import Sidebar from './Sidebar';
-import { Database, CheckCircle2, AlertCircle, Sparkles, Bot, ShieldCheck } from 'lucide-react';
+import GridBackdrop from './GridBackdrop';
+import { CheckCircle2, AlertCircle, ShieldCheck } from 'lucide-react';
 import { api } from '../api/client';
 
 export default function Layout() {
   const { source, setSource, datasets, activeMeta } = useDataSource();
   const [assistantOpen, setAssistantOpen] = useState(false);
+  const [assistantPrompt, setAssistantPrompt] = useState('');
   const [collapsed, setCollapsed] = useState(false);
   const [darkMode, setDarkMode] = useState(() => {
     return localStorage.getItem('energy-appearance') !== 'light';
   });
   const [apiOnline, setApiOnline] = useState(false);
+  const [health, setHealth] = useState(null);
+  const [assistantStatus, setAssistantStatus] = useState(null);
   const location = useLocation();
+  const openAssistant = (prompt = '') => {
+    setAssistantPrompt(prompt);
+    setAssistantOpen(true);
+  };
 
   useEffect(() => {
     if (darkMode) {
       document.documentElement.classList.add('dark');
+      document.documentElement.classList.remove('light');
       localStorage.setItem('energy-appearance', 'dark');
     } else {
       document.documentElement.classList.remove('dark');
+      document.documentElement.classList.add('light');
       localStorage.setItem('energy-appearance', 'light');
     }
   }, [darkMode]);
 
   useEffect(() => {
     api.getHealth()
-      .then(res => setApiOnline(res.status === 'online'))
-      .catch(() => setApiOnline(false));
+      .then(res => { setHealth(res); setApiOnline(res.status === 'online'); })
+      .catch(() => { setHealth(null); setApiOnline(false); });
   }, [location.pathname]);
+
+  useEffect(() => {
+    api.getAssistantStatus().then(setAssistantStatus).catch(() => setAssistantStatus(null));
+  }, []);
 
   useEffect(() => {
     if (new URLSearchParams(location.search).get('assistant') === 'open') setAssistantOpen(true);
@@ -54,14 +68,27 @@ export default function Layout() {
   const [title, subtitle] = pageMeta[location.pathname] || pageMeta['/'];
   const currentMeta = { title, subtitle };
 
+  const selectedDataSource = source !== 'none'
+    ? `Uploaded${activeMeta?.name ? ` · ${activeMeta.name}` : ''}`
+    : health?.test_evaluation_present ? 'Synthetic study' : 'Unavailable';
+  const systemStatus = {
+    ollamaAvailable: Boolean(assistantStatus?.providers?.ollama?.available),
+    ollamaModel: assistantStatus?.providers?.ollama?.model,
+    mcpToolCount: assistantStatus?.mcp_server?.available
+      ? assistantStatus.mcp_server.tool_count
+      : null,
+    dataSource: selectedDataSource,
+  };
+
   return (
-    <AssistantContext.Provider value={() => setAssistantOpen(true)}><div className="app-shell min-h-screen flex transition-colors duration-200">
+    <AssistantContext.Provider value={openAssistant}><><GridBackdrop darkMode={darkMode} /><div className="app-shell min-h-screen flex transition-colors duration-200">
       {/* Sidebar Navigation */}
       <Sidebar
         collapsed={collapsed}
         setCollapsed={setCollapsed}
         darkMode={darkMode}
         setDarkMode={setDarkMode}
+        systemStatus={systemStatus}
       />
 
       {/* Main Content Area */}
@@ -132,7 +159,12 @@ export default function Layout() {
           </span>
         </footer>
       </div>
-      <FloatingAssistant open={assistantOpen} setOpen={setAssistantOpen} />
-    </div></AssistantContext.Provider>
+      <FloatingAssistant
+        open={assistantOpen}
+        setOpen={setAssistantOpen}
+        initialPrompt={assistantPrompt}
+        setInitialPrompt={setAssistantPrompt}
+      />
+    </div></></AssistantContext.Provider>
   );
 }

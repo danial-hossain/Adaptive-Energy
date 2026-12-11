@@ -14,7 +14,12 @@ const getProviderModels = (status, provider) => {
   return provider === 'gemini' && geminiModel ? [geminiModel] : [];
 };
 
-export default function FloatingAssistant({ open, setOpen }) {
+export default function FloatingAssistant({
+  open,
+  setOpen,
+  initialPrompt = '',
+  setInitialPrompt = () => {},
+}) {
   const { source, activeMeta } = useDataSource();
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
@@ -37,6 +42,12 @@ export default function FloatingAssistant({ open, setOpen }) {
     document.addEventListener('keydown', escape);
     return () => document.removeEventListener('keydown', escape);
   }, [open]);
+  useEffect(() => {
+    if (open && initialPrompt) {
+      setInput(initialPrompt);
+      setInitialPrompt('');
+    }
+  }, [open, initialPrompt, setInitialPrompt]);
   const refreshStatus = () => api.getAssistantStatus().then(result => {
     setStatus(result);
   }).catch(() => setStatus({ unavailable: true }));

@@ -1268,3 +1268,24 @@ Known limits: model-written general explanations can be wrong; only direct recog
   in `docs/test_baseline_failures.txt`.
 - **Next bounded task:** finish the dusk-grid dashboard/agent UI and browser
   screenshots, then document the implementation and run final regression checks.
+
+## Current requested work — Phase 8: Dusk-grid dashboard and agent UI
+
+- Added the shared fixed SVG dusk-grid scene, reusable translucent glass
+  surfaces, responsive grouped sidebar/status card, and dark/light appearance
+  support. Restored the dashboard as the home route even when no dataset is
+  selected; its four KPIs use API/configuration values and explicitly show
+  unavailable values when saved evidence is absent.
+- Opened Forecasting, Smart Control, and AI Agent as research/reference pages
+  when no user dataset is selected, while preserving unsupported-model gates
+  for uploaded data. The agent's message stream now scrolls internally rather
+  than moving the whole page.
+- Corrected the UI report's false forecast-improvement claim. Captured local
+  screenshots at `docs/screenshots/dashboard.png`, `battery.png`, and
+  `assistant.png`. The battery view shows its honest no-dataset boundary;
+  dashboard illustrative chart data is labelled.
+- Exact verification:
+  `npm test --prefix frontend` — **12 passed**.
+  `npm run build --prefix frontend` — passed (Vite 6.4.6).
+- **Next bounded task:** finish Phase 9 README/spec/prompt/tunnel documents,
+  then run full regression and local integration smoke checks.

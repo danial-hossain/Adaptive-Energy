@@ -6,7 +6,6 @@ import {
   TrendingUp,
   BatteryCharging,
   GitCompare,
-  Compass,
   FileText,
   ShieldAlert,
   Sliders,
@@ -18,22 +17,29 @@ import {
   Moon,
   Zap,
   UploadCloud,
+  Server,
+  Database,
+  CircleDot,
 } from 'lucide-react';
 
-export default function Sidebar({ collapsed, setCollapsed, darkMode, setDarkMode }) {
+export default function Sidebar({ collapsed, setCollapsed, darkMode, setDarkMode, systemStatus }) {
   const navigationGroups = [
-    { title: 'Workspace', items: [
+    { title: 'Monitor', items: [
       { name: 'Dashboard', path: '/', icon: LayoutDashboard },
       { name: 'Energy use', path: '/energy', icon: Activity },
-      { name: 'My Energy Data', path: '/data', icon: UploadCloud },
-    ] },
-    { title: 'Energy planning', items: [
-      { name: 'Forecast', path: '/forecasting', icon: TrendingUp },
       { name: 'Battery storage', path: '/battery', icon: BatteryCharging },
-      { name: 'Smart control', path: '/adaptive', icon: Sliders },
     ] },
-    { title: 'Explore further', items: [
+    { title: 'Optimize', items: [
+      { name: 'Forecast', path: '/forecasting', icon: TrendingUp },
+      { name: 'Smart control', path: '/adaptive', icon: Sliders },
+      { name: 'Compare strategies', path: '/comparison', icon: GitCompare },
+      { name: 'Risk & reliability', path: '/risk', icon: ShieldAlert },
+    ] },
+    { title: 'Assist', items: [
+      { name: 'My Energy Data', path: '/data', icon: UploadCloud },
+      { name: 'AI Agent', path: '/assistant', icon: Bot },
       { name: 'Study & methods', path: '/research', icon: BookOpen },
+      { name: 'About the project', path: '/about', icon: FileText },
     ] },
   ];
 
@@ -64,7 +70,7 @@ export default function Sidebar({ collapsed, setCollapsed, darkMode, setDarkMode
         </div>
 
         {/* Grouped Navigation */}
-        <nav className="p-3 space-y-3 overflow-y-auto max-h-[calc(100dvh-220px)]">
+        <nav className="p-3 space-y-3 overflow-y-auto max-h-[calc(100dvh-300px)]">
           {navigationGroups.map((group) => (
             <div key={group.title} className="space-y-1">
               {!collapsed && (
@@ -101,6 +107,21 @@ export default function Sidebar({ collapsed, setCollapsed, darkMode, setDarkMode
 
       {/* Footer Controls & Mode Toggle */}
       <div className="p-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+        <section className={`system-status ${collapsed ? 'system-status-collapsed' : ''}`} aria-label="System status">
+          {!collapsed && <strong className="system-status-title">System status</strong>}
+          <div className="system-status-row" title={`Ollama: ${systemStatus?.ollamaAvailable ? 'available' : 'unavailable'} / ${systemStatus?.ollamaModel || 'model not configured'}`}>
+            <CircleDot size={13} aria-hidden="true" />
+            {!collapsed && <span>Ollama · {systemStatus?.ollamaAvailable ? systemStatus.ollamaModel : 'offline'}</span>}
+          </div>
+          <div className="system-status-row" title={`MCP tools registered: ${systemStatus?.mcpToolCount ?? 'unavailable'}`}>
+            <Server size={13} aria-hidden="true" />
+            {!collapsed && <span>MCP · {systemStatus?.mcpToolCount ?? 'unavailable'} tools</span>}
+          </div>
+          <div className="system-status-row" title={`Data source: ${systemStatus?.dataSource || 'unavailable'}`}>
+            <Database size={13} aria-hidden="true" />
+            {!collapsed && <span>Data · {systemStatus?.dataSource || 'unavailable'}</span>}
+          </div>
+        </section>
         {/* Theme Toggle */}
         <button
           onClick={() => setDarkMode(!darkMode)}

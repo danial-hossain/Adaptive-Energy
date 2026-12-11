@@ -105,7 +105,7 @@ The sidebar navigation (`Sidebar.jsx`) has been organized into four intuitive lo
 
 ### 5.3 Subpage Refinements
 - **Energy Monitoring (`EnergyMonitoring.jsx`):** Clear educational banner distinguishing instantaneous power (kW) from cumulative energy (kWh).
-- **Forecasting (`ForecastingPage.jsx`):** Explains 21.4% MAE reduction in plain English while transparently documenting the *Forecasting vs. Economic Gap* ($5.18 advantage due to 500 kWh battery saturation).
+- **Forecasting (`ForecastingPage.jsx`):** Shows verified aggregate held-out test metrics, where seasonal persistence has lower MAE and RMSE than the GNN-Transformer; separate short-horizon validation results are not presented as test performance.
 - **Battery Management (`BatteryManagement.jsx`):** State of charge gauge with 10%–90% operating window, 150 kW inverter limits, and arbitrage threshold explanation.
 - **Strategy Comparison (`ControllerComparison.jsx`):** Clear labeling that the 24h rolling oracle is a *noncausal diagnostic ceiling*, not a deployable controller.
 - **Risk Analytics (`RiskAnalytics.jsx`):** Clarifies that the 30.5% reduction represents peak hourly surge capping ($164.95 $\to$ $114.71/h) under compound stress.

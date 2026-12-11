@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   Bot,
   Send,
@@ -38,6 +39,8 @@ const providerModels = (status, provider) => {
 };
 
 export default function AIAssistant() {
+  const location = useLocation();
+  const initialPrompt = location.state?.initialPrompt || '';
   const [messages, setMessages] = useState([
     {
       id: 'msg-init',
@@ -53,15 +56,22 @@ export default function AIAssistant() {
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     },
   ]);
-  const [inputValue, setInputValue] = useState('');
+  const [inputValue, setInputValue] = useState(initialPrompt);
   const [isLoading, setIsLoading] = useState(false);
   const [status, setStatus] = useState(null);
   const [provider, setProvider] = useState('');
   const [model, setModel] = useState('');
-  const [agentMode, setAgentMode] = useState(false);
+  const [agentMode, setAgentMode] = useState(Boolean(initialPrompt));
   const [approvingMessage, setApprovingMessage] = useState('');
   const [expandedSources, setExpandedSources] = useState({});
-  const messagesEndRef = useRef(null);
+  const messagesContainerRef = useRef(null);
+
+  useEffect(() => {
+    if (initialPrompt) {
+      setInputValue(initialPrompt);
+      setAgentMode(true);
+    }
+  }, [initialPrompt]);
 
   useEffect(() => {
     async function loadStatus() {
@@ -87,7 +97,8 @@ export default function AIAssistant() {
   }, [status, provider]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const container = messagesContainerRef.current;
+    container?.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
   }, [messages, isLoading]);
 
   const toggleSource = (msgId) => {
@@ -282,7 +293,7 @@ export default function AIAssistant() {
       {/* 3. Main Conversation Stream */}
       <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-md overflow-hidden flex flex-col h-[600px]">
         {/* Messages Scroll Area */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+        <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
           {messages.map((msg) => (
             <div
               key={msg.id}
@@ -415,7 +426,6 @@ export default function AIAssistant() {
             </div>
           )}
 
-          <div ref={messagesEndRef} />
         </div>
 
         {/* Input Bar */}

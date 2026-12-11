@@ -355,3 +355,201 @@ button:disabled { opacity: .55; }
 .assistant-provider-controls > button { font-size: 10px; color: #afcfff; padding: 7px 0; }
 .assistant-research-toggle { display: flex; align-items: center; gap: 7px; padding: 8px 14px; font-size: 10px; color: #b5c5dd; border-bottom: 1px solid #8db6fa15; }
 .assistant-research-toggle input { width: 13px; height: 13px; }
+
+/* Shared dusk grid scene and glass surfaces. */
+.dusk-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: #060f2e;
+}
+.dusk-scene svg { display: block; width: 100%; height: 100%; }
+.dusk-scene-light { opacity: .43; filter: saturate(.72) brightness(1.16); }
+.app-shell { position: relative; z-index: 1; background: transparent !important; }
+.app-content { background: transparent; }
+.app-content main { position: relative; z-index: 1; }
+.app-header, .dark .app-header {
+  background: transparent;
+  border-color: transparent;
+  backdrop-filter: none;
+}
+.app-sidebar, .dark .app-sidebar {
+  background: rgba(8,18,52,.72);
+  border-color: rgba(160,200,255,.16);
+  backdrop-filter: blur(9px) saturate(140%);
+  box-shadow: 0 12px 40px rgba(2,7,28,.26);
+}
+.surface, .dark .surface {
+  background: rgba(8,18,52,.40);
+  border: 1px solid rgba(160,200,255,.16);
+  border-radius: 16px;
+  box-shadow: 0 12px 34px rgba(2,7,28,.18);
+  color: #f0f5ff;
+  backdrop-filter: blur(9px) saturate(140%);
+}
+.surface table, .data-table, .dark .surface table, .dark .data-table {
+  background: rgba(8,18,52,.32);
+  color: #f0f5ff;
+}
+.dark .bg-white\/90, .dark .bg-slate-900\/90 {
+  background: rgba(8,18,52,.40);
+  border-color: rgba(160,200,255,.16);
+  color: #f0f5ff;
+  backdrop-filter: blur(9px) saturate(140%);
+}
+.dark .text-slate-400 { color: #c2cde7; }
+.dark .text-slate-500 { color: #a9b8d5; }
+.dark .surface p, .dark .surface span, .dark .surface small,
+.dashboard-page { color: #edf4ff; }
+.dashboard-page .caption, .dashboard-page .dashboard-agent-panel > p,
+.dashboard-page .dashboard-source-label { color: #c2cde7; }
+.overview-heading h1 span, .dark .overview-heading h1 span { color: #3ee8ff; }
+.app-sidebar nav a { min-height: 38px; }
+.app-sidebar nav a[aria-current="page"],
+.dark .app-sidebar nav a[aria-current="page"] {
+  color: #f1fbff;
+  background: rgba(62,232,255,.14);
+  box-shadow: inset 3px 0 #3ee8ff;
+}
+.app-sidebar nav a:focus-visible,
+.app-sidebar button:focus-visible,
+.dashboard-page button:focus-visible,
+.dashboard-page a:focus-visible { outline-color: #3ee8ff; }
+.system-status {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(160,200,255,.18);
+  border-radius: 12px;
+  background: rgba(3,8,32,.34);
+  color: #e8f2ff;
+  font-size: 10px;
+}
+.system-status-title { font-size: 11px; }
+.system-status-row { display: flex; align-items: center; gap: 8px; min-width: 0; color: #c8d7f0; }
+.system-status-row svg { color: #3ee8ff; flex: none; }
+.system-status-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.system-status-collapsed { padding: 8px 0; border: 0; background: transparent; }
+.dashboard-page { color: #edf4ff; }
+.dashboard-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px 4px 14px;
+}
+.dashboard-hero h1 {
+  margin: 15px 0 10px;
+  color: #fff;
+  font-size: clamp(32px,4.2vw,56px);
+  letter-spacing: -.045em;
+}
+.dashboard-hero p { max-width: 640px; color: #e2e8fa; font-size: 14px; }
+.dashboard-chip, .agent-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 1px solid rgba(62,232,255,.42);
+  border-radius: 999px;
+  color: #eaffff;
+  background: rgba(10,38,86,.56);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+.dashboard-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.dashboard-actions .button-primary, .dashboard-agent-form .button-primary {
+  background: #13cde4;
+  border-color: #7ef6ff;
+  color: #06172e;
+  box-shadow: 0 5px 22px rgba(62,232,255,.18);
+}
+.dashboard-actions .button-primary:hover, .dashboard-agent-form .button-primary:hover { background: #5deafa; }
+.dashboard-actions .button-secondary { color: #f3f6ff; border-color: rgba(185,211,255,.55); background: rgba(8,18,52,.48); }
+.dashboard-kpis { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; }
+.dashboard-kpi { min-width: 0; padding: 18px; display: flex; flex-direction: column; gap: 9px; }
+.dashboard-kpi > span { color: #d3def4; font-size: 11px; }
+.dashboard-kpi strong { color: #fff; font-size: clamp(19px,2vw,27px); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.dashboard-kpi small { min-height: 30px; color: #bfcee8; font-size: 10px; }
+.dashboard-main-grid { display: grid; grid-template-columns: minmax(0,1.7fr) minmax(280px,1fr); gap: 16px; }
+.dashboard-chart-panel, .dashboard-agent-panel { min-width: 0; padding: 20px; }
+.dashboard-panel-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.dashboard-panel-heading h2 { margin-top: 6px; color: #fff; font-size: 18px; }
+.dashboard-page .eyebrow { color: #a9c5f3; }
+.dashboard-page .text-link { color: #78efff; margin-top: 2px; }
+.dashboard-source-label { margin-top: 12px; font-size: 10px; }
+.dashboard-chart { height: 320px; margin-top: 8px; }
+.dashboard-chart .recharts-cartesian-axis-tick-value,
+.dashboard-chart .recharts-legend-item-text { fill: #a9b8e6; color: #a9b8e6 !important; }
+.dashboard-unavailable { display: grid; height: 100%; place-items: center; color: #d5def2; font-size: 12px; }
+.dashboard-agent-panel { display: flex; flex-direction: column; gap: 15px; }
+.dashboard-agent-panel > p { font-size: 12px; line-height: 1.7; }
+.agent-status-badge { letter-spacing: 0; font-size: 9px; white-space: normal; }
+.agent-suggestion {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 13px;
+  border: 1px solid rgba(160,200,255,.2);
+  border-radius: 12px;
+  background: rgba(5,15,45,.4);
+  color: #e7f2ff;
+  font-size: 11px;
+}
+.agent-suggestion svg { flex: none; color: #3ee8ff; }
+.dashboard-agent-form { display: grid; gap: 8px; margin-top: auto; }
+.dashboard-agent-form label { color: #dbe8ff; font-size: 11px; font-weight: 600; }
+.dashboard-agent-form textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 11px;
+  border: 1px solid rgba(160,200,255,.28);
+  border-radius: 10px;
+  background: rgba(3,10,34,.64);
+  color: #f3f7ff;
+  font-size: 12px;
+}
+.dashboard-agent-form textarea::placeholder { color: #c0cde5; }
+@media (max-width: 1050px) {
+  .dashboard-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .dashboard-main-grid { grid-template-columns: 1fr; }
+  .dashboard-hero { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 600px) {
+  .dashboard-kpis { grid-template-columns: 1fr; }
+  .dashboard-chart { height: 270px; }
+  .dashboard-chart-panel, .dashboard-agent-panel { padding: 15px; }
+  .dashboard-hero { padding-inline: 0; }
+}
+.light .surface, .light .app-sidebar, .light .app-header {
+  background: rgba(255,255,255,.84);
+  color: #152135;
+  border-color: rgba(23,47,83,.2);
+}
+.light .app-sidebar nav a[aria-current="page"] {
+  color: #10233d;
+  background: rgba(62,232,255,.3);
+  box-shadow: inset 3px 0 #087a95;
+}
+.light .system-status { background: rgba(255,255,255,.75); color: #14213a; }
+.light .system-status-row, .light .dashboard-hero p,
+.light .dashboard-kpi > span, .light .dashboard-kpi small { color: #34445f; }
+.light .dashboard-hero h1, .light .dashboard-kpi strong,
+.light .dashboard-panel-heading h2 { color: #14213a; }
+.light .dashboard-page .caption, .light .dashboard-page .dashboard-agent-panel > p,
+.light .dashboard-page .dashboard-source-label { color: #34445f; }
+.light .dashboard-chip, .light .agent-status-badge {
+  color: #10233d;
+  background: rgba(255,255,255,.83);
+}
+.light .agent-suggestion { background: rgba(255,255,255,.76); color: #17243b; }
+.light .dashboard-agent-form label { color: #17243b; }
+.light .dashboard-agent-form textarea { background: rgba(255,255,255,.9); color: #14213a; }
+.light .dashboard-agent-form textarea::placeholder { color: #5c6a80; }
+.light .dashboard-chart .recharts-cartesian-axis-tick-value,
+.light .dashboard-chart .recharts-legend-item-text { fill: #34445f; color: #34445f !important; }
+.light .dashboard-page .text-link { color: #064b79; }
