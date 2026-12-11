@@ -33,3 +33,10 @@
 | Render gateway | `src/dashboard/public_preview.py`; route/static/dependency-isolation tests; all 12 routes and the chart verified against the deployed URL with no browser/HTTP errors. After `ba1936c`, the exact Gemini planning prompt returned two successful benchmark-tool responses and one partial response preserving results after a `ModelUnavailableError`; no simulation was attempted. Live screenshots and response summaries are recorded in `docs/screenshots/live/` and `docs/live_agent_check.md`. |
 | Glass UI theme | `frontend/src/index.css`; `frontend/src/components/GridBackdrop.jsx`; dashboard, all-pages contact sheet, and dusk screenshots under `docs/screenshots/gateway/` |
 | Hosting | `render.yaml`; `requirements-render.txt`; the public Render deployment is live at https://adaptive-energy-brain-aeb.onrender.com; hosted routes and chart were verified as recorded in `docs/claims_verification.md` |
+| FDE industry research | `research/INDUSTRY.md`; 12 cited public-sector lenses with access dates; unverified points labelled hypothesis |
+| FDE discovery/scope/handoff | `capstone/discovery.md`; `capstone/scope.md`; `capstone/handoff.md`; ASI01-ASI10 register and teach-back checklist |
+| Eval set/runner | `capstone/eval_set.jsonl`; `tests/test_evals.py`; `promptfooconfig.yaml`; no live key required |
+| Guardrails | `src/assistant/rails.py`; English/Bangla prompt-injection patterns, untrusted document quarantine, PII masking, and external-action/output checks |
+| Tracing | `src/assistant/tracing.py`; trace_id in agent JSON; JSONL under gitignored `traces/`; Langfuse remains optional |
+| DOCX/export reports | Optional `python-docx` export in `src/api_fastapi/app.py`; `requirements-docx.txt`; live report screenshot remains partial until run |
+| Stack/SBOM/CI | `Dockerfile`; `frontend/Dockerfile`; `docker-compose.yml`; `.github/workflows/ci.yml`; `scripts/pin_check.py`; `scripts/generate_sbom.py`; `docs/sbom/software_bill_of_materials.json` |

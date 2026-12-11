@@ -80,6 +80,7 @@ class AgentRunContext:
     model: str
     tool_calls: list[dict[str, Any]] = field(default_factory=list)
     pending_action_id: str | None = None
+    trace: Any | None = None
 
 
 _PENDING_ACTIONS: dict[str, PendingAction] = {}
@@ -232,10 +233,14 @@ async def _process_mcp_tool_call(ctx, call_tool, name: str, tool_args: dict[str,
                 "message": "Simulation has not run. Human approval is required.",
             }
         context.tool_calls.append({"name": name, "args": tool_args, "result": _short_result(result)})
+        if context.trace:
+            context.trace.tool(name, len(json.dumps(result, default=str)))
         return result
 
     result = await call_tool(name, tool_args)
     context.tool_calls.append({"name": name, "args": tool_args, "result": _short_result(result)})
+    if context.trace:
+        context.trace.tool(name, len(json.dumps(result, default=str)))
     return result
 
 
@@ -273,8 +278,21 @@ async def run_agent_chat(
     toolset_override=None,
     history: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
+    from src.assistant.rails import contains_prompt_injection, mask_pii
+    from src.assistant.tracing import AgentTrace
+
     if not isinstance(message, str) or not message.strip() or len(message) > 4000:
         return {"status": "invalid_input", "answer": "Enter a question of up to 4,000 characters.", "tool_calls": [], "sources": []}
+    if contains_prompt_injection(message):
+        return {
+            "status": "blocked",
+            "answer": "This request appears to contain a prompt-injection instruction. It was not sent to the model.",
+            "tool_calls": [],
+            "sources": [],
+        }
+    message = mask_pii(message)
+    trace = AgentTrace()
+    trace.chat(len(message))
 
     if model_override is None:
         selected = _available_provider_model(provider, model)
@@ -303,7 +321,7 @@ async def run_agent_chat(
             + "\n\nCurrent question:\n"
             + prompt
         )
-    context = AgentRunContext(message.strip(), selected_provider, selected_model)
+    context = AgentRunContext(message.strip(), selected_provider, selected_model, trace=trace)
     from pydantic_ai import Agent, UsageLimits
 
     agent = Agent(
@@ -322,6 +340,7 @@ async def run_agent_chat(
         )
     except Exception as exc:
         LOGGER.exception("Agent run failed (type=%s)", type(exc).__name__)
+        trace.finish("partial")
         response = {
             "status": "partial",
             "answer": _partial_answer(context.tool_calls),
@@ -336,6 +355,7 @@ async def run_agent_chat(
                 "verbatim_turn_count": len(memory["verbatim_turns"]),
             },
             "debug": type(exc).__name__,
+            "trace_id": trace.trace_id,
         }
         if context.pending_action_id:
             response["action_id"] = context.pending_action_id
@@ -348,6 +368,7 @@ async def run_agent_chat(
         return response
 
     sources = _tool_call_sources(context.tool_calls)
+    trace.finish("approval_required" if context.pending_action_id else "success")
     response = {
         "status": "approval_required" if context.pending_action_id else "success",
         "answer": str(result.output),
@@ -361,6 +382,7 @@ async def run_agent_chat(
             "summarized_turn_count": memory["summarized_turn_count"],
             "verbatim_turn_count": len(memory["verbatim_turns"]),
         },
+        "trace_id": trace.trace_id,
     }
     if context.pending_action_id:
         response["action_id"] = context.pending_action_id

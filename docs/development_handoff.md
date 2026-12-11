@@ -1,5 +1,27 @@
 # Development Handoff
 
+## National AI Builders final readiness — Part 5 (2026-12-12)
+
+- Added cited Bangladesh industry research across 12 lenses and the FDE
+  discovery, scope, and handoff documents.
+- Added a 22-case offline eval set covering English, Bangla, Banglish, PII,
+  and red-team prompt-injection cases. The safety gate and PII/rail tests
+  pass locally.
+- Added input/document/PII/output rails, JSONL invoke-agent/chat/tool tracing,
+  and trace IDs in agent responses. Traces are gitignored.
+- Added DOCX report export support as an optional `python-docx` dependency.
+- Added an API/frontend/n8n/optional Neo4j Compose stack, Dockerfile surfaces,
+  image-tag pin checking, SBOM generation, and CI for offline tests plus
+  frontend build/tests.
+- **Partial:** Langfuse, Neo4j Graph RAG, live DeepEval, live DOCX screenshot,
+  and n8n/notification credentials are not claimed without a live verified run.
+- Focused test command:
+  `.\.venv\Scripts\python.exe -m pytest tests/test_capstone_rails.py tests/test_evals.py -q -p no:cacheprovider`
+  — 8 passed.
+- **Next bounded task:** Part 6, implement the networkx knowledge graph,
+  Graph RAG MCP tool/eval, cheap routing/context caching evidence where
+  feasible, and live Ollama model checks.
+
 ## National AI Builders final readiness — Part 4 (2026-12-12)
 
 - Added an optional Streamlit/Plotly warehouse dashboard in

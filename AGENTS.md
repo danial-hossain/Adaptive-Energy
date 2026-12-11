@@ -1,5 +1,11 @@
 # Project Development Instructions
 
+For the FDE capstone, keep `research/INDUSTRY.md`,
+`capstone/discovery.md`, `capstone/scope.md`, `capstone/handoff.md`,
+`capstone/eval_set.jsonl`, `src/assistant/rails.py`, and
+`src/assistant/tracing.py` aligned with verified evidence. Safety gates,
+synthetic labels, and unverified/partial statuses must not be weakened.
+
 These instructions apply to both GitHub Copilot and Codex. Keep changes scoped
 to the requested phase and follow the contracts below.
 

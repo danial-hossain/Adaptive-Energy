@@ -1,5 +1,18 @@
 # Ten-phase implementation report
 
+## National AI Builders final readiness — Parts 4–5 (2026-12-12)
+
+- Part 4 committed Streamlit/Plotly, the 07:00 Asia/Dhaka Prefect deployment
+  and evidence, Cloudflare health-tunnel evidence, and honest n8n 401/404
+  limitations. Focused Streamlit/Prefect/warehouse tests passed 8/8.
+- Part 5 added the cited Bangladesh industry research, discovery/scope/handoff,
+  a 22-case eval set, English/Bangla/Banglish PII and prompt-injection rails,
+  JSONL agent tracing, optional DOCX export support, pinned compose/CI/SBOM
+  surfaces, and a report-writer skill. Focused rail/eval tests passed 8/8.
+- Langfuse, live DOCX screenshot, live n8n notification credentials, and
+  Graph RAG remain explicitly partial until those services or artifacts are
+  verified. No key or private data was printed or committed.
+
 ## Render gateway and UI continuation (2026-12-11)
 
 - Implemented lazy provider-specific model imports, cached in-memory MCP

@@ -1,0 +1,473 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "type": "application",
+  "name": "Adaptive-Energy",
+  "components": [
+    {
+      "type": "library",
+      "name": "aider-install",
+      "version": "0.2.0"
+    },
+    {
+      "type": "library",
+      "name": "aiosqlite",
+      "version": "0.20.0"
+    },
+    {
+      "type": "library",
+      "name": "annotated-doc",
+      "version": "0.0.5"
+    },
+    {
+      "type": "library",
+      "name": "annotated-types",
+      "version": "0.8.0"
+    },
+    {
+      "type": "library",
+      "name": "anyio",
+      "version": "4.15.1"
+    },
+    {
+      "type": "library",
+      "name": "bcrypt",
+      "version": "5.0.0"
+    },
+    {
+      "type": "library",
+      "name": "certifi",
+      "version": "2026.7.22"
+    },
+    {
+      "type": "library",
+      "name": "cffi",
+      "version": "2.1.1"
+    },
+    {
+      "type": "library",
+      "name": "charset-normalizer",
+      "version": "3.5.1"
+    },
+    {
+      "type": "library",
+      "name": "click",
+      "version": "8.5.0"
+    },
+    {
+      "type": "library",
+      "name": "cloudpickle",
+      "version": "3.1.2"
+    },
+    {
+      "type": "library",
+      "name": "colorama",
+      "version": "0.4.6"
+    },
+    {
+      "type": "library",
+      "name": "contourpy",
+      "version": "1.4.0"
+    },
+    {
+      "type": "library",
+      "name": "cryptography",
+      "version": "50.0.1"
+    },
+    {
+      "type": "library",
+      "name": "cycler",
+      "version": "0.12.1"
+    },
+    {
+      "type": "library",
+      "name": "distro",
+      "version": "1.9.0"
+    },
+    {
+      "type": "library",
+      "name": "ecdsa",
+      "version": "0.19.2"
+    },
+    {
+      "type": "library",
+      "name": "et_xmlfile",
+      "version": "2.0.0"
+    },
+    {
+      "type": "library",
+      "name": "fastapi",
+      "version": "0.142.2"
+    },
+    {
+      "type": "library",
+      "name": "fonttools",
+      "version": "4.69.1"
+    },
+    {
+      "type": "library",
+      "name": "git-filter-repo",
+      "version": "2.47.0"
+    },
+    {
+      "type": "library",
+      "name": "google-auth",
+      "version": "2.63.4"
+    },
+    {
+      "type": "library",
+      "name": "google-genai",
+      "version": "3.9.0"
+    },
+    {
+      "type": "library",
+      "name": "greenlet",
+      "version": "3.5.5"
+    },
+    {
+      "type": "library",
+      "name": "h11",
+      "version": "0.16.0"
+    },
+    {
+      "type": "library",
+      "name": "httpcore",
+      "version": "1.0.9"
+    },
+    {
+      "type": "library",
+      "name": "httpcore2",
+      "version": "2.18.1"
+    },
+    {
+      "type": "library",
+      "name": "httptools",
+      "version": "0.8.0"
+    },
+    {
+      "type": "library",
+      "name": "httpx",
+      "version": "0.28.1"
+    },
+    {
+      "type": "library",
+      "name": "httpx2",
+      "version": "2.18.1"
+    },
+    {
+      "type": "library",
+      "name": "idna",
+      "version": "3.19"
+    },
+    {
+      "type": "library",
+      "name": "iniconfig",
+      "version": "2.3.0"
+    },
+    {
+      "type": "library",
+      "name": "Jinja2",
+      "version": "3.1.5"
+    },
+    {
+      "type": "library",
+      "name": "joblib",
+      "version": "1.6.0"
+    },
+    {
+      "type": "library",
+      "name": "kiwisolver",
+      "version": "1.5.1"
+    },
+    {
+      "type": "library",
+      "name": "lxml",
+      "version": "6.1.3"
+    },
+    {
+      "type": "library",
+      "name": "Mako",
+      "version": "1.4.1"
+    },
+    {
+      "type": "library",
+      "name": "Markdown",
+      "version": "3.10.3"
+    },
+    {
+      "type": "library",
+      "name": "MarkupSafe",
+      "version": "3.0.3"
+    },
+    {
+      "type": "library",
+      "name": "matplotlib",
+      "version": "3.11.2"
+    },
+    {
+      "type": "library",
+      "name": "narwhals",
+      "version": "2.26.0"
+    },
+    {
+      "type": "library",
+      "name": "numpy",
+      "version": "2.5.3"
+    },
+    {
+      "type": "library",
+      "name": "openpyxl",
+      "version": "3.1.5"
+    },
+    {
+      "type": "library",
+      "name": "opentelemetry-api",
+      "version": "1.45.0"
+    },
+    {
+      "type": "library",
+      "name": "packaging",
+      "version": "26.3"
+    },
+    {
+      "type": "library",
+      "name": "pandas",
+      "version": "3.0.6"
+    },
+    {
+      "type": "library",
+      "name": "passlib",
+      "version": "1.7.4"
+    },
+    {
+      "type": "library",
+      "name": "pillow",
+      "version": "12.3.0"
+    },
+    {
+      "type": "library",
+      "name": "pip",
+      "version": "26.3.1"
+    },
+    {
+      "type": "library",
+      "name": "playwright",
+      "version": "1.62.0"
+    },
+    {
+      "type": "library",
+      "name": "pluggy",
+      "version": "1.6.0"
+    },
+    {
+      "type": "library",
+      "name": "psycopg",
+      "version": "3.3.6"
+    },
+    {
+      "type": "library",
+      "name": "psycopg-binary",
+      "version": "3.3.6"
+    },
+    {
+      "type": "library",
+      "name": "psycopg2-binary",
+      "version": "2.9.10"
+    },
+    {
+      "type": "library",
+      "name": "PuLP",
+      "version": "3.3.2"
+    },
+    {
+      "type": "library",
+      "name": "pyasn1",
+      "version": "0.6.4"
+    },
+    {
+      "type": "library",
+      "name": "pyasn1_modules",
+      "version": "0.4.2"
+    },
+    {
+      "type": "library",
+      "name": "pycparser",
+      "version": "3.0"
+    },
+    {
+      "type": "library",
+      "name": "pydantic",
+      "version": "2.13.5"
+    },
+    {
+      "type": "library",
+      "name": "pydantic_core",
+      "version": "2.46.5"
+    },
+    {
+      "type": "library",
+      "name": "pydantic-settings",
+      "version": "2.7.1"
+    },
+    {
+      "type": "library",
+      "name": "pyee",
+      "version": "13.0.1"
+    },
+    {
+      "type": "library",
+      "name": "pyparsing",
+      "version": "3.3.3"
+    },
+    {
+      "type": "library",
+      "name": "PyPDF2",
+      "version": "3.0.1"
+    },
+    {
+      "type": "library",
+      "name": "pytest",
+      "version": "8.3.4"
+    },
+    {
+      "type": "library",
+      "name": "python-dateutil",
+      "version": "2.9.0.post0"
+    },
+    {
+      "type": "library",
+      "name": "python-docx",
+      "version": "1.2.0"
+    },
+    {
+      "type": "library",
+      "name": "python-dotenv",
+      "version": "1.2.3"
+    },
+    {
+      "type": "library",
+      "name": "python-jose",
+      "version": "3.3.0"
+    },
+    {
+      "type": "library",
+      "name": "python-multipart",
+      "version": "0.0.20"
+    },
+    {
+      "type": "library",
+      "name": "PyYAML",
+      "version": "6.0.3"
+    },
+    {
+      "type": "library",
+      "name": "qrcode",
+      "version": "8.0"
+    },
+    {
+      "type": "library",
+      "name": "reportlab",
+      "version": "5.0.1"
+    },
+    {
+      "type": "library",
+      "name": "requests",
+      "version": "2.34.2"
+    },
+    {
+      "type": "library",
+      "name": "rsa",
+      "version": "4.9.1"
+    },
+    {
+      "type": "library",
+      "name": "scikit-learn",
+      "version": "1.9.1"
+    },
+    {
+      "type": "library",
+      "name": "scipy",
+      "version": "1.18.1"
+    },
+    {
+      "type": "library",
+      "name": "six",
+      "version": "1.17.0"
+    },
+    {
+      "type": "library",
+      "name": "sniffio",
+      "version": "1.3.1"
+    },
+    {
+      "type": "library",
+      "name": "SQLAlchemy",
+      "version": "2.0.36"
+    },
+    {
+      "type": "library",
+      "name": "starlette",
+      "version": "1.7.0"
+    },
+    {
+      "type": "library",
+      "name": "tenacity",
+      "version": "9.1.4"
+    },
+    {
+      "type": "library",
+      "name": "threadpoolctl",
+      "version": "3.7.0"
+    },
+    {
+      "type": "library",
+      "name": "truststore",
+      "version": "0.10.5"
+    },
+    {
+      "type": "library",
+      "name": "typing_extensions",
+      "version": "4.16.0"
+    },
+    {
+      "type": "library",
+      "name": "typing-inspection",
+      "version": "0.4.4"
+    },
+    {
+      "type": "library",
+      "name": "tzdata",
+      "version": "2026.4"
+    },
+    {
+      "type": "library",
+      "name": "ucimlrepo",
+      "version": "0.0.7"
+    },
+    {
+      "type": "library",
+      "name": "urllib3",
+      "version": "2.8.0"
+    },
+    {
+      "type": "library",
+      "name": "uv",
+      "version": "0.12.10"
+    },
+    {
+      "type": "library",
+      "name": "uvicorn",
+      "version": "0.34.0"
+    },
+    {
+      "type": "library",
+      "name": "watchfiles",
+      "version": "1.2.0"
+    },
+    {
+      "type": "library",
+      "name": "websockets",
+      "version": "17.1"
+    }
+  ]
+}

@@ -54,4 +54,5 @@ dist/
 scratch/
 .agent_harness*
 hub/
+traces/
 

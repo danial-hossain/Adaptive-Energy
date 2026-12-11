@@ -79,6 +79,8 @@ class AgentChatResponse(BaseModel):
     model: str | None = None
     action_id: str | None = None
     error: str | None = None
+    debug: str | None = None
+    trace_id: str | None = None
 
 
 class AgentApproveRequest(BaseModel):
@@ -211,7 +213,7 @@ async def n8n_webhook(
 @app.get("/exports/{run_id}", response_model=None)
 def export_simulation(
     run_id: str,
-    format: Literal["csv", "json", "xlsx"] = Query(default="csv"),
+    format: Literal["csv", "json", "xlsx", "docx"] = Query(default="csv"),
 ) -> Response:
     if not re.fullmatch(r"[a-f0-9]{32}", run_id):
         raise HTTPException(status_code=422, detail="run_id must be a 32-character hexadecimal id.")
@@ -250,6 +252,38 @@ def export_simulation(
                 result.get("synthetic"),
             ])
         return Response(content=output.getvalue(), media_type="text/csv", headers=headers)
+
+    if format == "docx":
+        try:
+            from docx import Document
+        except ImportError as exc:
+            raise HTTPException(status_code=503, detail="DOCX export dependency is not installed.") from exc
+        document = Document()
+        document.add_heading("Adaptive Energy Brain - Simulation Report", level=1)
+        document.add_paragraph(
+            "Research report for a synthetic or user-selected simulation. "
+            "This is not a real-time operational dispatch."
+        )
+        table = document.add_table(rows=1, cols=2)
+        table.rows[0].cells[0].text = "Field"
+        table.rows[0].cells[1].text = "Value"
+        for key, value in result.items():
+            if key == "records":
+                continue
+            cells = table.add_row().cells
+            cells[0].text = str(key)
+            cells[1].text = json.dumps(value, ensure_ascii=False, allow_nan=False, default=str)
+        if rows:
+            document.add_heading("Interval records", level=2)
+            for row in rows[:100]:
+                document.add_paragraph(json.dumps(row, ensure_ascii=False, allow_nan=False, default=str))
+        output = BytesIO()
+        document.save(output)
+        return Response(
+            content=output.getvalue(),
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            headers=headers,
+        )
 
     from openpyxl import Workbook
 
