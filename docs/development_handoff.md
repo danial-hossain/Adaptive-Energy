@@ -1344,3 +1344,24 @@ Known limits: model-written general explanations can be wrong; only direct recog
   command passed **4 tests**.
 - **Next bounded task:** Phase 12, match the supplied dashboard reference
   while retaining routes, data bindings, and accessibility behavior.
+
+## Phase 12: Dashboard redesign
+
+- Replaced the drawn backdrop with the supplied fixed dusk-grid PNG, rebuilt
+  the floating 220px sidebar and dashboard around the reference layout, and
+  applied shared glass surfaces with a light-theme variant. Published study
+  KPIs remain tied to the cited synthetic summary; the chart now shows a
+  clearly labelled simulator-backed synthetic day when saved trajectories are
+  absent. The chart uses a composed chart so solar, demand, and battery SOC
+  render together. The dashboard agent calls the existing chat/approval APIs,
+  and the floating assistant is hidden on dashboard and agent routes.
+- Saved the 1440x960 dashboard capture and supplied reference in
+  `docs/screenshots/dashboard.png` and
+  `docs/screenshots/dashboard_reference.png`. A browser viewport check at
+  390px confirmed a collapsed menu, stacked KPI cards, and no horizontal
+  overflow.
+- `.\.venv\Scripts\python.exe -m pytest tests\test_dashboard_overview.py tests\test_published_study.py -q -p no:cacheprovider`
+  passed **7 tests**. `npm test --prefix frontend` passed **12 tests** and
+  `npm run build --prefix frontend` succeeded.
+- **Next bounded task:** Phase 13, add the in-app `/docs` technical
+  whitepaper from repository-backed evidence.

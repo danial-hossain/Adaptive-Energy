@@ -19,6 +19,7 @@ export default function FloatingAssistant({
   setOpen,
   initialPrompt = '',
   setInitialPrompt = () => {},
+  hidden = false,
 }) {
   const { source, activeMeta } = useDataSource();
   const [messages, setMessages] = useState([]);
@@ -83,6 +84,7 @@ export default function FloatingAssistant({
     } catch (e) { setError(e.message || 'The assistant is unavailable. Please try again.'); }
     finally { setBusy(false); inputRef.current?.focus({ preventScroll: true }); }
   };
+  if (hidden) return null;
   return <>
     <section id="energy-assistant-window" hidden={!open} className="floating-assistant" role="dialog" aria-modal="false" aria-labelledby="floating-assistant-title">
       <header className="assistant-titlebar"><div className="assistant-avatar"><Bot size={21} /></div><div><h2 id="floating-assistant-title">Energy assistant</h2><p>{!status ? 'Checking assistant providers...' : status.unavailable ? 'Service unavailable' : provider === 'ollama' ? (providerAvailable ? 'Local Ollama available' : 'Local Ollama unavailable') : (providerAvailable ? 'Gemini configured' : 'Gemini not configured')}</p></div><button aria-label="Minimize assistant" onClick={close}><Minus size={18} /></button><button aria-label="Close assistant" onClick={close}><X size={18} /></button></header>

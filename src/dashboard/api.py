@@ -17,6 +17,7 @@ from http.server import HTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 import socketserver
 import sys
+from tempfile import TemporaryDirectory
 from urllib.parse import urlparse, parse_qs
 
 try:
@@ -45,6 +46,55 @@ def load_json(path: Path):
         return None
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def _synthetic_dashboard_day():
+    """Build a 24-hour chart preview with the existing data pipeline and simulator."""
+    from src.data.synthetic import generate_synthetic, load_scenario
+    from src.evaluation.controller_registry import CONTROLLER_REGISTRY
+    from src.simulation.config import load_simulation_config
+    from src.simulation.data_loader import prepare_simulation_data
+    from src.simulation.environment import MicrogridEnvironment
+    from src.simulation.metrics import load_cost_config
+    from scripts.run_simulation import _components
+
+    scenario = load_scenario()
+    scenario["hours"] = 25
+    with TemporaryDirectory(prefix="adaptive-energy-dashboard-") as temp_dir:
+        generated = generate_synthetic(
+            scenario,
+            sources_path=ROOT / "configs" / "data_sources.yaml",
+            processed_root=Path(temp_dir) / "processed",
+        )
+    if not generated["sources"]:
+        raise ValueError("Synthetic inputs are unavailable for the dashboard preview.")
+    data = prepare_simulation_data(generated["sources"])
+    renewables, demand = _components(data, ROOT / "configs" / "synthetic_scenario.yaml", "hypothetical_example")
+    environment = MicrogridEnvironment(
+        data,
+        renewables,
+        demand,
+        load_simulation_config(),
+        load_cost_config(),
+    )
+    controller = CONTROLLER_REGISTRY["price_aware_continuous"].factory()
+    controller.reset()
+    environment.reset()
+    records = []
+    while not environment.terminated:
+        step = environment.step(controller.select_action(environment.observation))
+        dispatch = step.dispatch
+        records.append({
+            "timestamp": dispatch.timestamp_utc,
+            "demand_kw": dispatch.demand.campus_load_kw,
+            "solar_kw": sum(
+                output.available_generation_kw
+                for output in dispatch.renewable_outputs
+                if output.generation_type == "solar"
+            ),
+            "battery_soc": dispatch.battery.state_after.battery_soc,
+        })
+    return records
 
 
 class ResearchAPIDataSource:
@@ -511,7 +561,20 @@ class APIRequestHandler(BaseHTTPRequestHandler):
 
         records = DATA_SOURCE.get_hourly_records(controller_id, partition)
         if not records:
-            self.send_json({"error": f"Trajectories for {controller_id} ({partition}) not found"}, status=404)
+            records = _synthetic_dashboard_day()
+            selected = records[start_step : start_step + limit]
+            if downsample_factor > 1:
+                selected = selected[::downsample_factor]
+            self.send_json({
+                "controller_id": "price_aware_continuous",
+                "partition": "illustrative synthetic day",
+                "total_points": len(selected),
+                "original_length": len(records),
+                "downsample_factor": downsample_factor,
+                "source": "src/data/synthetic.py through MicrogridEnvironment",
+                "synthetic": True,
+                "data": selected,
+            })
             return
 
         selected = records[start_step : start_step + limit]

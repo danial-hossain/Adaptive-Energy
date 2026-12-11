@@ -71,3 +71,22 @@ def test_dashboard_overview_uses_saved_deployable_cost_not_oracle(monkeypatch):
 
     assert responses[0]["dashboard_kpis"]["lowest_deployable_net_cost_usd"] == 123.45
     assert responses[0]["dashboard_kpis"]["lowest_deployable_controller"] == "Causal controller"
+
+
+def test_dashboard_timeseries_uses_simulator_backed_synthetic_day_when_artifacts_are_missing(monkeypatch):
+    monkeypatch.setattr(api.DATA_SOURCE, "get_hourly_records", lambda *args, **kwargs: None)
+    handler = api.APIRequestHandler.__new__(api.APIRequestHandler)
+    responses = []
+    handler.send_json = responses.append
+
+    handler.handle_energy_timeseries({"limit": ["24"], "start": ["0"], "downsample": ["1"]})
+
+    result = responses[0]
+    assert result["synthetic"] is True
+    assert result["source"] == "src/data/synthetic.py through MicrogridEnvironment"
+    assert len(result["data"]) == 24
+    assert all(
+        row["timestamp"] and row["demand_kw"] >= 0 and row["solar_kw"] >= 0
+        and 0 <= row["battery_soc"] <= 1
+        for row in result["data"]
+    )
