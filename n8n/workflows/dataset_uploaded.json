@@ -1,0 +1,88 @@
+{
+  "name": "Dataset Uploaded Simulation Demo",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dataset-uploaded",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "e85eec54-f5a8-47d2-8d74-07b872fc0590",
+      "name": "Dataset Upload Event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "dataset-uploaded"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8001/webhooks/n8n",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Webhook-Secret",
+              "value": "={{ $vars.N8N_WEBHOOK_SECRET }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { event: 'dataset_uploaded', payload: $json.body || {} } }}"
+      },
+      "id": "0584193d-5317-4eaf-85bc-5f6c93090011",
+      "name": "Authenticate Event with API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8001/simulations",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { controller: 'zero_action', scenario: 'synthetic', hours: 24 } }}"
+      },
+      "id": "a8c94fd1-a50c-455a-bd76-5c0cdff77567",
+      "name": "Run Synthetic Demo Simulation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $vars.ENERGY_PLAN_FROM_EMAIL }}",
+        "toEmail": "={{ $vars.ENERGY_PLAN_EMAIL }}",
+        "subject": "Dataset event: synthetic simulation complete",
+        "emailFormat": "text",
+        "text": "={{ 'A dataset-upload event was received. This demo ran the synthetic scenario; the uploaded records were not used. Simulation status: ' + $json.status + '. Run ID: ' + ($json.data?.run_id || 'unavailable') }}",
+        "options": {}
+      },
+      "id": "ca246a7f-b3b5-48c6-9678-e9b50f85f679",
+      "name": "Notify Completion",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [960, 300]
+    }
+  ],
+  "connections": {
+    "Dataset Upload Event": {
+      "main": [[{"node": "Authenticate Event with API", "type": "main", "index": 0}]]
+    },
+    "Authenticate Event with API": {
+      "main": [[{"node": "Run Synthetic Demo Simulation", "type": "main", "index": 0}]]
+    },
+    "Run Synthetic Demo Simulation": {
+      "main": [[{"node": "Notify Completion", "type": "main", "index": 0}]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1"
+}

@@ -1,0 +1,145 @@
+{
+  "name": "Daily Energy Plan and Approval",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * *"
+            }
+          ]
+        }
+      },
+      "id": "5c28a846-75f4-4c7f-88e8-17a760669171",
+      "name": "Daily 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 240]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8001/agent/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { message: 'Plan tomorrow’s battery schedule and compare GNN-MPC, CVaR-MPC and DRO-MPC', provider: 'ollama' } }}"
+      },
+      "id": "19b8db4d-6a9d-4c44-93de-c3aa029965f2",
+      "name": "Plan with Agent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 240]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "approval_required",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "660de92c-6eaa-49c7-8cb1-1b7a556f1148",
+      "name": "Approval Required?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [680, 240]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $vars.ENERGY_PLAN_FROM_EMAIL }}",
+        "toEmail": "={{ $vars.ENERGY_PLAN_EMAIL }}",
+        "subject": "Energy plan requires approval",
+        "emailFormat": "html",
+        "html": "=<p>{{ $json.answer }}</p><p><a href=\"http://localhost:5678/webhook/agent-plan-approval?action_id={{ $json.action_id }}&decision=approve\">Approve simulation</a></p><p><a href=\"http://localhost:5678/webhook/agent-plan-approval?action_id={{ $json.action_id }}&decision=reject\">Reject simulation</a></p>",
+        "options": {}
+      },
+      "id": "42e8ac36-0da6-466a-9478-d3a6e2a76e89",
+      "name": "Email Approval Links",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [920, 160]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $vars.ENERGY_PLAN_FROM_EMAIL }}",
+        "toEmail": "={{ $vars.ENERGY_PLAN_EMAIL }}",
+        "subject": "Daily energy plan",
+        "emailFormat": "text",
+        "text": "={{ $json.answer }}",
+        "options": {}
+      },
+      "id": "5bb230cb-a7a2-4400-bb83-33429eadf276",
+      "name": "Email Plan",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [920, 340]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "agent-plan-approval",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "4207babb-3214-49e1-94b9-7ab4ec7c06ea",
+      "name": "Approval Link",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 520],
+      "webhookId": "agent-plan-approval"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8001/agent/approve",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { action_id: $json.query.action_id, decision: $json.query.decision } }}"
+      },
+      "id": "03f98fea-f678-4902-9519-c643ef9f927e",
+      "name": "Apply Human Decision",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 520]
+    }
+  ],
+  "connections": {
+    "Daily 07:00": {
+      "main": [[{"node": "Plan with Agent", "type": "main", "index": 0}]]
+    },
+    "Plan with Agent": {
+      "main": [[{"node": "Approval Required?", "type": "main", "index": 0}]]
+    },
+    "Approval Required?": {
+      "main": [
+        [{"node": "Email Approval Links", "type": "main", "index": 0}],
+        [{"node": "Email Plan", "type": "main", "index": 0}]
+      ]
+    },
+    "Approval Link": {
+      "main": [[{"node": "Apply Human Decision", "type": "main", "index": 0}]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1"
+}

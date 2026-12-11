@@ -1216,3 +1216,35 @@ Verified: live Ollama `llama3.2:3b` returned a real small-business energy answer
 Tests: initial combined local-model/Gemini/upload checks 56 passed; final focused `tests/test_ollama_assistant.py` 16 passed in 6.82s. `npm test --prefix frontend`: 12 passed. `npm run build --prefix frontend`: passed, 2,022 modules, main bundle 233.83 kB and chart bundle 389.86 kB. Full regression command `.\.venv\Scripts\python.exe -m pytest tests -q -p no:cacheprovider`: 1,150 passed, 3 Gymnasium warnings in 428.88s. This run began before the final exact-answer safeguard; the final 16-test focused run covers that subsequent change.
 
 Known limits: model-written general explanations can be wrong; only direct recognized measured totals/peak/average questions use the deterministic calculation path. Ollama must run on the backend machine, not automatically on a hosted site's visitor device. Existing trained forecasting topology and preprocessing are unchanged and are not generalized to arbitrary uploads. Temporary upload storage and browser acceptance constraints remain as documented in `docs/ui_redesign_and_dataset_upload_report.md`.
+
+## Phase 6: Prefect automation, DuckDB/Parquet, and n8n
+
+- Added `flows/energy_pipeline.py`: validates an isolated synthetic sample
+  through the existing Part 2/3 utilities, emits a causal seasonal-persistence
+  forecast, runs the existing zero-action simulator, and appends forecast and
+  simulation rows to UTC-date Parquet partitions. All generated outputs are
+  labelled synthetic; daily 07:00 local-time and one-shot invocation examples
+  are documented in `docs/automation.md`.
+- Added `src/storage/warehouse.py` with append-only time-series and simulation
+  writes, DuckDB views, per-run net-cost summaries, and energy-weighted
+  renewable-utilization summaries. Totals remain unavailable when currency
+  is unknown or mixed.
+- Added inactive daily-plan/approval and dataset-event n8n workflow exports,
+  plus a Compose definition whose n8n port is bound to loopback. Dataset-event
+  automation is explicitly a synthetic demo; uploaded records are not consumed.
+  Docker, n8n, SMTP, and a live FastAPI callback were not started.
+- Added pinned `duckdb==1.4.3`, `prefect==3.9.8`, `click==8.5.1`, and
+  `typer==0.20.1`; aligned `fastapi==0.165.2` with Prefect's supported range.
+  `pip check` and `pip install --dry-run -r requirements-assistant.txt`
+  completed without dependency conflicts.
+- Exact focused verification:
+  `.\.venv\Scripts\python.exe -m pytest tests\test_warehouse.py tests\test_energy_pipeline.py tests\test_api_fastapi.py::test_webhook_requires_constant_time_secret_and_can_call_agent -q -p no:cacheprovider --tb=short`
+  passed **8 tests**. The protected webhook test is included; the existing
+  baseline failure list was not modified.
+- End-to-end local run:
+  `.\.venv\Scripts\python.exe -m flows.energy_pipeline --hours 2 --warehouse-root <unique temp directory>`
+  completed. It wrote a 24-row synthetic seasonal forecast and a 2-hour
+  zero-action simulation, then registered/queryed Parquet through DuckDB.
+  Both n8n workflow files parsed as JSON; Python compilation passed.
+- **Next bounded task:** Phase 7, add comparable tree-forecast baselines and
+  XLSX/JSON uploads without crossing temporal splits or changing the simulator.

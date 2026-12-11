@@ -19,6 +19,7 @@ htmlcov/
 /data/raw/*
 /data/processed/*
 /data/rag_index/*
+/data/warehouse/
 /models/*
 /results/*
 !/data/raw/.gitkeep
