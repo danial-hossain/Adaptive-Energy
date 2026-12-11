@@ -1448,3 +1448,23 @@ Known limits: model-written general explanations can be wrong; only direct recog
   passed **19 tests**.
 - **Next bounded task:** Phase 16, add the 512 MB Render requirements profile
   and verify graceful optional-module degradation.
+
+## Phase 16: Render hosted-demo profile
+
+- Added `requirements-render.txt` with pinned core and hosted-assistant packages
+  only: MCP, `google-genai`, `pydantic-ai-slim[mcp,google]`, and
+  `python-dotenv`, plus the project's existing core runtime packages.
+  Sentence Transformers, PyTorch, Prefect, ChromaDB, and DuckDB are excluded
+  from the hosted profile.
+- Changed `render.yaml` service name to `adaptive-energy-brain-aeb` and pointed
+  the build command to `requirements-render.txt`.
+- Kept Ollama local-only and Gemini server-configured for hosted use.
+  `search_project_docs` now detects unavailable ChromaDB and returns the
+  deterministic README/docs lexical fallback; warehouse and Prefect modules
+  are not installed or started by this profile.
+- Dry-run dependency resolution succeeded for the complete Render requirements
+  profile. Focused tests:
+  `.\.venv\Scripts\\python.exe -m pytest tests/test_render_profile.py tests/test_agentic_rag_memory.py -q -p no:cacheprovider`
+  passed **9 tests**, including simulated missing ChromaDB.
+- **Next bounded task:** Phase 17, inspect Docker availability and run or
+  document the n8n workflows honestly.

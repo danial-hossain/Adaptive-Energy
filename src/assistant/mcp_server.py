@@ -12,6 +12,7 @@ import logging
 import math
 from pathlib import Path
 import re
+import sys
 import tempfile
 import time
 from typing import Any, Dict, List, Optional
@@ -791,22 +792,22 @@ def search_project_docs(query: str, top_k: int = 4) -> Dict[str, Any]:
         return _invalid_result("query must be nonempty text up to 1,000 characters.")
     if isinstance(top_k, bool) or not isinstance(top_k, int) or not 1 <= top_k <= 10:
         return _invalid_result("top_k must be an integer from 1 to 10.")
-    try:
-        from src.assistant.rag import ProjectRAGPipeline
+    fallback_error = "ChromaDB is not available in this hosted profile."
+    if sys.modules.get("chromadb") is not None:
+        try:
+            from src.assistant.rag import ProjectRAGPipeline
 
-        pipeline = ProjectRAGPipeline()
-        chunks = pipeline.retrieve(query, top_k=top_k)
-        if chunks:
-            return _tool_result(
-                "success",
-                {"query": query, "backend": "chroma_hybrid", "matches": [chunk.to_dict() for chunk in chunks]},
-                "project documentation RAG index",
-                False,
-            )
-    except (ImportError, ModuleNotFoundError, RuntimeError, ValueError, OSError) as exc:
-        fallback_error = str(exc)
-    else:
-        fallback_error = "RAG index returned no matches."
+            pipeline = ProjectRAGPipeline()
+            chunks = pipeline.retrieve(query, top_k=top_k)
+            if chunks:
+                return _tool_result(
+                    "success",
+                    {"query": query, "backend": "chroma_hybrid", "matches": [chunk.to_dict() for chunk in chunks]},
+                    "project documentation RAG index",
+                    False,
+                )
+        except (ImportError, ModuleNotFoundError, RuntimeError, ValueError, OSError) as exc:
+            fallback_error = str(exc)
 
     terms = set(re.findall(r"[a-z0-9]+", query.lower()))
     if not terms:
