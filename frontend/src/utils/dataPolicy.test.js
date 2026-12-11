@@ -6,11 +6,12 @@ test('uploaded sources use their own analysis and reference pages stay separate'
   for (const route of ['/energy', '/battery', '/explorer']) assert.equal(sourcePolicy('upload-id', route), 'analysis');
   assert.equal(sourcePolicy('upload-id', '/'), 'standard');
   for (const route of ['/forecasting', '/adaptive', '/assistant']) assert.equal(sourcePolicy('upload-id', route), 'unsupported');
-  for (const route of ['/research', '/comparison', '/risk']) assert.equal(sourcePolicy('upload-id', route), 'standard');
+  for (const route of ['/docs', '/research', '/comparison', '/risk']) assert.equal(sourcePolicy('upload-id', route), 'standard');
   assert.equal(sourcePolicy('none', '/'), 'standard');
   for (const route of ['/forecasting', '/adaptive', '/assistant']) assert.equal(sourcePolicy('none', route), 'standard');
   assert.equal(sourcePolicy('campus', '/forecasting'), 'standard');
   assert.equal(sourcePolicy('upload-id', '/data'), 'standard');
+  assert.equal(sourcePolicy('none', '/docs'), 'standard');
 });
 test('file selection accepts supported formats and enforces size restrictions', () => {
   assert.equal(validateUploadFile({ name: 'power.CSV', size: 50 }), null);

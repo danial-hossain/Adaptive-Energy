@@ -92,6 +92,12 @@ def test_assistant_status_reports_both_providers_and_installed_models(monkeypatc
     assert status["providers"]["gemini"]["available"]
     assert status["gemini_configured"]
     assert status["ollama_model"] == "qwen2.5:3b"
+    assert status["mcp_server"]["tool_count"] == len(status["mcp_server"]["tools"])
+    assert {tool["name"] for tool in status["mcp_server"]["tools"]} >= {
+        "get_energy_status",
+        "run_simulation",
+        "get_research_limitations",
+    }
 
 
 @pytest.mark.parametrize(("provider", "expected"), [("ollama", "ollama"), ("gemini", "gemini")])

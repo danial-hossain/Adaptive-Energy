@@ -90,3 +90,20 @@ def test_dashboard_timeseries_uses_simulator_backed_synthetic_day_when_artifacts
         and 0 <= row["battery_soc"] <= 1
         for row in result["data"]
     )
+
+
+def test_research_results_expose_full_cited_published_summary(monkeypatch):
+    from src.published_study import load_published_study_summary
+
+    handler = api.APIRequestHandler.__new__(api.APIRequestHandler)
+    responses = []
+    handler.send_json = responses.append
+
+    handler.handle_research_results()
+
+    result = responses[0]
+    assert result["published_study_summary"] == load_published_study_summary()
+    assert result["synthetic"] is True
+    assert result["published_study_summary"]["forecast"]["gnn_transformer_rmse_kw"]["source"].startswith(
+        "docs/part5_completion_report.md#"
+    )

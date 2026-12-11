@@ -825,6 +825,7 @@ class APIRequestHandler(BaseHTTPRequestHandler):
             "audit_verdict": "DOCUMENTED",
             "source": "results/published/study_summary.json",
             "synthetic": True,
+            "published_study_summary": published,
             "evaluation_period": "See each cited source section; the reported studies use different horizons and must not be combined as one comparison.",
             "key_findings": [
                 {

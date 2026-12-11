@@ -17,15 +17,18 @@ def assistant_status():
     try:
         from src.assistant.mcp_server import list_registered_tools
 
+        tools = list_registered_tools()
         mcp_server = {
             "available": True,
-            "tool_count": len(list_registered_tools()),
+            "tool_count": len(tools),
+            "tools": tools,
             "status": "tool definitions loaded",
         }
     except ImportError:
         mcp_server = {
             "available": False,
             "tool_count": 0,
+            "tools": [],
             "status": "MCP dependencies are unavailable",
         }
     configured_provider = os.environ.get("ENERGY_ASSISTANT_PROVIDER", "").strip().lower()

@@ -1365,3 +1365,26 @@ Known limits: model-written general explanations can be wrong; only direct recog
   `npm run build --prefix frontend` succeeded.
 - **Next bounded task:** Phase 13, add the in-app `/docs` technical
   whitepaper from repository-backed evidence.
+
+## Phase 13: In-app technical documentation
+
+- Added the `/docs` route and sidebar link target as a research pitch deck and
+  technical overview covering the problem, architecture, synthetic/uploaded
+  data provenance, forecasting/control methods, provider status, limitations,
+  setup links, and local Swagger.
+- The page loads its result table from the backend's complete
+  `results/published/study_summary.json` payload. Each sourced value links to
+  its cited report; the page distinguishes reported synthetic results from
+  real site measurements. OPSD is described as planned, not active, pending
+  Phase 14 implementation.
+- Assistant status now includes the MCP server's actual registered tool
+  definitions, not only a fixed count; the page renders that live list and
+  current Ollama/Gemini provider status. The demo video URL is an explicit
+  placeholder using the reserved `.invalid` domain.
+- `.\.venv\Scripts\python.exe -m pytest tests\test_ollama_assistant.py tests\test_dashboard_overview.py -q -p no:cacheprovider`
+  passed **30 tests**. `npm test --prefix frontend` passed **12 tests** and
+  `npm run build --prefix frontend` succeeded. Local `/docs` returned HTTP 200;
+  a browser DOM smoke check found the cited forecast result and the real MCP
+  tool list.
+- **Next bounded task:** Phase 14, add the attributed OPSD country-level data
+  source and offline sample.

@@ -14,6 +14,7 @@ const SimulationExplorer = lazy(() => import('./pages/SimulationExplorer'));
 const ResearchResults = lazy(() => import('./pages/ResearchResults'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const AIAssistant = lazy(() => import('./pages/AIAssistant'));
+const DocsPage = lazy(() => import('./pages/DocsPage'));
 
 const MyEnergyData = lazy(() => import('./pages/MyEnergyData'));
 
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="assistant" element={<AIAssistant />} />
           <Route path="explorer" element={<SimulationExplorer />} />
           <Route path="research" element={<ResearchResults />} />
+          <Route path="docs" element={<DocsPage />} />
           <Route path="about" element={<AboutPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

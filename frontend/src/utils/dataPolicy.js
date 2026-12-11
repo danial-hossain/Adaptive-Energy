@@ -2,7 +2,7 @@ export const UPLOAD_ROUTES = new Set(['/energy', '/battery', '/explorer']);
 const RESEARCH_ROUTES = new Set(['/assistant', '/forecasting', '/adaptive']);
 export function sourcePolicy(source, pathname) {
   if (pathname === '/') return 'standard';
-  if (['/data', '/about', '/research', '/comparison', '/risk'].includes(pathname)) return 'standard';
+  if (['/data', '/about', '/docs', '/research', '/comparison', '/risk'].includes(pathname)) return 'standard';
   if (!source || source === 'none' || source === 'campus') {
     return RESEARCH_ROUTES.has(pathname) ? 'standard' : 'empty';
   }
