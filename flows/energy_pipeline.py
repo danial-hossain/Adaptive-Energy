@@ -15,6 +15,7 @@ import tempfile
 from typing import Any
 
 from prefect import flow, task
+from prefect.schedules import Cron
 
 from src.assistant.mcp_server import get_simulation_results, run_simulation
 from src.data.synthetic import generate_synthetic, load_scenario
@@ -166,7 +167,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.serve_daily:
         energy_pipeline.serve(
             name="adaptive-energy-daily-0700",
-            cron="0 7 * * *",
+            schedule=Cron("0 7 * * *", timezone="Asia/Dhaka"),
             parameters={"hours": args.hours, "warehouse_root": str(args.warehouse_root)},
         )
         return 0

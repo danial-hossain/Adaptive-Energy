@@ -9,7 +9,10 @@ zero-action controller through the MCP simulation implementation; and append
 forecast and simulation rows to DuckDB-readable Parquet files under
 `data/warehouse/`. Generated inputs and forecasts are labelled synthetic.
 This is an illustrative local pipeline, not a measured-data forecast or a
-production scheduler.
+production scheduler. The `--serve-daily` entry point registers the
+`adaptive-energy-daily-0700` Prefect deployment with a daily `0 7 * * *`
+schedule in `Asia/Dhaka`; the serving process and Prefect server must remain
+running.
 
 Use the project environment for a one-shot run:
 
@@ -17,20 +20,46 @@ Use the project environment for a one-shot run:
 .\.venv\Scripts\python.exe -m flows.energy_pipeline --hours 24
 ```
 
-For a daily 07:00 local-time deployment example, keep this process running:
+For the daily 07:00 Asia/Dhaka deployment, keep this process running:
 
 ```powershell
+$env:PREFECT_API_URL = 'http://127.0.0.1:4210/api'
 .\.venv\Scripts\python.exe -m flows.energy_pipeline --serve-daily --hours 24
 ```
 
-Prefect interprets the cron expression in the host's local timezone. The
-warehouse appends new UUID-named Parquet files, partitioned by UTC date; it
-never replaces existing records. In Python, `register_views()` returns a
+Start the local scheduler in a separate terminal first:
+
+```powershell
+.\.venv\Scripts\prefect.exe server start --host 127.0.0.1 --port 4210
+```
+
+The deployment uses Prefect's `Cron` schedule with the explicit
+`Asia/Dhaka` timezone. The warehouse appends new UUID-named Parquet files,
+partitioned by UTC date; it never replaces existing records. In Python,
+`register_views()` returns a
 DuckDB connection with `time_series` and `simulation_results` views when their
 files exist. `cost_summary()` reports per-run net operating cost, and
 `renewable_utilisation_summary()` computes utilized renewable energy divided
 by available renewable energy. An absent table or metric is returned as
 unavailable rather than fabricated.
+
+## Optional Streamlit/Plotly warehouse dashboard
+
+The separate dashboard at `dashboard/streamlit_app.py` reads only the existing
+DuckDB/Parquet warehouse and the committed OWID Bangladesh sample. Install its
+optional, pinned dependencies and run it with:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-streamlit-dashboard.txt
+.\.venv\Scripts\python.exe -m streamlit run dashboard/streamlit_app.py
+```
+
+Set `ADAPTIVE_ENERGY_WAREHOUSE` to select a different local warehouse. Missing
+forecast/actual fields, controller labels, or simulation rows are called out
+as unavailable; the app does not infer a comparison from absent data. Emissions
+are explicitly an estimate using Bangladesh's annual national-average factor,
+not real-time or site-specific intensity. Streamlit and Plotly are excluded
+from the hosted profile.
 
 ## n8n local demo
 

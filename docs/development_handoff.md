@@ -1,5 +1,34 @@
 # Development Handoff
 
+## National AI Builders final readiness — Part 4 (2026-12-12)
+
+- Added an optional Streamlit/Plotly warehouse dashboard in
+  `dashboard/streamlit_app.py`, with pinned optional dependencies in
+  `requirements-streamlit-dashboard.txt`. Verified
+  `tests/test_streamlit_dashboard.py`, `tests/test_energy_pipeline.py`, and
+  `tests/test_warehouse.py`: 8 tests passed. The screenshot is
+  `docs/screenshots/streamlit.png`.
+- The Prefect flow has a 07:00 `Asia/Dhaka` daily cron schedule. A local
+  loopback Prefect server registered and inspected
+  `adaptive-energy-daily-0700`; one deployment run completed. A separate
+  24-hour synthetic one-shot pipeline run persisted forecast/simulation rows
+  and passed the warehouse tests. These are synthetic local runs, not
+  measured campus evidence.
+- n8n Docker health was HTTP 200, but REST workflow-management endpoints
+  returned HTTP 401 without an authorized account/API credential. The existing
+  production webhook 404 remains unresolved and is documented honestly in
+  `docs/n8n_live_run.md`; no database bypass or secret discovery was attempted.
+- A short Cloudflare Quick Tunnel health check reached loopback FastAPI on port
+  8001; public `/health` returned HTTP 200, with the tunnel and API stopped
+  immediately afterward. Security and exposure are recorded in
+  `docs/tunnel.md`.
+- Updated `docs/automation.md`, `docs/part4_status.md`, README, claims,
+  and form-evidence documentation with exact local evidence and remaining
+  n8n limitation.
+- **Next bounded task:** continue in numerical order with Part 5 capstone
+  deliverables, starting with cited Bangladesh industry research and the
+  discovery/scope/handoff documents.
+
 ## National AI Builders final readiness — Part 3 (2026-12-11)
 
 - Added optional CVXPY/Clarabel backends for the existing CVaR-MPC and DRO-MPC

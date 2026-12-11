@@ -244,6 +244,12 @@ results are synthetic unless a user selects an uploaded dataset.
    Open `http://127.0.0.1:8001/docs`. Prefect, DuckDB, and n8n setup are
    optional; see [docs/automation.md](docs/automation.md).
 
+The optional Streamlit/Plotly warehouse dashboard is separate from the React
+UI. Install `requirements-streamlit-dashboard.txt`, then run
+`.\.venv\Scripts\python.exe -m streamlit run dashboard/streamlit_app.py`.
+Forecast-versus-actual and controller comparisons are displayed only when the
+warehouse contains aligned source rows.
+
 The optional typed API can be started separately:
 
 ```powershell

@@ -1,5 +1,18 @@
 # n8n live run
 
+## Part 4 rerun (2026-12-11)
+
+The existing Docker n8n service was healthy at `/healthz` (HTTP 200), but its
+workflow-management endpoints required authentication: `GET /rest/workflows`,
+`GET /api/v1/workflows`, and `GET /rest/login` each returned HTTP 401. No
+usable n8n account/API credential was provided to this process. Per the
+requested UI/REST activation constraint, I did not bypass authentication via
+the database or CLI. The workflow was not activated or changed, and no new
+production webhook POST was made; therefore the existing 404 ingress issue
+remains **unresolved**. The previously documented 404 and manual-trigger
+success remain the latest webhook evidence below. No n8n secret or credential
+was recorded.
+
 **Latest rerun (2026-12-11):** Docker Desktop 29.8.1 and n8n 2.9.4
 completed the dataset-demo workflow's authenticated callback and synthetic
 simulation nodes. The n8n container was healthy again after the run. The
