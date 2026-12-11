@@ -1,7 +1,6 @@
 import pytest
 
 from src.dashboard import api
-from src.data.user_datasets import DatasetError
 
 
 def test_noaa_dataset_api_returns_validated_local_weather_and_timezone():
@@ -14,10 +13,13 @@ def test_noaa_dataset_api_returns_validated_local_weather_and_timezone():
     assert "air_temperature_c" in dataset["analysis"]["summary"]["measurements"]
 
 
-def test_nrel_dataset_api_returns_clear_partial_status_without_unverified_values():
-    with pytest.raises(DatasetError, match="NSRDB Dhaka data is unavailable") as error:
-        api._nrel_dashboard_data()
-    assert error.value.status == 503
+def test_nsrdb_dataset_api_returns_verified_nlr_sample():
+    dataset = api._nrel_dashboard_data()
+    assert dataset["meta"]["id"] == "nsrdb-Dhaka"
+    assert dataset["meta"]["name"].startswith("NSRDB from NLR (formerly NREL)")
+    assert dataset["meta"]["origin"] == "measured"
+    assert dataset["analysis"]["records"]
+    assert dataset["meta"]["provenance"]["product"] == "Himawari 2016-2020 PSM v3"
 
 
 def test_grid_emissions_estimator_uses_real_import_energy_and_rejects_bad_values():

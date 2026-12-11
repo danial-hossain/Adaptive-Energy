@@ -21,6 +21,7 @@ READ_ROUTES = {
     "/api/forecast/metrics", "/api/battery/dispatch", "/api/controllers",
     "/api/controllers/comparison", "/api/research/results", "/api/risk/results",
     "/api/adaptive/results", "/api/adaptive/trajectory", "/api/assistant/status",
+    "/api/meta-selector/results",
     "/api/simulations/export", "/api/datasets",
 }
 PAGE_ROUTES = {
@@ -28,7 +29,7 @@ PAGE_ROUTES = {
     "/comparison", "/risk", "/explorer", "/research", "/about",
     "/assistant", "/docs",
 }
-DATASET_ROUTE = re.compile(r"/api/datasets/(?:[a-f0-9]{32}|opsd-DE|noaa-Dhaka|nrel-Dhaka)(?:/(?:analysis|mapping))?\Z")
+DATASET_ROUTE = re.compile(r"/api/datasets/(?:[a-f0-9]{32}|opsd-DE|noaa-Dhaka|nsrdb-Dhaka)(?:/(?:analysis|mapping))?\Z")
 DATASET_MAPPING_ROUTE = re.compile(r"/api/datasets/[a-f0-9]{32}/mapping\Z")
 MODEL_ACCESS_ROUTES = frozenset({
     "/api/assistant/chat", "/api/agent/chat", "/api/agent/approve",

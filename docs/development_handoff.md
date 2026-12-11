@@ -1,25 +1,40 @@
 # Development Handoff
 
-## National AI Builders final readiness — Part 7 (2026-12-12)
+## National AI Builders final readiness — closeout rerun (2026-12-12)
 
-- Final offline Python suite: **1,265 passed, 32 failed, 27 warnings**.
-  The 32 failure IDs exactly match `docs/test_baseline_failures.txt`; no new
-  failing ID was introduced. The baseline file has 33 historical IDs and
-  already-recorded MCP fixed behavior now passes.
-- Frontend tests: **18 passed**. Frontend production build: **passed**.
-- Eval gate: **4 passed**; focused capstone rail/eval tests: **8 passed**.
-- Graph/MCP focused suite: **41 passed**.
-- Streamlit/Prefect/warehouse focused suite: **8 passed**.
-- CVXPY/PyG/HF optional-method suite: **54 passed** with upstream PyG
-  warnings; a single synthetic PatchTST run is documented as worse than
-  seasonal persistence and is not a measured campus result.
-- Live Ollama: Gemma2:2b and DeepSeek-R1:1.5b answered the same SOC question.
-- Remaining honest partial items: live NREL NSRDB retrieval, meta-policy
-  learner, n8n production activation, live Gemini context-cache measurement,
-  Neo4j/Graph RAG Docker integration, live Langfuse, and hosted screenshot/
-  DOCX reports not completed in this checkout.
-- **Release status:** commit and push remaining work after this handoff; do
-  not stage `.env`, `hub/`, `.agent_harness*`, or scratch files.
+- Acquired the real 168-row Dhaka NSRDB Himawari sample from NLR's
+  `developer.nlr.gov` endpoint. Credential-free request URL, raw/sample hashes,
+  timestamps, units, coverage, license link, and transformation provenance are
+  in `data/samples/nlr/` and `docs/nlr_weather_join_run.md`. Exact-hour join:
+  168/168; the synthetic-input simulator replay completed 167 steps with zero
+  violations.
+- Implemented the supervised causal k-NN meta-selector and evaluated 200
+  synthetic 12-hour episodes (160 training/40 held-out). Held-out k-NN cost
+  USD 525.476, 0 violations, USD 0.742 mean regret; it beat the rule-based
+  proxy (USD 540.750) but was slightly worse than self-consumption
+  (USD 525.395). Artifacts and hashes are in `results/meta_selector/`.
+- The live Gemini planning flow succeeded and called
+  `get_meta_selector_results`; the reviewed report is
+  `results/reports/agent_planning_report.docx` and its Word screenshot is
+  `docs/screenshots/report_docx.png`. A local Neo4j run loaded 13 entities/16
+  relations and verified a multi-hop query; see `docs/neo4j_live_run.md`.
+- Production n8n remains unresolved: REST workflow management returned 401 and
+  `POST /webhook/dataset-uploaded` returned 404; this attempt did not trigger a
+  callback or simulation. Gemini explicit cache creation remains partial:
+  51,762 synthetic tokens were counted, but free-tier cache storage quota was
+  zero; no cache hit/latency is claimed.
+- Focused NLR/meta-selector/MCP/dashboard/public-route tests:
+  `.\.venv\Scripts\python.exe -m pytest tests\test_meta_policy_selector.py tests\test_public_energy_sources.py tests\test_dashboard_public_weather.py tests\test_adaptive_policy_selector.py tests\test_mcp_server.py::test_mcp_meta_selector_results_are_synthetic_and_held_out tests\test_dashboard_api.py::test_meta_selector_results_endpoint_exposes_synthetic_evaluation tests\test_public_preview_routes.py -q -p no:cacheprovider`
+  — **38 passed**. Frontend tests: **18 passed**; production build: **passed**.
+  Full Python suite:
+  `.\.venv\Scripts\python.exe -m pytest tests -q -p no:cacheprovider`
+  — **1,275 passed, 32 failed, 27 warnings** in 337.28s. All 32 failing test
+  IDs match `docs/test_baseline_failures.txt`; there are no new failures.
+- **Remaining partials:** authenticated n8n production activation, Gemini cache
+  hit/latency pending an eligible quota, and hosted Langfuse. Neo4j was only a
+  local one-shot proof; no Neo4j-backed MCP service is claimed.
+- **Release status:** run full verification, review the final diff, then commit
+  and push. Never stage `.env`, `hub/`, `.agent_harness*`, or scratch files.
 
 ## National AI Builders final readiness — Part 6 (2026-12-12)
 

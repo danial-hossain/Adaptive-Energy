@@ -1,0 +1,1740 @@
+{
+  "schema_version": 1,
+  "feature_names": [
+    "hour",
+    "soc",
+    "import_price_usd",
+    "export_price_usd",
+    "demand_kw",
+    "solar_kw",
+    "wind_kw",
+    "renewables_kw",
+    "net_deficit_kw",
+    "is_peak_tariff",
+    "is_extreme_price",
+    "is_solar_window",
+    "has_abundant_solar"
+  ],
+  "heldout_rows": [
+    {
+      "episode_id": 160,
+      "seed": 42172,
+      "scenario_name": "Nominal",
+      "features": [
+        23.0,
+        0.5,
+        0.12,
+        0.04,
+        189.52,
+        0.0,
+        31.99,
+        31.99,
+        157.53,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 289.27414821476265,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 318.74783242528895,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 318.74783242528895,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 270.53781258282515,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 279.77414821476265,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 161,
+      "seed": 42173,
+      "scenario_name": "High Demand",
+      "features": [
+        14.0,
+        0.5,
+        0.18,
+        0.04,
+        263.46,
+        0.0,
+        28.84,
+        28.84,
+        234.62,
+        1.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 357.2341966353185,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 386.0131440037395,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 385.97657890678664,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 326.83419663531845,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 342.03419663531844,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 162,
+      "seed": 42174,
+      "scenario_name": "Renewable Scarcity",
+      "features": [
+        16.0,
+        0.5,
+        0.18,
+        0.04,
+        197.72,
+        0.0,
+        3.76,
+        3.76,
+        193.96,
+        1.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 214.7560750342873,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 252.08502240270835,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 252.49845730575547,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 195.7560750342873,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 205.2560750342873,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 163,
+      "seed": 42175,
+      "scenario_name": "Price Spike",
+      "features": [
+        13.0,
+        0.5,
+        0.54,
+        0.04,
+        183.53,
+        0.0,
+        11.68,
+        11.68,
+        171.85,
+        1.0,
+        1.0,
+        1.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 642.2645344220745,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 568.7294856343295,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 568.5794856343296,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 547.7794856343295,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 592.8645344220745,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 164,
+      "seed": 42176,
+      "scenario_name": "Compound Stress",
+      "features": [
+        10.0,
+        0.5,
+        0.288,
+        0.04,
+        319.02,
+        70.16,
+        2.33,
+        72.49,
+        246.53,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 802.2980922711836,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 764.1080922711835,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 762.0980922711835,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 745.6180922711835,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 770.3580922711835,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 165,
+      "seed": 42177,
+      "scenario_name": "Nominal",
+      "features": [
+        13.0,
+        0.5,
+        0.18,
+        0.04,
+        264.01,
+        0.0,
+        3.24,
+        3.24,
+        260.77,
+        1.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 312.3477856614034,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 341.1267330298245,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 341.09016793287157,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 281.9477856614034,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 297.14778566140336,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 166,
+      "seed": 42178,
+      "scenario_name": "High Demand",
+      "features": [
+        14.0,
+        0.5,
+        0.18,
+        0.04,
+        275.52,
+        0.0,
+        24.69,
+        24.69,
+        250.82,
+        1.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 360.3397582694082,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 389.11870563782924,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 389.08214054087637,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 329.93975826940823,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 345.1397582694082,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 167,
+      "seed": 42179,
+      "scenario_name": "Renewable Scarcity",
+      "features": [
+        23.0,
+        0.5,
+        0.12,
+        0.04,
+        203.58,
+        0.0,
+        3.04,
+        3.04,
+        200.55,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 426.8918819696245,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 456.36556618015084,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 456.36556618015084,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 407.8918819696245,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 417.3918819696245,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 168,
+      "seed": 42180,
+      "scenario_name": "Price Spike",
+      "features": [
+        4.0,
+        0.5,
+        0.36,
+        0.04,
+        350.33,
+        142.2,
+        22.1,
+        164.3,
+        186.02,
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 1168.9673690013642,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 1120.5173690013642,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 1117.9673690013642,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 1104.3673690013643,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 1136.6673690013642,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 169,
+      "seed": 42181,
+      "scenario_name": "Compound Stress",
+      "features": [
+        18.0,
+        0.5,
+        0.288,
+        0.04,
+        214.98,
+        0.0,
+        14.08,
+        14.08,
+        200.9,
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 562.3152018664251,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 524.1252018664252,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 522.1152018664252,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 511.3952018664252,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 536.8552018664252,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 170,
+      "seed": 42182,
+      "scenario_name": "Nominal",
+      "features": [
+        1.0,
+        0.5,
+        0.12,
+        0.04,
+        168.61,
+        0.0,
+        0.0,
+        0.0,
+        168.61,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 238.65408977703186,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 244.12777398755821,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 244.12777398755821,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 219.65408977703186,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 229.15408977703186,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 171,
+      "seed": 42183,
+      "scenario_name": "High Demand",
+      "features": [
+        13.0,
+        0.5,
+        0.18,
+        0.04,
+        222.06,
+        0.0,
+        39.52,
+        39.52,
+        182.54,
+        1.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 324.5146879500592,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 353.2936353184803,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 353.2570702215274,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 294.11468795005925,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 309.31468795005924,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 172,
+      "seed": 42184,
+      "scenario_name": "Renewable Scarcity",
+      "features": [
+        7.0,
+        0.5,
+        0.12,
+        0.04,
+        452.01,
+        87.35,
+        5.83,
+        93.18,
+        358.83,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 464.9848771485504,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 483.25856135907674,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 475.6585613590767,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 445.9848771485504,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 455.4848771485504,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 173,
+      "seed": 42185,
+      "scenario_name": "Price Spike",
+      "features": [
+        20.0,
+        0.5,
+        0.36,
+        0.04,
+        186.07,
+        0.0,
+        11.77,
+        11.77,
+        174.31,
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 890.5880739313707,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 842.1380739313706,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 839.5880739313707,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 825.9880739313706,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 858.2880739313706,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 174,
+      "seed": 42186,
+      "scenario_name": "Compound Stress",
+      "features": [
+        8.0,
+        0.5,
+        0.288,
+        0.04,
+        522.97,
+        110.08,
+        0.64,
+        110.71,
+        412.26,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 1281.7615537046847,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 1243.5715537046847,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 1241.5615537046845,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 1230.8415537046847,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 1256.3015537046847,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 175,
+      "seed": 42187,
+      "scenario_name": "Nominal",
+      "features": [
+        16.0,
+        0.5,
+        0.18,
+        0.04,
+        204.9,
+        0.0,
+        14.18,
+        14.18,
+        190.72,
+        1.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 279.3256648314139,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 316.65461219983496,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 317.0680471028821,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 260.3256648314139,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 269.8256648314139,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 176,
+      "seed": 42188,
+      "scenario_name": "High Demand",
+      "features": [
+        3.0,
+        0.5,
+        0.12,
+        0.04,
+        352.08,
+        93.83,
+        10.46,
+        104.29,
+        247.79,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oracle_best_controller": "price_aware_discrete",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 560.6699978001461,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 536.9436820106724,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 529.3436820106724,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 541.6699978001461,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 551.1699978001461,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 177,
+      "seed": 42189,
+      "scenario_name": "Renewable Scarcity",
+      "features": [
+        16.0,
+        0.5,
+        0.18,
+        0.04,
+        140.51,
+        0.0,
+        6.8,
+        6.8,
+        133.71,
+        1.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 204.9085362747615,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 243.01804757971553,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 244.0314824827626,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 185.9861709957817,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 195.4085362747615,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 178,
+      "seed": 42190,
+      "scenario_name": "Price Spike",
+      "features": [
+        23.0,
+        0.5,
+        0.36,
+        0.04,
+        194.25,
+        0.0,
+        7.98,
+        7.98,
+        186.27,
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 967.6810210334448,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 919.2310210334449,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 916.681021033445,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 903.0810210334449,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 935.381021033445,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 179,
+      "seed": 42191,
+      "scenario_name": "Compound Stress",
+      "features": [
+        18.0,
+        0.5,
+        0.288,
+        0.04,
+        207.03,
+        0.0,
+        7.35,
+        7.35,
+        199.68,
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 1075.956854083213,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 1037.7668540832133,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 1035.7568540832133,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 1025.0368540832133,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 1050.4968540832133,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 180,
+      "seed": 42192,
+      "scenario_name": "Nominal",
+      "features": [
+        17.0,
+        0.5,
+        0.12,
+        0.04,
+        196.89,
+        0.0,
+        20.15,
+        20.15,
+        176.74,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 254.75076698547701,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 284.2244511960033,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 284.2244511960033,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 235.75076698547701,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 245.25076698547701,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 181,
+      "seed": 42193,
+      "scenario_name": "High Demand",
+      "features": [
+        0.0,
+        0.5,
+        0.12,
+        0.04,
+        245.84,
+        0.0,
+        6.17,
+        6.17,
+        239.67,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 433.1513979899708,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 462.6250822004971,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 462.6250822004971,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 414.1513979899708,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 423.6513979899708,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 182,
+      "seed": 42194,
+      "scenario_name": "Renewable Scarcity",
+      "features": [
+        23.0,
+        0.5,
+        0.12,
+        0.04,
+        193.13,
+        0.0,
+        0.0,
+        0.0,
+        193.13,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 440.0474788537164,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 469.5211630642427,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 469.5211630642427,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 421.0474788537164,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 430.5474788537164,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 183,
+      "seed": 42195,
+      "scenario_name": "Price Spike",
+      "features": [
+        14.0,
+        0.5,
+        0.54,
+        0.04,
+        234.5,
+        0.0,
+        2.29,
+        2.29,
+        232.21,
+        1.0,
+        1.0,
+        1.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 707.0638908941793,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 632.9638908941793,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 629.0638908941793,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 608.2638908941793,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 657.6638908941793,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 184,
+      "seed": 42196,
+      "scenario_name": "Compound Stress",
+      "features": [
+        19.0,
+        0.5,
+        0.288,
+        0.04,
+        161.0,
+        0.0,
+        4.36,
+        4.36,
+        156.64,
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 632.0415815869893,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 593.8515815869893,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 591.8415815869893,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 581.1215815869892,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 606.5815815869893,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 185,
+      "seed": 42197,
+      "scenario_name": "Nominal",
+      "features": [
+        3.0,
+        0.5,
+        0.12,
+        0.04,
+        205.62,
+        120.72,
+        0.0,
+        120.72,
+        84.9,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oracle_best_controller": "price_aware_discrete",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 258.7928897943027,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 235.06657400482902,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 227.46657400482903,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 241.5673792291367,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 249.29288979430268,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 186,
+      "seed": 42198,
+      "scenario_name": "High Demand",
+      "features": [
+        0.0,
+        0.5,
+        0.12,
+        0.04,
+        243.26,
+        0.0,
+        11.04,
+        11.04,
+        232.22,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 450.20449057788176,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 479.6781747884081,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 479.6781747884081,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 431.20449057788176,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 440.70449057788176,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 187,
+      "seed": 42199,
+      "scenario_name": "Renewable Scarcity",
+      "features": [
+        15.0,
+        0.5,
+        0.18,
+        0.04,
+        215.87,
+        0.0,
+        1.19,
+        1.19,
+        214.68,
+        1.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 298.3500899752097,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 327.12903734363067,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 327.09247224667786,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 270.3500899752097,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 285.8500899752097,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 188,
+      "seed": 42200,
+      "scenario_name": "Price Spike",
+      "features": [
+        10.0,
+        0.5,
+        0.36,
+        0.04,
+        382.66,
+        105.24,
+        7.32,
+        112.56,
+        270.1,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 1152.8787187997004,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 1104.4287187997006,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 1101.8787187997007,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 1081.0787187997007,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 1112.4787187997006,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 189,
+      "seed": 42201,
+      "scenario_name": "Compound Stress",
+      "features": [
+        6.0,
+        0.5,
+        0.288,
+        0.04,
+        502.95,
+        136.58,
+        3.92,
+        140.5,
+        362.45,
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 1221.875208155114,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 1183.685208155114,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 1181.6752081551142,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 1170.955208155114,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 1196.415208155114,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 190,
+      "seed": 42202,
+      "scenario_name": "Nominal",
+      "features": [
+        1.0,
+        0.5,
+        0.12,
+        0.04,
+        231.37,
+        0.49,
+        24.84,
+        25.33,
+        206.04,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 409.1917285235468,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 414.6654127340731,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 414.6654127340731,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 390.1917285235468,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 399.6917285235468,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 191,
+      "seed": 42203,
+      "scenario_name": "High Demand",
+      "features": [
+        7.0,
+        0.5,
+        0.12,
+        0.04,
+        367.59,
+        264.14,
+        11.26,
+        275.4,
+        92.19,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 329.3851710442979,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 347.6588552548242,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 340.0588552548242,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 310.3851710442979,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 319.8851710442979,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 192,
+      "seed": 42204,
+      "scenario_name": "Renewable Scarcity",
+      "features": [
+        19.0,
+        0.5,
+        0.12,
+        0.04,
+        189.25,
+        0.0,
+        4.89,
+        4.89,
+        184.36,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 350.86704475102863,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 380.340728961555,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 380.340728961555,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 331.86704475102863,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 341.36704475102863,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 193,
+      "seed": 42205,
+      "scenario_name": "Price Spike",
+      "features": [
+        10.0,
+        0.5,
+        0.36,
+        0.04,
+        382.93,
+        140.89,
+        3.44,
+        144.33,
+        238.6,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 1099.831962604496,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 1051.381962604496,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 1048.8319626044959,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 1028.031962604496,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 1059.431962604496,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 194,
+      "seed": 42206,
+      "scenario_name": "Compound Stress",
+      "features": [
+        14.0,
+        0.5,
+        0.432,
+        0.04,
+        260.76,
+        0.0,
+        19.07,
+        19.07,
+        241.7,
+        1.0,
+        1.0,
+        1.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 811.9927357199803,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 753.2827357199803,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 750.1927357199803,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 733.7127357199803,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 772.8527357199803,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 195,
+      "seed": 42207,
+      "scenario_name": "Nominal",
+      "features": [
+        2.0,
+        0.5,
+        0.12,
+        0.04,
+        262.87,
+        49.67,
+        16.26,
+        65.93,
+        196.94,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 348.2659302770972,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 329.73961448762356,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 329.73961448762356,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 329.2659302770973,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 338.7659302770973,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 196,
+      "seed": 42208,
+      "scenario_name": "High Demand",
+      "features": [
+        7.0,
+        0.5,
+        0.12,
+        0.04,
+        510.64,
+        198.68,
+        0.73,
+        199.41,
+        311.23,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 512.6697359265594,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 530.9434201370857,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 523.3434201370857,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 493.6697359265593,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 503.1697359265593,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 197,
+      "seed": 42209,
+      "scenario_name": "Renewable Scarcity",
+      "features": [
+        15.0,
+        0.5,
+        0.18,
+        0.04,
+        218.98,
+        0.0,
+        5.78,
+        5.78,
+        213.2,
+        1.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 237.18935331150283,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 265.9683006799239,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 265.931735582971,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 209.18935331150283,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 224.68935331150283,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 198,
+      "seed": 42210,
+      "scenario_name": "Price Spike",
+      "features": [
+        19.0,
+        0.5,
+        0.36,
+        0.04,
+        140.66,
+        0.0,
+        23.81,
+        23.81,
+        116.85,
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 337.83524084736064,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 294.234377554607,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 294.084377554607,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 273.23524084736067,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 305.5352408473607,
+          "violations": 0
+        }
+      }
+    },
+    {
+      "episode_id": 199,
+      "seed": 42211,
+      "scenario_name": "Compound Stress",
+      "features": [
+        8.0,
+        0.5,
+        0.288,
+        0.04,
+        370.2,
+        112.68,
+        10.16,
+        122.84,
+        247.36,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "oracle_best_controller": "self_consumption",
+      "controller_outcomes": {
+        "zero_action": {
+          "cost_usd": 856.9240870273849,
+          "violations": 0
+        },
+        "price_aware_continuous": {
+          "cost_usd": 818.7340870273848,
+          "violations": 0
+        },
+        "price_aware_discrete": {
+          "cost_usd": 816.7240870273848,
+          "violations": 0
+        },
+        "self_consumption": {
+          "cost_usd": 806.0040870273848,
+          "violations": 0
+        },
+        "battery_preserving": {
+          "cost_usd": 831.4640870273848,
+          "violations": 0
+        }
+      }
+    }
+  ]
+}

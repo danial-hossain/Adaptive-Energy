@@ -1,0 +1,43 @@
+{
+  "source": "NSRDB from the National Laboratory of the Rockies (NLR), Himawari PSM v3",
+  "source_url": "https://developer.nlr.gov/api/nsrdb/v2/solar/himawari-download.csv",
+  "request_url_without_credentials": "https://developer.nlr.gov/api/nsrdb/v2/solar/himawari-download.csv?wkt=POINT%2890.41+23.81%29&names=2020&attributes=ghi%2Cdni%2Cdhi%2Cair_temperature%2Cwind_speed&interval=60&utc=true&full_name=Adaptive+Energy+research&affiliation=Research&reason=Research+and+reproducibility&mailing_list=false",
+  "license_url": "https://developer.nlr.gov/docs/solar/nsrdb/himawari-download/",
+  "license_status": "Consult the linked NLR product terms; license terms were not independently verified.",
+  "product": "Himawari 2016-2020 PSM v3",
+  "origin": "external_public_dataset",
+  "time_zone": "UTC",
+  "units": {
+    "ghi": "W/m^2",
+    "dni": "W/m^2",
+    "dhi": "W/m^2",
+    "air_temperature": "degC",
+    "wind_speed": "m/s"
+  },
+  "coverage_start_utc": "2020-01-01T00:00:00Z",
+  "coverage_end_utc": "2020-12-31T23:00:00Z",
+  "transformation": "Raw hourly NSRDB CSV response; no preprocessing applied.",
+  "random_seed": null,
+  "seed_applicability": "Not applicable to upstream observations.",
+  "request_parameters": {
+    "wkt": "POINT(90.41 23.81)",
+    "names": "2020",
+    "attributes": "ghi,dni,dhi,air_temperature,wind_speed",
+    "interval": "60",
+    "utc": "true",
+    "email": "redacted",
+    "api_key": "omitted"
+  },
+  "retrieved_at_utc": "2026-12-11T20:50:59.406046+00:00",
+  "sha256": "7d342777f5d44551040d6fccee3542291d53d955d8481c38d8510c0f71d6f6c2",
+  "bytes": 370090,
+  "attribution": "National Laboratory of the Rockies (NLR), NSRDB Himawari PSM v3 (formerly NREL).",
+  "sample_path": "data/samples/nlr/nsrdb_dhaka_sample.csv",
+  "sample_sha256": "f4069916c2c246b474f39f98ea80d5b5385bac09e4e57622794d62ec53c9e662",
+  "sample_bytes": 9409,
+  "sample_coverage_start_utc": "2020-01-01T00:00:00Z",
+  "sample_coverage_end_utc": "2020-01-07T23:00:00Z",
+  "sample_transformation": "Selected records normalized to UTC hourly timestamps and standard field names; no interpolation or synthetic data added.",
+  "row_count": 168,
+  "sample_contains_public_data": true
+}

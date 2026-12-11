@@ -64,6 +64,8 @@ const CONTROLLER_BADGES = {
 
 export default function AdaptiveControl() {
   const [adaptiveData, setAdaptiveData] = useState(null);
+  const [metaSelector, setMetaSelector] = useState(null);
+  const [metaSelectorError, setMetaSelectorError] = useState(null);
   const [trajectory, setTrajectory] = useState([]);
   const [selectedStep, setSelectedStep] = useState(0);
   const [selectedCondition, setSelectedCondition] = useState('compound_adverse');
@@ -72,12 +74,25 @@ export default function AdaptiveControl() {
   useEffect(() => {
     async function loadData() {
       try {
-        const [results, traj] = await Promise.all([
+        const [resultsRequest, trajectoryRequest, metaRequest] = await Promise.allSettled([
           api.getAdaptiveResults(),
           api.getAdaptiveTrajectory(),
+          api.getMetaSelectorResults(),
         ]);
+        if (resultsRequest.status === 'rejected') throw resultsRequest.reason;
+        if (trajectoryRequest.status === 'rejected') throw trajectoryRequest.reason;
+        const results = resultsRequest.value;
+        const traj = trajectoryRequest.value;
         setAdaptiveData(results);
         setTrajectory(traj || []);
+        if (metaRequest.status === 'fulfilled') {
+          setMetaSelector(metaRequest.value?.data || null);
+        } else {
+          console.error('Failed to load meta-selector results:', metaRequest.reason);
+          setMetaSelectorError(
+            metaRequest.reason instanceof Error ? metaRequest.reason.message : String(metaRequest.reason),
+          );
+        }
         if (traj && traj.length > 0) {
           setSelectedStep(Math.min(2, traj.length - 1)); // default to interesting step
         }
@@ -180,9 +195,57 @@ export default function AdaptiveControl() {
         <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
           <strong>Adaptive Policy Selection</strong> is implemented via causal contextual regime routing calibrated on development validation data.
           This is distinct from true gradient-based meta-learning across task distributions (e.g., MAML or RL²), which is identified as future work.
-          All evaluations are conducted on synthetic simulation datasets (72-hour development slice), not physical hardware measurements.
+          A separate supervised k-NN meta-policy is trained on synthetic episode outcomes using only decision-time context; no results here are physical hardware measurements.
         </p>
       </div>
+
+      <section className="bg-white/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm space-y-4">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Learned Meta-Policy Selector</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              k-NN selection from causal context; evaluation uses held-out synthetic episodes.
+            </p>
+          </div>
+          <span className="text-[10px] font-bold uppercase tracking-wider rounded-full px-2.5 py-1 bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+            Synthetic
+          </span>
+        </div>
+        {metaSelector?.evaluation?.strategies ? (
+          <>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              {metaSelector.experiment.training_episodes} training / {metaSelector.experiment.heldout_episodes} held-out episodes
+              {' · '}{metaSelector.model.algorithm} · {metaSelector.features.names.length} decision-time features
+            </p>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left">
+                <thead className="text-slate-500 border-b border-slate-200 dark:border-slate-700">
+                  <tr><th className="py-2 pr-4">Strategy</th><th className="py-2 pr-4">Mean cost</th><th className="py-2 pr-4">Violations</th><th className="py-2">Mean regret vs best fixed</th></tr>
+                </thead>
+                <tbody>
+                  {Object.entries(metaSelector.evaluation.strategies).map(([id, metrics]) => (
+                    <tr key={id} className="border-b border-slate-100 dark:border-slate-800">
+                      <td className="py-2 pr-4 capitalize">{id.replaceAll('_', ' ')}</td>
+                      <td className="py-2 pr-4">{metrics.mean_cost_usd == null ? '—' : formatCurrency(metrics.mean_cost_usd)}</td>
+                      <td className="py-2 pr-4">{formatNumber(metrics.total_constraint_violations)}</td>
+                      <td className="py-2">{metrics.mean_regret_vs_oracle_best_single_controller_usd == null ? '—' : formatCurrency(metrics.mean_regret_vs_oracle_best_single_controller_usd)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              The rule-based comparison maps its four MPC candidate IDs to checkpoint-free baseline proxies. Regret is signed; negative values mean the selector beat every fixed baseline on average.
+            </p>
+          </>
+        ) : metaSelectorError ? (
+          <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">
+            Meta-selector results are unavailable: {metaSelectorError}
+          </p>
+        ) : (
+          <p className="text-xs text-slate-500 dark:text-slate-400">No meta-selector result summary is available in this deployment.</p>
+        )}
+      </section>
 
       {/* 3. KPI Cards using MetricCard with InfoTooltip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

@@ -97,10 +97,24 @@ def test_assistant_status_payload():
     from src.assistant.rag import RAG_PIPELINE
 
     tools = list_registered_tools()
-    assert len(tools) == 17
+    assert len(tools) == 18
     assert "search_project_docs" in {tool["name"] for tool in tools}
+    assert "get_meta_selector_results" in {tool["name"] for tool in tools}
     chunks = RAG_PIPELINE.get_collection().count()
     assert chunks >= 200
+
+
+def test_meta_selector_results_endpoint_exposes_synthetic_evaluation(monkeypatch):
+    handler = APIRequestHandler.__new__(APIRequestHandler)
+    payload = {}
+    monkeypatch.setattr(handler, "send_json", lambda value, status=200: payload.update(value))
+
+    handler.handle_meta_selector_results()
+
+    assert payload["status"] == "success"
+    assert payload["synthetic"] is True
+    assert payload["data"]["experiment"]["heldout_episodes"] == 40
+    assert "meta_knn" in payload["data"]["evaluation"]["strategies"]
 
 
 def test_assistant_status_does_not_import_optional_research_dependencies(monkeypatch):

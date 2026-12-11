@@ -58,7 +58,7 @@ def load_adaptive_selector_config(path: Path | str | None = None) -> AdaptiveSel
     return AdaptiveSelectorConfig(
         version=int(data.get("version", 1)),
         method=str(data.get("method", "adaptive_regime_routing")),
-        meta_learning_status=str(data.get("meta_learning_status", "future_work")),
+        meta_learning_status=str(data.get("meta_learning_status", "separate_knn_selector_implemented")),
         peak_tariff_threshold_usd=float(thresholds.get("peak_tariff_threshold_usd", 0.16)),
         extreme_price_spike_usd=float(thresholds.get("extreme_price_spike_usd", 0.25)),
         solar_capture_min_kw=float(thresholds.get("solar_capture_min_kw", 35.0)),

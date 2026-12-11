@@ -144,7 +144,7 @@ export default function DocsPage() {
               <tr><th scope="row">Synthetic scenario</th><td>Generated demand, solar, wind, and prices</td><td>Project-generated; not measured</td><td><code>configs/synthetic_scenario.yaml</code></td><td>Local generation</td></tr>
               <tr><th scope="row">OPSD Germany</th><td>Country-level hourly load and renewable output</td><td><a href="https://open-power-system-data.org/terms" target="_blank" rel="noreferrer">Source-specific terms</a></td><td><code>data/samples/opsd/opsd_format_synthetic_fixture.csv</code> (synthetic fixture)</td><td>Prior real cached retrieval verified</td></tr>
               <tr><th scope="row">NOAA ISD Dhaka</th><td>Temperature, dew point, wind, source-native sky-cover code</td><td><a href="https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database" target="_blank" rel="noreferrer">NOAA NCEI public data</a></td><td><code>data/samples/noaa/noaa_dhaka_2024.csv</code></td><td>2024 sample acquired and validated</td></tr>
-              <tr><th scope="row">NREL NSRDB Dhaka</th><td>GHI/DNI/DHI and weather, when API access is available</td><td><a href="https://nsrdb.nrel.gov/data-sets" target="_blank" rel="noreferrer">NREL NSRDB</a></td><td>No sample; API was unreachable, no values fabricated</td><td>Fetcher implemented; retrieval unverified</td></tr>
+              <tr><th scope="row">NSRDB from NLR (formerly NREL), Dhaka</th><td>2020 hourly Himawari PSM v3 GHI/DNI/DHI and weather; satellite-derived regional observations, not campus weather</td><td><a href="https://developer.nlr.gov/docs/solar/nsrdb/himawari-download/" target="_blank" rel="noreferrer">NLR NSRDB Himawari</a></td><td><code>data/samples/nlr/nsrdb_dhaka_sample.csv</code> (168 hours; provenance JSON)</td><td>Live Dhaka fetch verified; 2020 is the latest product year</td></tr>
               <tr><th scope="row">OWID / Ember</th><td>Bangladesh annual electricity carbon intensity and generation mix</td><td><a href="https://ourworldindata.org/how-to-use-our-world-in-data" target="_blank" rel="noreferrer">OWID CC BY 4.0; Ember attributed</a></td><td><code>data/samples/owid/bangladesh_electricity.csv</code></td><td>Fetched because raw cache was absent; checksummed</td></tr>
               <tr><th scope="row">User uploads</th><td>CSV, XLSX, or JSON measurements</td><td>User-provided; rights not independently verified</td><td>Not applicable</td><td>Local parsing and validation</td></tr>
             </tbody>
@@ -202,7 +202,7 @@ export default function DocsPage() {
         <ul className="docs-limitations">
           <li>Study values are synthetic reports; full Colab split, checkpoint, and benchmark artifacts are absent from this checkout.</li>
           <li>Forecast and controller outcomes are not guarantees for a user's site or evidence of real equipment control.</li>
-          <li>NREL retrieval remains unverified because the public API host was unreachable in this environment; NOAA weather and OWID annual data have committed samples and provenance.</li>
+          <li>NSRDB from NLR (formerly NREL) has a committed 168-hour Dhaka sample and provenance; it is regional weather data, not campus telemetry. NOAA weather and OWID annual data also have committed samples.</li>
           <li>Gemini requires a server-side key; cloud calls are optional. Real embedding-model ingestion and hosted deployment are not claimed here.</li>
           <li>PPO, real-time deployment, and safety-critical grid integration remain research or future work.</li>
         </ul>

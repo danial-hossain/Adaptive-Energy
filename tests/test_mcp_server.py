@@ -25,6 +25,7 @@ from src.assistant.mcp_server import (
     get_risk_results,
     get_dro_results,
     get_adaptive_policy_results,
+    get_meta_selector_results,
     get_forecast_metrics,
     get_simulation_metadata,
     get_research_limitations,
@@ -35,7 +36,7 @@ from src.assistant.orchestrator import AssistantOrchestrator
 
 def test_mcp_tools_registration():
     tools = list_registered_tools()
-    assert len(tools) == 17
+    assert len(tools) == 18
     tool_names = {t["name"] for t in tools}
     expected = {
         "get_system_overview",
@@ -51,6 +52,7 @@ def test_mcp_tools_registration():
         "get_risk_results",
         "get_dro_results",
         "get_adaptive_policy_results",
+        "get_meta_selector_results",
         "get_simulation_metadata",
         "get_research_limitations",
         "search_knowledge_graph",
@@ -72,6 +74,16 @@ def test_mcp_system_overview():
     assert data["assets"]["battery_storage"]["max_charge_power_kw"] == 150.0
     assert data["assets"]["battery_storage"]["capacity_kwh"] == 500.0
     assert len(data["available_controllers"]) >= 7
+
+
+def test_mcp_meta_selector_results_are_synthetic_and_held_out():
+    result = get_meta_selector_results()
+    assert result["status"] == "success"
+    assert result["synthetic"] is True
+    assert result["data"]["experiment"]["synthetic_episodes"] >= 200
+    assert result["data"]["evaluation"]["partition"] == "held-out synthetic episodes only"
+    assert "meta_knn" in result["data"]["evaluation"]["strategies"]
+    assert execute_tool("get_meta_selector_results")["status"] == "success"
 
 
 def test_mcp_battery_status(monkeypatch):

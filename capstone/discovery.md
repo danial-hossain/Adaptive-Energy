@@ -22,8 +22,11 @@ RAG, approved local/Gemini models, and existing simulation interfaces.
 ## Data access
 
 Synthetic, OPSD, NOAA, OWID, and bounded user uploads are supported to the
-extent implemented. NREL retrieval is partially implemented and no Dhaka value
-is claimed from a live fetch in this checkout.
+extent implemented. A real 168-hour Dhaka sample of NSRDB from NLR (formerly
+NREL), Himawari PSM v3, was fetched and joined with NOAA weather; it is
+regional satellite-derived weather, not campus telemetry. The associated
+simulator replay uses explicitly synthetic load and economic assumptions.
+See `docs/nlr_weather_join_run.md` for source hashes and run details.
 
 ## One measurable KPI
 

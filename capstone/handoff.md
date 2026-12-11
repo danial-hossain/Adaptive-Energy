@@ -25,6 +25,18 @@ Disable a provider by removing its environment key; local fallback remains
 bounded. Disable MCP memory by setting `AGENT_MCP_TRANSPORT=stdio` locally.
 Revert a bad release commit rather than editing generated benchmark artifacts.
 
+## Current evidence boundaries
+
+- The Dhaka weather input is a real 168-hour NSRDB from NLR (formerly NREL)
+  sample joined to NOAA; simulator demand and economics remain synthetic.
+- The meta-selector uses 200 synthetic episodes with a 40-episode held-out
+  set. Its measured comparison and limitations are in
+  `results/meta_selector/summary.json`.
+- The DOCX report and rendered screenshot are committed. The local Neo4j
+  multi-hop query was one-shot; no hosted Neo4j integration is claimed.
+- Production n8n activation/webhook proof and Gemini cache-hit measurement
+  remain partial; see `docs/n8n_live_run.md` and `docs/token_optimization.md`.
+
 ## OWASP ASI01-ASI10 register
 
 | ID | Risk | Control | Owner | Status |

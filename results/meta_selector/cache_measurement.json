@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "measured_at_utc": "2026-12-11T21:13:10.910222+00:00",
+  "model": "gemini-3.5-flash-lite",
+  "context_source": "synthetic meta-selector training and held-out JSON only",
+  "context_sha256": "587c604982eb855ab4db0f2447196391c7f945779a20a346bbf94d6815c5343b",
+  "training_data_sha256": "77b2eb6e598225ffd4483b817a214e1f1ff64a8f75948251a806688df6695ac4",
+  "heldout_data_sha256": "91ebdab3fcaeb42daf203302fc71771f7662d9cb52004d3f9bcb0745dc6d8018",
+  "counted_input_tokens": 51762,
+  "ttl_seconds": 300,
+  "status": "blocked_by_free_tier_cache_quota",
+  "cache_create_attempted": true,
+  "cache_created": false,
+  "free_tier_cache_storage_limit_tokens": 0,
+  "cache_hit": null,
+  "cache_create_error": {
+    "http_status": 429,
+    "reason": "RESOURCE_EXHAUSTED",
+    "message": "TotalCachedContentStorageTokensPerModelFreeTier limit=0; requested=51762 tokens."
+  },
+  "cache_hit_latency_ms": null
+}

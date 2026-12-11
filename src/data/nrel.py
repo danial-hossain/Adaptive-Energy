@@ -1,4 +1,4 @@
-"""NREL NSRDB PSM3 acquisition and canonical weather records.
+"""NSRDB from NLR acquisition and canonical weather records.
 
 The API credential is read only at request time and is never written to
 provenance, exceptions, or logs. Tests use the committed offline sample.
@@ -21,11 +21,11 @@ from urllib.request import Request, urlopen
 from src.data.schema import validate_dataset
 
 ROOT = Path(__file__).resolve().parents[2]
-API_URL = "https://developer.nrel.gov/api/nsrdb/v2/solar/psm3-download.csv"
-LICENSE_URL = "https://nsrdb.nrel.gov/data-sets"
-RAW_DIR = ROOT / "data" / "raw" / "nrel"
-RAW_NAME_TEMPLATE = "nsrdb_dhaka_{year}.csv"
-SAMPLE_PATH = ROOT / "data" / "samples" / "nrel" / "nsrdb_dhaka_sample.csv"
+API_URL = "https://developer.nlr.gov/api/nsrdb/v2/solar/himawari-download.csv"
+LICENSE_URL = "https://developer.nlr.gov/docs/solar/nsrdb/himawari-download/"
+RAW_DIR = ROOT / "data" / "raw" / "nlr"
+RAW_NAME_TEMPLATE = "nsrdb_dhaka_himawari_{year}.csv"
+SAMPLE_PATH = ROOT / "data" / "samples" / "nlr" / "nsrdb_dhaka_sample.csv"
 MAX_BYTES = 30 * 1024 * 1024
 ATTRIBUTES = ("ghi", "dni", "dhi", "air_temperature", "wind_speed")
 
@@ -48,13 +48,15 @@ def _credentials() -> tuple[str, str]:
     api_key = os.environ.get("NREL_API_KEY", "").strip()
     email = os.environ.get("NREL_EMAIL", "").strip()
     if not api_key or not email:
-        raise NRELDataError("NREL_API_KEY and NREL_EMAIL must be configured on the backend.")
+        raise NRELDataError(
+            "NREL_API_KEY and NREL_EMAIL (legacy environment names for NLR) must be configured on the backend."
+        )
     return api_key, email
 
 
 def _request_params(year: int, api_key: str, email: str) -> dict[str, str]:
-    if isinstance(year, bool) or not isinstance(year, int) or not 2007 <= year <= 2035:
-        raise NRELDataError("year must be an integer from 2007 through 2035.")
+    if isinstance(year, bool) or not isinstance(year, int) or not 2016 <= year <= 2020:
+        raise NRELDataError("year must be an integer from 2016 through 2020 for NSRDB Himawari.")
     return {
         "api_key": api_key,
         "wkt": "POINT(90.41 23.81)",
@@ -75,8 +77,8 @@ def _write_json(path: Path, metadata: dict) -> None:
     path.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
 
 
-def acquire_nrel(year: int = 2022, *, raw_dir: str | Path = RAW_DIR) -> dict:
-    """Fetch one PSM3 year for the Dhaka point; existing raw files are preserved."""
+def acquire_nrel(year: int = 2020, *, raw_dir: str | Path = RAW_DIR) -> dict:
+    """Fetch one NSRDB Himawari year for Dhaka; existing raw files are preserved."""
     api_key, email = _credentials()
     params = _request_params(year, api_key, email)
     path = Path(raw_dir) / RAW_NAME_TEMPLATE.format(year=year)
@@ -84,7 +86,7 @@ def acquire_nrel(year: int = 2022, *, raw_dir: str | Path = RAW_DIR) -> dict:
     if path.exists():
         payload = path.read_bytes()
         if not payload or len(payload) > MAX_BYTES:
-            raise NRELDataError("Cached NREL file is empty or exceeds the supported size.")
+            raise NRELDataError("Cached NSRDB file is empty or exceeds the supported size.")
         return {
             "path": str(path),
             "sha256": _sha256(payload),
@@ -115,11 +117,30 @@ def acquire_nrel(year: int = 2022, *, raw_dir: str | Path = RAW_DIR) -> dict:
     except OSError as exc:
         if temporary is not None:
             temporary.unlink(missing_ok=True)
-        raise NRELDataError("Could not save the NREL response to the raw cache.") from exc
+        raise NRELDataError("Could not save the NSRDB response to the raw cache.") from exc
     metadata = {
-        "source": "NREL National Solar Radiation Database, PSM3",
+        "source": "NSRDB from the National Laboratory of the Rockies (NLR), Himawari PSM v3",
         "source_url": API_URL,
+        "request_url_without_credentials": API_URL + "?" + urlencode({
+            key: value for key, value in params.items() if key not in {"api_key", "email"}
+        }),
         "license_url": LICENSE_URL,
+        "license_status": "Consult the linked NLR product terms; license terms were not independently verified.",
+        "product": "Himawari 2016-2020 PSM v3",
+        "origin": "external_public_dataset",
+        "time_zone": "UTC",
+        "units": {
+            "ghi": "W/m^2",
+            "dni": "W/m^2",
+            "dhi": "W/m^2",
+            "air_temperature": "degC",
+            "wind_speed": "m/s",
+        },
+        "coverage_start_utc": f"{year}-01-01T00:00:00Z",
+        "coverage_end_utc": f"{year}-12-31T23:00:00Z",
+        "transformation": "Raw hourly NSRDB CSV response; no preprocessing applied.",
+        "random_seed": None,
+        "seed_applicability": "Not applicable to upstream observations.",
         "request_parameters": {
             "wkt": params["wkt"],
             "names": params["names"],
@@ -132,7 +153,7 @@ def acquire_nrel(year: int = 2022, *, raw_dir: str | Path = RAW_DIR) -> dict:
         "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
         "sha256": _sha256(payload),
         "bytes": len(payload),
-        "attribution": "National Renewable Energy Laboratory (NREL), NSRDB PSM3.",
+        "attribution": "National Laboratory of the Rockies (NLR), NSRDB Himawari PSM v3 (formerly NREL).",
     }
     _write_json(sidecar, metadata)
     return {"path": str(path), "sha256": metadata["sha256"], "cached": False, "provenance_path": str(sidecar)}
@@ -159,7 +180,7 @@ def _raw_rows(path: Path) -> list[dict]:
     header_names = {"Year", "Month", "Day", "Hour", "Minute", "GHI", "DNI", "DHI", "Temperature", "Wind Speed"}
     header_index = next((index for index, row in enumerate(rows) if header_names <= set(row)), None)
     if header_index is None:
-        raise NRELDataError("NSRDB CSV does not contain the expected PSM3 hourly header.")
+        raise NRELDataError("NSRDB CSV does not contain the expected Himawari PSM v3 hourly header.")
     header = rows[header_index]
     names = ("Year", "Month", "Day", "Hour", "Minute", "GHI", "DNI", "DHI", "Temperature", "Wind Speed")
     indexes = {name: header.index(name) for name in names}
@@ -204,9 +225,10 @@ def load_nrel(path: str | Path = SAMPLE_PATH, *, source_metadata: dict | None = 
             source_metadata = json.loads(provenance_path.read_text(encoding="utf-8"))
         else:
             source_metadata = {
-                "source": "NREL NSRDB PSM3",
+                "source": "NSRDB from NLR (formerly NREL), Himawari PSM v3",
                 "source_url": API_URL,
                 "license_url": LICENSE_URL,
+                "product": "Himawari 2016-2020 PSM v3",
                 "sha256": hashlib.sha256(source_path.read_bytes()).hexdigest(),
             }
     if source_path == SAMPLE_PATH:
@@ -238,9 +260,9 @@ def load_nrel(path: str | Path = SAMPLE_PATH, *, source_metadata: dict | None = 
         "weather",
         units=units,
         metadata={
-            "source_id": "nrel_nsrdb_dhaka",
+            "source_id": "nsrdb_from_nlr_dhaka",
             "origin": "measured",
-            "source_metadata": {**source_metadata, "location": {"latitude": 23.81, "longitude": 90.41}, "timezone": "UTC", "units_source": "NSRDB PSM3"},
+            "source_metadata": {**source_metadata, "location": {"latitude": 23.81, "longitude": 90.41}, "timezone": "UTC", "units_source": "NSRDB Himawari PSM v3"},
         },
     )
     return {"records": rows, "canonical": validated, "provenance": source_metadata}
@@ -265,13 +287,19 @@ def write_sample(records: list[dict], provenance: dict, *, path: str | Path = SA
     size = target.stat().st_size
     if size > max_bytes:
         target.unlink()
-        raise NRELDataError("NREL sample exceeds the 500 KB sample contract.")
+        raise NRELDataError("NSRDB sample exceeds the 500 KB sample contract.")
     sample_provenance = {
         **provenance,
         "sample_path": str(target.relative_to(ROOT)).replace("\\", "/"),
         "sample_sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
         "sample_bytes": size,
         "row_count": len(records),
+        "sample_coverage_start_utc": records[0]["timestamp_utc"] if records else None,
+        "sample_coverage_end_utc": records[-1]["timestamp_utc"] if records else None,
+        "sample_transformation": (
+            "Selected records normalized to UTC hourly timestamps and standard field names; "
+            "no interpolation or synthetic data added."
+        ),
         "sample_contains_public_data": True,
     }
     _write_json(target.with_suffix(".provenance.json"), sample_provenance)

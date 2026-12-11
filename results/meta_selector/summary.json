@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "experiment": {
+    "seed": 42012,
+    "created_at_utc": "2026-12-11T21:22:47.376062+00:00",
+    "synthetic_episodes": 200,
+    "training_episodes": 160,
+    "heldout_episodes": 40,
+    "episode_dispatch_hours": 12,
+    "scenario_counts": {
+      "Nominal": 40,
+      "High Demand": 40,
+      "Renewable Scarcity": 40,
+      "Price Spike": 40,
+      "Compound Stress": 40
+    },
+    "scenario_generator": "CausalScenarioGenerator",
+    "synthetic_scenario_source": "configs/synthetic_scenario.yaml",
+    "origin": "synthetic",
+    "heldout_is_separate_from_training": true
+  },
+  "features": {
+    "names": [
+      "hour",
+      "soc",
+      "import_price_usd",
+      "export_price_usd",
+      "demand_kw",
+      "solar_kw",
+      "wind_kw",
+      "renewables_kw",
+      "net_deficit_kw",
+      "is_peak_tariff",
+      "is_extreme_price",
+      "is_solar_window",
+      "has_abundant_solar"
+    ],
+    "available_at_decision_time": true,
+    "source": "initial causal AgentObservation; no future realized rows or simulator metrics"
+  },
+  "label": "Lowest episode net operating cost among allow-listed controllers with zero constraint violations.",
+  "model": {
+    "algorithm": "scikit-learn StandardScaler + KNeighborsClassifier",
+    "n_neighbors": 5,
+    "weights": "distance",
+    "scaling": "StandardScaler fitted on training episodes only",
+    "training_rows": 160,
+    "training_data_file": "training_data.json",
+    "heldout_data_file": "heldout_data.json"
+  },
+  "evaluation": {
+    "partition": "held-out synthetic episodes only",
+    "oracle_best_single_controller_mean_cost_usd": 524.734188,
+    "strategies": {
+      "meta_knn": {
+        "episodes": 40,
+        "mean_cost_usd": 525.47603,
+        "total_constraint_violations": 0,
+        "mean_regret_vs_oracle_best_single_controller_usd": 0.741842
+      },
+      "rule_based_adaptive": {
+        "episodes": 40,
+        "mean_cost_usd": 540.749896,
+        "total_constraint_violations": 0,
+        "mean_regret_vs_oracle_best_single_controller_usd": 16.015708
+      },
+      "zero_action": {
+        "episodes": 40,
+        "mean_cost_usd": 564.226098,
+        "total_constraint_violations": 0,
+        "mean_regret_vs_oracle_best_single_controller_usd": 39.49191
+      },
+      "price_aware_continuous": {
+        "episodes": 40,
+        "mean_cost_usd": 557.526609,
+        "total_constraint_violations": 0,
+        "mean_regret_vs_oracle_best_single_controller_usd": 32.792421
+      },
+      "price_aware_discrete": {
+        "episodes": 40,
+        "mean_cost_usd": 555.764381,
+        "total_constraint_violations": 0,
+        "mean_regret_vs_oracle_best_single_controller_usd": 31.030193
+      },
+      "self_consumption": {
+        "episodes": 40,
+        "mean_cost_usd": 525.394866,
+        "total_constraint_violations": 0,
+        "mean_regret_vs_oracle_best_single_controller_usd": 0.660678
+      },
+      "battery_preserving": {
+        "episodes": 40,
+        "mean_cost_usd": 544.490098,
+        "total_constraint_violations": 0,
+        "mean_regret_vs_oracle_best_single_controller_usd": 19.75591
+      }
+    }
+  },
+  "adaptive_selector_proxy_mapping": {
+    "mpc_gnn_transformer": "self_consumption",
+    "mpc_seasonal_persistence": "zero_action",
+    "mpc_cvar_balanced": "price_aware_continuous",
+    "mpc_dro_robust": "battery_preserving"
+  },
+  "reproducibility": {
+    "source_configuration_sha256": "33dd54e69a0e896501a67af698c6cfdd8829399374abebf55c4ac8c7f35e4e3f",
+    "source_catalog_sha256": "f6e4d8668c9e0fc7cf2b16459ba9bbe5af0dcc60c129b700a9f2b5b62c00d043",
+    "selector_source_sha256": "3fef4941726b91821a299a84a8b280ceccbebb269ade9db53b55314d02da7d27",
+    "training_partition_sha256": "77b2eb6e598225ffd4483b817a214e1f1ff64a8f75948251a806688df6695ac4",
+    "heldout_partition_sha256": "91ebdab3fcaeb42daf203302fc71771f7662d9cb52004d3f9bcb0745dc6d8018",
+    "software": {
+      "python": "3.13.1",
+      "numpy": "2.5.5",
+      "scikit_learn": "1.10.0"
+    },
+    "training": {
+      "seed": 42012,
+      "training_episode_count": 160,
+      "heldout_episode_count": 40,
+      "model_selection_used_heldout": false,
+      "scaler_fit_partition": "training episodes only"
+    },
+    "artifact_hashes": {
+      "training_data_json": "77b2eb6e598225ffd4483b817a214e1f1ff64a8f75948251a806688df6695ac4",
+      "heldout_data_json": "91ebdab3fcaeb42daf203302fc71771f7662d9cb52004d3f9bcb0745dc6d8018"
+    }
+  },
+  "limitations": [
+    "All episodes and physical/economic inputs are synthetic assumptions, not measured campus data.",
+    "The rule-based adaptive selector is evaluated with checkpoint-free baseline proxies for its four MPC candidate IDs.",
+    "This is supervised contextual policy selection, not gradient-based MAML or RL-squared.",
+    "Regret is the signed episode cost difference from the best fixed single controller; a negative adaptive-selector value means it beat every fixed baseline on that episode."
+  ]
+}

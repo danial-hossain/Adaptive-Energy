@@ -1,5 +1,17 @@
 # n8n live run
 
+## Production activation attempt (2026-12-12)
+
+The existing n8n container was healthy (`GET /healthz` returned HTTP 200), but
+the REST workflow-management endpoint returned HTTP 401 and no n8n API or
+login credential was configured for this process. A production
+`POST /webhook/dataset-uploaded` returned HTTP 404. The local FastAPI callback
+was not listening on port 8001 during this attempt. Therefore the workflow
+could not be activated through the authenticated REST API/UI, and this attempt
+did not trigger a callback or simulation. No authentication bypass, direct
+database edit, or CLI-only activation was used. The production webhook remains
+**unresolved**.
+
 ## Part 4 rerun (2026-12-11)
 
 The existing Docker n8n service was healthy at `/healthz` (HTTP 200), but its

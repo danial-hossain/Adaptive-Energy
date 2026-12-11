@@ -52,7 +52,11 @@ experiments.
 
 `src/assistant/model_routing.py` provides deterministic offline routing:
 short non-planning questions use Ollama, while planning/tool questions use the
-configured main provider. Gemini context caching is **partial**: provider cache
-integration is not claimed as live because no cache hit/token/latency before-
-and-after measurement was completed. The routing behavior is covered by
-`tests/test_knowledge_graph.py`.
+configured main provider. An explicit-cache attempt used only the synthetic
+meta-selector training and held-out data with `gemini-3.5-flash-lite`. The
+context was counted at **51,762 input tokens**, but cache creation returned
+HTTP 429 `RESOURCE_EXHAUSTED`: the free-tier cached-content storage quota was
+zero for that model (requested 51,762 tokens). No cache was created, so there
+is no successful cache hit or hit-latency measurement; this remains **partial**.
+The key-free measurement record is `results/meta_selector/cache_measurement.json`.
+The routing behavior is covered by `tests/test_knowledge_graph.py`.

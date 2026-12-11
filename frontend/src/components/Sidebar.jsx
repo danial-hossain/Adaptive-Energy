@@ -114,7 +114,7 @@ export default function Sidebar({
                 <option value="none">Published synthetic study</option>
                 <option value="opsd-DE">OPSD Germany · country-level</option>
                 <option value="noaa-Dhaka">NOAA Dhaka · weather station</option>
-                <option value="nrel-Dhaka">NREL NSRDB · Dhaka irradiance</option>
+                <option value="nsrdb-Dhaka">NSRDB from NLR · Dhaka irradiance</option>
                 {readyDatasets.map(dataset => <option key={dataset.id} value={dataset.id}>{dataset.name}</option>)}
               </select>
             </label>

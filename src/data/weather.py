@@ -16,12 +16,12 @@ def join_nrel_noaa_weather(nrel_dataset: dict, noaa_dataset: dict) -> dict:
     nrel_rows = nrel_dataset.get("canonical", {}).get("records", [])
     noaa_rows = noaa_dataset.get("canonical_records", [])
     if not nrel_rows or not noaa_rows:
-        raise WeatherJoinError("Both validated NREL and NOAA weather records are required.")
+        raise WeatherJoinError("Both validated NSRDB from NLR and NOAA weather records are required.")
     nrel_by_time = {row["timestamp_utc"]: row for row in nrel_rows}
     noaa_by_time = {row["timestamp_utc"]: row for row in noaa_rows}
     common = sorted(nrel_by_time.keys() & noaa_by_time.keys())
     if not common:
-        raise WeatherJoinError("NREL and NOAA weather records have no matching UTC hours.")
+        raise WeatherJoinError("NSRDB from NLR and NOAA weather records have no matching UTC hours.")
     joined = []
     for timestamp in common:
         solar = nrel_by_time[timestamp]
@@ -34,7 +34,7 @@ def join_nrel_noaa_weather(nrel_dataset: dict, noaa_dataset: dict) -> dict:
         irradiance = solar.get("irradiance_w_m2")
         if irradiance is not None:
             row["irradiance_w_m2"] = irradiance
-        # Prefer NREL temperature and wind where present; NOAA fills only gaps.
+        # Prefer NSRDB temperature and wind where present; NOAA fills only gaps.
         for field in ("air_temperature_c", "wind_speed_m_s"):
             value = solar.get(field)
             if value is None:
@@ -63,12 +63,12 @@ def join_nrel_noaa_weather(nrel_dataset: dict, noaa_dataset: dict) -> dict:
         if any(row.get(field) is not None for row in joined):
             units[field] = unit
     metadata = {
-        "source_id": "joined_nrel_noaa_dhaka_weather",
+        "source_id": "joined_nlr_nsrdb_noaa_dhaka_weather",
         "origin": "derived",
         "derived_kind": "calculated",
         "source_metadata": {
-            "source": "Exact-hour join of NREL NSRDB PSM3 irradiance and NOAA NCEI ISD weather",
-            "nrel_source": nrel_dataset.get("canonical", {}).get("metadata", {}).get("source_metadata", {}),
+            "source": "Exact-hour join of NSRDB from NLR (formerly NREL) Himawari irradiance and NOAA NCEI ISD weather",
+            "nsrdb_source": nrel_dataset.get("canonical", {}).get("metadata", {}).get("source_metadata", {}),
             "noaa_source": noaa_dataset.get("provenance", {}),
             "join_key": "timestamp_utc",
             "timezone": "UTC",
@@ -76,7 +76,7 @@ def join_nrel_noaa_weather(nrel_dataset: dict, noaa_dataset: dict) -> dict:
             "matched_hour_count": len(joined),
             "nrel_unmatched_hours": len(set(nrel_by_time) - set(common)),
             "noaa_unmatched_hours": len(set(noaa_by_time) - set(common)),
-            "field_precedence": "NREL air temperature and wind where present; NOAA fills only missing values; NOAA dew point and sky-cover code.",
+            "field_precedence": "NSRDB air temperature and wind where present; NOAA fills only missing values; NOAA dew point and sky-cover code.",
         },
     }
     validated = validate_dataset(joined, "weather", units=units, metadata=metadata)
@@ -121,11 +121,11 @@ def solar_generation_from_weather(
         "generation_capacity_kw": "kW",
     }
     metadata = {
-        "source_id": "nrel_noaa_dhaka_solar_proxy",
+        "source_id": "nlr_noaa_dhaka_solar_proxy",
         "origin": "derived",
         "derived_kind": "calculated",
         "source_metadata": {
-            "source": "Derived from joined NREL NSRDB PSM3 GHI and NOAA ISD weather",
+            "source": "Derived from joined NSRDB from NLR (formerly NREL) GHI and NOAA ISD weather",
             "weather_source": weather_dataset.get("provenance", {}),
             "scenario": {"solar": {"asset_id": asset_id}},
             "asset_id": asset_id,

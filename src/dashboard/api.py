@@ -302,8 +302,8 @@ def _nrel_dashboard_data():
     ]
     return {
         "meta": {
-            "id": "nrel-Dhaka",
-            "name": "NREL NSRDB Dhaka irradiance",
+            "id": "nsrdb-Dhaka",
+            "name": "NSRDB from NLR (formerly NREL) — Dhaka irradiance",
             "status": "ready",
             "origin": "measured",
             "source_kind": "weather",
@@ -408,6 +408,8 @@ class APIRequestHandler(BaseHTTPRequestHandler):
                 self.handle_adaptive_results()
             elif path == "/api/adaptive/trajectory":
                 self.handle_adaptive_trajectory()
+            elif path == "/api/meta-selector/results":
+                self.handle_meta_selector_results()
             elif path == "/api/assistant/status":
                 self.handle_assistant_status()
             elif path == "/api/simulations/export":
@@ -465,9 +467,9 @@ class APIRequestHandler(BaseHTTPRequestHandler):
                     self.send_json(_noaa_dashboard_data()["meta"])
                 elif len(parts) == 5 and parts[3] == "noaa-Dhaka" and parts[4] == "analysis":
                     self.send_json(_noaa_dashboard_data()["analysis"])
-                elif len(parts) == 4 and parts[3] == "nrel-Dhaka":
+                elif len(parts) == 4 and parts[3] == "nsrdb-Dhaka":
                     self.send_json(_nrel_dashboard_data()["meta"])
-                elif len(parts) == 5 and parts[3] == "nrel-Dhaka" and parts[4] == "analysis":
+                elif len(parts) == 5 and parts[3] == "nsrdb-Dhaka" and parts[4] == "analysis":
                     self.send_json(_nrel_dashboard_data()["analysis"])
                 elif len(parts) == 4:
                     self.send_json(USER_DATASETS.get(parts[3]))
@@ -1196,7 +1198,7 @@ class APIRequestHandler(BaseHTTPRequestHandler):
         self.send_json({
             "status": "available",
             "methodology": "Adaptive Policy Selection (Contextual Regime-Aware Routing)",
-            "scientific_classification": "Rule-Calibrated Contextual Switching (Meta-Learning Identified as Future Work)",
+            "scientific_classification": "Rule-based contextual switching; separate supervised k-NN meta-policy implemented on synthetic episodes (MAML/RL2 remains future work)",
             "candidate_controllers": [
                 {
                     "id": "mpc_gnn_transformer",
@@ -1271,6 +1273,24 @@ class APIRequestHandler(BaseHTTPRequestHandler):
     def handle_adaptive_trajectory(self):
         traj = DATA_SOURCE.get_adaptive_trajectory()
         self.send_json(traj)
+
+    def handle_meta_selector_results(self):
+        from src.control.meta_policy_selector import load_meta_selector_summary
+
+        try:
+            summary = load_meta_selector_summary()
+        except FileNotFoundError:
+            self.send_json({"status": "unavailable", "error": "Meta-selector results have not been generated."}, status=503)
+            return
+        except (OSError, ValueError) as exc:
+            self.send_json({"status": "error", "error": str(exc)}, status=500)
+            return
+        self.send_json({
+            "status": "success",
+            "data": summary,
+            "source": "results/meta_selector/summary.json",
+            "synthetic": True,
+        })
 
     def handle_export(self, params):
         controller_id = params.get("controller_id", ["mpc_gnn_transformer"])[0]

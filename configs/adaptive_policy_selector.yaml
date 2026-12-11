@@ -1,6 +1,6 @@
 version: 1
 method: "adaptive_regime_routing"
-meta_learning_status: "future_work"
+meta_learning_status: "separate_knn_selector_implemented"
 candidate_controllers:
   - id: "mpc_gnn_transformer"
     name: "GNN-Transformer MPC"

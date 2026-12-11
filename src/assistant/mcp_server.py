@@ -382,8 +382,27 @@ def get_adaptive_policy_results() -> Dict[str, Any]:
             "NOMINAL_BASE_DISPATCH": "Routes to GNN-MPC for baseline economic scheduling.",
         },
         "switching_profile_compound_stress": switching_summary,
-        "scientific_classification": "Adaptive Policy Selection (Contextual Regime Routing). Not gradient-based meta-learning (MAML/RL2), which is cataloged as future work.",
+        "scientific_classification": "Rule-based contextual regime routing. The separately reported k-NN meta-policy is a learned causal selector over synthetic episodes; gradient-based MAML/RL2 remains future work.",
     }
+
+
+def get_meta_selector_results() -> Dict[str, Any]:
+    """Get held-out synthetic evaluation results for the learned k-NN meta-policy selector."""
+    from src.control.meta_policy_selector import load_meta_selector_summary
+
+    try:
+        summary = load_meta_selector_summary()
+    except FileNotFoundError:
+        return _tool_result(
+            "unavailable",
+            None,
+            "results/meta_selector/summary.json",
+            True,
+            "The meta-selector experiment summary has not been generated.",
+        )
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        return _tool_result("error", None, "results/meta_selector/summary.json", True, str(exc))
+    return _tool_result("success", summary, "results/meta_selector/summary.json", True)
 
 
 def get_simulation_metadata() -> Dict[str, Any]:
@@ -412,7 +431,7 @@ def get_research_limitations() -> Dict[str, Any]:
             "Linear Degradation: Battery degradation is modeled using a linear throughput penalty ($0.02/kWh) rather than nonlinear electro-chemical physics.",
             "Single-Node Power Balance: The transmission network assumes a localized single-bus copper-plate topology without AC power flow or reactive power constraints.",
             "Oracle Noncausality: The 24h oracle controller uses future ground-truth lookahead as a theoretical diagnostic ceiling, not a deployable algorithm.",
-            "Regime Routing vs Meta-Learning: Adaptive policy selection performs contextual rule-based routing among fixed policies; gradient-based few-shot meta-learning (MAML/RL2) remains future work.",
+            "Meta-policy selector: the reported k-NN model selects among checkpoint-free controllers from causal context learned on synthetic episodes; gradient-based few-shot meta-learning (MAML/RL2) remains future work.",
         ],
         "verified_fact": True,
     }
@@ -974,6 +993,7 @@ READ_ONLY_TOOLS = {
     "get_risk_results": get_risk_results,
     "get_dro_results": get_dro_results,
     "get_adaptive_policy_results": get_adaptive_policy_results,
+    "get_meta_selector_results": get_meta_selector_results,
     "get_simulation_metadata": get_simulation_metadata,
     "get_research_limitations": get_research_limitations,
     "search_knowledge_graph": search_knowledge_graph,
@@ -989,6 +1009,7 @@ _RESEARCH_ARTIFACT_TOOLS = frozenset({
     "get_dro_results",
     "get_risk_metrics",
     "get_adaptive_policy_results",
+    "get_meta_selector_results",
     "get_simulation_metadata",
 })
 

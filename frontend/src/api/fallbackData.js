@@ -500,7 +500,7 @@ export const FALLBACK_RISK_RESULTS = {
 export const FALLBACK_ADAPTIVE_RESULTS = {
   status: "available",
   methodology: "Adaptive Policy Selection (Contextual Regime-Aware Routing)",
-  scientific_classification: "Rule-Calibrated Contextual Switching (Meta-Learning Identified as Future Work)",
+  scientific_classification: "Rule-based contextual switching; separate supervised k-NN meta-policy implemented on synthetic episodes (MAML/RL2 remains future work)",
   candidate_controllers: [
     {
       id: "mpc_gnn_transformer",
@@ -772,7 +772,7 @@ export function getFallbackAssistantAnswer(message) {
       "2. **Linear Degradation:** Battery degradation is modeled using linear throughput cost ($0.02/kWh) rather than nonlinear electro-chemical cell dynamics.\n" +
       "3. **Single-Bus Topology:** Microgrid power balance assumes a copper-plate bus without AC power flow or reactive power modeling.\n" +
       "4. **Oracle Noncausality:** The 24h rolling oracle possesses perfect ground-truth lookahead and is strictly a theoretical ceiling.\n" +
-      "5. **Contextual Routing vs Meta-Learning:** Phase 12 implements rule-based regime routing among fixed controllers; gradient-based few-shot meta-learning (MAML/RL2) remains future work.",
+      "5. **Contextual Routing vs Meta-Learning:** Phase 12 implements rule-based regime routing among fixed controllers; a separate supervised k-NN meta-policy is evaluated on synthetic episodes; gradient-based few-shot MAML/RL2 remains future work.",
     sources: [
       { name: "part8_reconciliation_report.md", type: "rag_document", title: "Phase 8 Reconciliation Report (Limitations)", source_file: "docs/part8_reconciliation_report.md" },
       { name: "get_research_limitations", type: "mcp_tool", title: "MCP Tool: get_research_limitations", source_file: "src/assistant/mcp_server.py" }

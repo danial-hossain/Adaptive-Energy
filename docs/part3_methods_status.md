@@ -61,10 +61,17 @@ The optional training manifest pins `stable-baselines3==2.7.1` in
 
 ## Meta-policy selector
 
-**Partial / not implemented.** The current repository's
-`src/control/adaptive_policy_selector.py` is a rule-based selector and its
-configuration labels meta-learning as future work. This phase did not add a
-meta-dataset, trained selector, Smart Control integration, MCP tool, or a
-held-out episode evaluation. The local checkout lacks the split and model
-artifacts needed to reproduce the published multi-controller comparisons;
-no numbers are inferred from those absent artifacts.
+The rule-based `src/control/adaptive_policy_selector.py` remains a separate
+controller. `src/control/meta_policy_selector.py` implements a supervised
+k-nearest-neighbour contextual selector trained on 200 short synthetic
+episodes generated using `CausalScenarioGenerator` and the allow-listed
+checkpoint-free controllers. Its features come from the initial causal
+`AgentObservation`; training labels minimize episode cost subject to zero
+constraint violations. The episode split and held-out comparisons are recorded
+in `results/meta_selector/summary.json`, including every fixed controller and
+the rule-based selector. On 40 held-out episodes, k-NN averaged USD 525.476
+with zero violations and USD 0.742 mean regret versus the per-episode oracle.
+It beat the rule-based proxy (USD 540.750) but was slightly worse than the
+self-consumption baseline (USD 525.395). These are synthetic case-study
+results, not measured campus results. This does not implement gradient-based
+MAML or RL-squared.

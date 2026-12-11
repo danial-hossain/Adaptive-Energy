@@ -38,10 +38,11 @@ reported held-out experiment: aggregate test MAE/RMSE were 12.6947/17.2082 kW
 for the GNN-Transformer and 9.3719/16.2025 kW for seasonal persistence. These
 are reported synthetic-case-study results, not measured campus data.
 
-Deep reinforcement learning, meta-learning, real-time control, and
-safety-critical grid integration should be treated as research areas rather than
-production capabilities. See [Development Handoff](docs/development_handoff.md)
-for the verified implementation status and current limitations.
+The supervised contextual k-NN meta-policy selector is a synthetic research
+result; gradient-based meta-learning, deep reinforcement learning, real-time
+control, and safety-critical grid integration are not production capabilities.
+See [Development Handoff](docs/development_handoff.md) for verified status and
+limitations.
 
 ## Architecture
 
@@ -70,11 +71,11 @@ flowchart LR
 | Synthetic scenario | Clearly labelled generated demand, solar, wind, and prices for reproducible simulation | Project-generated scenario; not measured campus data | `configs/synthetic_scenario.yaml` | Local generation verified; no external fetch |
 | OPSD Germany | Hourly country-level load, solar, and wind; not campus data | Source-specific rights may apply; see [OPSD terms](https://open-power-system-data.org/terms) and package metadata | `data/samples/opsd/opsd_format_synthetic_fixture.csv` (synthetic format fixture) | Loader and a prior real cached acquisition were verified; current raw cache is ignored |
 | NOAA ISD Dhaka | Temperature, dew point, wind, and source-native sky-cover code at Hazrat Shahjalal International station `41922099999` | NOAA NCEI public data; cite [Global Hourly / ISD](https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database) | `data/samples/noaa/noaa_dhaka_2024.csv` | 2024 station data acquired and sample/provenance checks verified |
-| NREL NSRDB Dhaka | Intended GHI, DNI, DHI, temperature, and wind inputs | Cite [NREL NSRDB](https://nsrdb.nrel.gov/data-sets) | No sample: API host was unreachable during this run; no values are fabricated | Acquisition and parser implemented; live retrieval unverified |
+| NSRDB from NLR (formerly NREL), Dhaka | Himawari PSM v3 hourly GHI, DNI, DHI, temperature, and wind for 2020 | [NLR NSRDB Himawari download](https://developer.nlr.gov/docs/solar/nsrdb/himawari-download/) | `data/samples/nlr/nsrdb_dhaka_sample.csv` (168 hours; provenance and checksums adjacent) | Live NLR fetch verified; 2020 is the latest year in this supported Himawari product |
 | Our World in Data / Ember | Bangladesh annual electricity carbon-intensity factor and electricity-generation mix shares; emissions are estimated, not real-time | OWID CC BY 4.0 with Ember attribution; see [OWID terms](https://ourworldindata.org/how-to-use-our-world-in-data) | `data/samples/owid/bangladesh_electricity.csv` | Source CSV fetched because the configured local raw cache was absent; checksum/provenance recorded |
 | User uploads | User-supplied CSV, XLSX, or JSON measurements | User is responsible for rights and provenance | No project sample | Parsed and validated locally; origin is not independently verified |
 
-NOAA/NREL weather is validated through the canonical schema. The optional
+NOAA/NSRDB-from-NLR weather is validated through the canonical schema. The optional
 weather-to-solar adapter produces an explicitly derived, caller-capacity-based
 irradiance proxy; it is not a calibrated PV performance model. Bangladesh
 grid-emissions estimates use the latest available annual national average,
@@ -348,6 +349,7 @@ research experiments.
 | GNN-Transformer forecast | Implemented; seasonal persistence had lower aggregate held-out test MAE and RMSE |
 | Tree forecasting baselines | Runnable via `scripts/run_tree_baselines.py`; synthetic scores are labelled and not compared directly with the GNN held-out experiment |
 | Battery simulator and rule-based controllers | Existing research simulator; not a physical controller |
+| k-NN meta-policy selector | Trained/evaluated on held-out synthetic episodes; not measured campus performance |
 | Ollama/Qwen2.5 | Optional local provider; model must already be installed |
 | Gemini | Optional cloud provider; requires a server-side key and sends selected prompts/data to Google |
 | Agent/MCP and approval | Implemented local research tooling; simulation requires approval |

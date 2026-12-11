@@ -132,6 +132,15 @@ export const api = {
     return fetchJson('/adaptive/trajectory', generateSampleAdaptiveTrajectory(71));
   },
 
+  async getMetaSelectorResults() {
+    return fetchJson('/meta-selector/results', {
+      status: 'unavailable',
+      data: null,
+      source: 'meta-selector experiment',
+      synthetic: true,
+    });
+  },
+
   async getAssistantStatus() {
     const response = await fetch(`${BASE_URL}/assistant/status`);
     if (!response.ok) throw new Error('The assistant service is unavailable.');

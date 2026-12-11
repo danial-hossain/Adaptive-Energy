@@ -85,9 +85,9 @@ def test_owid_grid_emissions_are_explicitly_annual_average():
 def test_nrel_parser_validates_weather_without_network_or_credentials(tmp_path):
     raw = tmp_path / "nsrdb.csv"
     raw.write_text(
-        "Source,NSRDB PSM3\n"
+        "Source,NSRDB Himawari PSM v3\n"
         "Year,Month,Day,Hour,Minute,GHI,DNI,DHI,Temperature,Wind Speed\n"
-        "2022,1,1,12,0,500,400,100,25,2.5\n",
+        "2020,1,1,12,0,500,400,100,25,2.5\n",
         encoding="utf-8",
     )
     dataset = nrel.load_nrel(raw)
@@ -98,10 +98,34 @@ def test_nrel_parser_validates_weather_without_network_or_credentials(tmp_path):
     }
 
 
+def test_committed_nsrdb_sample_joins_hourly_weather_and_derives_pv_proxy():
+    dataset = nrel.load_nrel()
+    noaa_rows = [
+        {
+            "timestamp_utc": row["timestamp_utc"],
+            "air_temperature_c": 24.0,
+            "dew_point_c": 18.0,
+            "wind_speed_m_s": 1.0,
+            "sky_cover_code": "04",
+        }
+        for row in dataset["canonical"]["records"]
+    ]
+    joined = join_nrel_noaa_weather(
+        dataset,
+        {"canonical_records": noaa_rows, "provenance": {"source": "synthetic test fixture"}},
+    )
+    generation = solar_generation_from_weather(joined, 10.0, asset_id="DHAKA_PV_PROXY")
+    assert len(joined["records"]) == 168
+    assert generation["canonical"]["records"][0]["available_generation_kw"] == pytest.approx(
+        min(10.0, 10.0 * dataset["records"][0]["irradiance_w_m2"] / 1000)
+    )
+    assert joined["provenance"]["nsrdb_source"]["source"].startswith("NSRDB from")
+
+
 def test_joined_weather_derives_valid_solar_and_drives_existing_simulation_loader(tmp_path):
     nrel_raw = tmp_path / "nsrdb.csv"
     nrel_raw.write_text(
-        "Source,NSRDB PSM3\n"
+        "Source,NSRDB Himawari PSM v3\n"
         "Year,Month,Day,Hour,Minute,GHI,DNI,DHI,Temperature,Wind Speed\n"
         "2024,1,1,0,0,500,400,100,25,2.5\n",
         encoding="utf-8",
@@ -187,9 +211,9 @@ def test_nrel_request_provenance_never_contains_credentials(tmp_path, monkeypatc
 
         def read(self, _limit):
             return (
-                b"Source,NSRDB PSM3\n"
+                b"Source,NSRDB Himawari PSM v3\n"
                 b"Year,Month,Day,Hour,Minute,GHI,DNI,DHI,Temperature,Wind Speed\n"
-                b"2022,1,1,12,0,500,400,100,25,2.5\n"
+                b"2020,1,1,12,0,500,400,100,25,2.5\n"
             )
 
     secret_key = "test-key-not-a-real-credential"
@@ -197,8 +221,10 @@ def test_nrel_request_provenance_never_contains_credentials(tmp_path, monkeypatc
     monkeypatch.setenv("NREL_API_KEY", secret_key)
     monkeypatch.setenv("NREL_EMAIL", secret_email)
     monkeypatch.setattr(nrel, "urlopen", lambda *_args, **_kwargs: Response())
-    result = nrel.acquire_nrel(2022, raw_dir=tmp_path)
+    result = nrel.acquire_nrel(2020, raw_dir=tmp_path)
     sidecar = Path(result["provenance_path"]).read_text(encoding="utf-8")
+    assert nrel.API_URL == "https://developer.nlr.gov/api/nsrdb/v2/solar/himawari-download.csv"
+    assert "developer.nlr.gov" in sidecar
     assert "omitted" in sidecar
     assert "redacted" in sidecar
     assert secret_key not in sidecar

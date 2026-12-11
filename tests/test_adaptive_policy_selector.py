@@ -70,7 +70,7 @@ def test_adaptive_selector_config_loader():
     cfg = load_adaptive_selector_config()
     assert cfg.version == 1
     assert cfg.method == "adaptive_regime_routing"
-    assert cfg.meta_learning_status == "future_work"
+    assert cfg.meta_learning_status == "separate_knn_selector_implemented"
     assert cfg.peak_tariff_threshold_usd == 0.16
     assert cfg.extreme_price_spike_usd == 0.25
 
