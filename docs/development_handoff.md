@@ -1545,3 +1545,39 @@ Known limits: model-written general explanations can be wrong; only direct recog
   failures remain, and the complete n8n email workflow still needs SMTP and
   Header Auth credentials. Review the Gemini model deprecation notice before
   the next provider/model configuration update.
+
+## Current task: Render gateway reliability and verification
+
+- The Render gateway safely serves bundled `/assets/` files and the
+  `/backgrounds/` fallback, with path traversal checks. The dusk-grid
+  background and favicon are Vite-bundled. Simulation component construction
+  now lives in `src/simulation/components.py`; visualization imports are lazy,
+  so the API does not import plotting code or require Matplotlib.
+- The gateway allows the frontend routes/assets and agent chat/approval
+  endpoints, applying the assistant's request-size, rate-limit, and model-slot
+  guards. Tests parse the frontend router/client and block Matplotlib, torch,
+  DuckDB, ChromaDB, Prefect, sentence-transformers, Gymnasium, and FastAPI
+  while importing the API and building a synthetic day.
+- The synthetic chart uses `Asia/Dhaka` local time and peaks around noon. Its
+  timezone caption is visible below the chart. The refreshed
+  `docs/screenshots/render_gateway_dashboard.png` shows the bundled background,
+  chart, local ticks, timezone caption, and correctly spaced agent prompt.
+- The exact `python scripts/start_render.py` path was run on port 8787 with
+  the optional/heavy imports blocked. Browser checks verified the dashboard,
+  `/docs`, Gemini assistant and agent requests, and the agent approval flow.
+  The local gateway screenshots are `render_gateway_dashboard.png`,
+  `render_gateway_agent_approval.png`, and `render_gateway_docs.png`.
+- The latest n8n one-shot callback/synthetic run is
+  `020746b529d746a38a14b147dc224e04` (24/24 synthetic hours, zero
+  violations). Production webhook ingress for CLI-imported workflows still
+  returned 404; this run is not claimed as a successful production webhook.
+- Verification: `.\.venv\Scripts\python.exe -m pytest tests\test_public_preview.py tests\test_public_preview_routes.py tests\test_dashboard_overview.py tests\test_dashboard_opsd.py -q -p no:cacheprovider`
+  passed **14 tests**; `npm test --prefix frontend` passed **13 tests**;
+  `npm run build --prefix frontend` succeeded. The full command
+  `.\.venv\Scripts\python.exe -m pytest tests -q -p no:cacheprovider`
+  reported **1,231 passed, 32 failed, 3 warnings**; the failures are the
+  documented artifact-dependent baseline cases.
+- **Known issues / next bounded task:** the 32 baseline failures and n8n
+  production-webhook ingress limitation remain. Commit and push the verified
+  changes, then check the hosted Render redeploy; no live deployment claim is
+  made until that check succeeds.

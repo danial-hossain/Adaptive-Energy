@@ -477,6 +477,7 @@ button:disabled { opacity: .55; }
 .dashboard-chart { height: 320px; margin-top: 8px; }
 .dashboard-chart .recharts-cartesian-axis-tick-value,
 .dashboard-chart .recharts-legend-item-text { fill: #a9b8e6; color: #a9b8e6 !important; }
+.dashboard-chart-timezone { margin: 0 2px 0 0; color: #a9b8e6; font-size: 10px; text-align: right; }
 .dashboard-unavailable { display: grid; height: 100%; place-items: center; color: #d5def2; font-size: 12px; }
 .dashboard-agent-panel { display: flex; flex-direction: column; gap: 15px; }
 .dashboard-agent-panel > p { font-size: 12px; line-height: 1.7; }
@@ -544,6 +545,7 @@ button:disabled { opacity: .55; }
 .light .dashboard-agent-form textarea::placeholder { color: #5c6a80; }
 .light .dashboard-chart .recharts-cartesian-axis-tick-value,
 .light .dashboard-chart .recharts-legend-item-text { fill: #34445f; color: #34445f !important; }
+.light .dashboard-chart-timezone { color: #34445f; }
 .light .dashboard-page .text-link { color: #064b79; }
 
 /* Reference dusk-grid layout and shared glass surface. */
@@ -554,7 +556,7 @@ body { background: transparent; color: #f0f5ff; font-family: Inter, "Segoe UI", 
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: #060f2e url("/backgrounds/dusk-grid-background.png") center / cover no-repeat;
+  background: #060f2e url("./assets/backgrounds/dusk-grid-background.png") center / cover no-repeat;
 }
 .app-shell { position: relative; z-index: 1; min-height: 100vh; display: block; background: transparent !important; }
 .app-content { min-height: 100vh; width: auto; margin-left: 252px; background: transparent; }

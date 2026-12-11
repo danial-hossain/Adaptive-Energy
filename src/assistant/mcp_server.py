@@ -694,7 +694,7 @@ def run_simulation(
         from src.simulation.config import load_simulation_config
         from src.simulation.environment import MicrogridEnvironment
         from src.simulation.metrics import load_cost_config
-        from scripts.run_simulation import _components
+        from src.simulation.components import build_components as _components
 
         data, scenario_report = _simulation_data(scenario, hours)
         if time.monotonic() >= deadline:

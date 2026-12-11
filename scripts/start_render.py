@@ -12,6 +12,13 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
 
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(ROOT / ".env")
+except ImportError:
+    pass
+
 api_process = subprocess.Popen(
     [sys.executable, "-m", "src.dashboard.api", "8000"],
     cwd=ROOT,

@@ -126,7 +126,13 @@ export default function OverviewDashboard() {
                     </linearGradient>
                   </defs>
                   <CartesianGrid stroke="rgba(255,255,255,.12)" vertical={false} />
-                  <XAxis dataKey="label" stroke="#a9b8e6" tickLine={false} axisLine={false} minTickGap={24} />
+                  <XAxis
+                    dataKey="label"
+                    stroke="#a9b8e6"
+                    tickLine={false}
+                    axisLine={false}
+                    minTickGap={24}
+                  />
                   <YAxis yAxisId="power" stroke="#a9b8e6" tickLine={false} axisLine={false} />
                   <YAxis yAxisId="soc" orientation="right" stroke="#a9b8e6" tickLine={false} axisLine={false} domain={[0, 100]} unit="%" />
                   <Tooltip
@@ -141,6 +147,7 @@ export default function OverviewDashboard() {
               </ResponsiveContainer>
             ) : <p className="dashboard-unavailable">A synthetic 24-hour chart is unavailable.</p>}
           </div>
+          <p className="dashboard-chart-timezone">Time zone: {localTimezone || 'local time'}</p>
         </article>
         <DashboardAgentPanel status={assistantStatus} />
       </section>

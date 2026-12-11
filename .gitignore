@@ -52,4 +52,6 @@ dist/
 
 # Scratch & temporary scripts
 scratch/
+.agent_harness*
+hub/
 

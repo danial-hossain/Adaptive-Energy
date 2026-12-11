@@ -23,8 +23,19 @@ READ_ROUTES = {
     "/api/adaptive/results", "/api/adaptive/trajectory", "/api/assistant/status",
     "/api/simulations/export", "/api/datasets",
 }
-PAGE_ROUTES = {"/", "/data", "/energy", "/forecasting", "/battery", "/adaptive", "/comparison", "/risk", "/explorer", "/research", "/about", "/assistant"}
-DATASET_ROUTE = re.compile(r"/api/datasets/[a-f0-9]{32}(?:/(?:analysis|mapping))?\Z")
+PAGE_ROUTES = {
+    "/", "/data", "/energy", "/forecasting", "/battery", "/adaptive",
+    "/comparison", "/risk", "/explorer", "/research", "/about",
+    "/assistant", "/docs",
+}
+DATASET_ROUTE = re.compile(r"/api/datasets/(?:[a-f0-9]{32}|opsd-DE)(?:/(?:analysis|mapping))?\Z")
+DATASET_MAPPING_ROUTE = re.compile(r"/api/datasets/[a-f0-9]{32}/mapping\Z")
+MODEL_ACCESS_ROUTES = frozenset({
+    "/api/assistant/chat", "/api/agent/chat", "/api/agent/approve",
+})
+MODEL_CHAT_ROUTES = frozenset({"/api/assistant/chat", "/api/agent/chat"})
+MAX_REQUEST_BYTES = 100000
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024 + 65536
 MODEL_SLOT = threading.BoundedSemaphore(1)
 RATE_LOCK = threading.Lock()
 RATE = defaultdict(deque)
@@ -41,17 +52,25 @@ def gemini_preview_enabled(environ=None):
 def allowed_api(method, path):
     if method == "GET":
         return path in READ_ROUTES or bool(DATASET_ROUTE.fullmatch(path) and not path.endswith("/mapping"))
-    return method == "POST" and (path in ("/api/datasets/upload", "/api/assistant/chat") or bool(DATASET_ROUTE.fullmatch(path) and path.endswith("/mapping")))
+    return method == "POST" and (
+        path == "/api/datasets/upload"
+        or path in MODEL_ACCESS_ROUTES
+        or bool(DATASET_MAPPING_ROUTE.fullmatch(path))
+    )
 
 
 def safe_static(path, root=DIST):
     path = unquote(path)
     if path.rstrip("/") in PAGE_ROUTES or path == "/":
         return root / "index.html"
-    if not path.startswith("/assets/") or "\\" in path or ".." in path.split("/"):
+    if not path.startswith("/") or "\\" in path or "\x00" in path:
         return None
-    target = (root / path.lstrip("/")).resolve()
-    return target if target.is_relative_to(root.resolve()) and target.is_file() else None
+    parts = path.lstrip("/").split("/")
+    if not parts or any(part in ("", ".", "..") or ":" in part for part in parts):
+        return None
+    root = root.resolve()
+    target = (root / Path(*parts)).resolve()
+    return target if target.is_relative_to(root) and target.is_file() else None
 
 
 class PreviewHandler(BaseHTTPRequestHandler):
@@ -102,13 +121,13 @@ class PreviewHandler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length", "0"))
         except ValueError:
             return self.reply(400, {"error": "Invalid request length"})
-        limit = 10 * 1024 * 1024 + 65536 if parsed.path.endswith("/upload") else 100000
+        limit = MAX_UPLOAD_BYTES if parsed.path.endswith("/upload") else MAX_REQUEST_BYTES
         if length < 0 or length > limit or self.headers.get("Transfer-Encoding"):
             return self.reply(413, {"error": "Request exceeds the size limit"})
         self.connection.settimeout(30)
         body = self.rfile.read(length) if length else None
         slot = False
-        if parsed.path == "/api/assistant/chat":
+        if parsed.path in MODEL_CHAT_ROUTES:
             try:
                 data = json.loads(body or b"{}")
                 if not isinstance(data, dict):
@@ -120,6 +139,7 @@ class PreviewHandler(BaseHTTPRequestHandler):
             data["provider"] = "gemini"
             data.pop("model", None)
             body = json.dumps(data).encode()
+        if parsed.path in MODEL_ACCESS_ROUTES:
             client = self.headers.get("CF-Connecting-IP", self.client_address[0])
             now = time.monotonic()
             with RATE_LOCK:

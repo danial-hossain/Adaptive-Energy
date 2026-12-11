@@ -2,9 +2,10 @@
 
 “Verified live” means exercised against a running local service or generated
 from an actual local run. Unit tests and static configuration checks alone do
-not count. No hosted deployment or cloud tunnel was used. A real Gemini
-assistant request and a real Gemini agent request both succeeded; no key value
-was printed or committed.
+not count. No cloud tunnel was used. The Render gateway was tested locally
+through the exact start script; hosted redeployment verification is pending.
+Real Gemini assistant and agent requests succeeded; no key value was printed
+or committed.
 
 | Technology / feature | Implemented | File path | Test name / evidence | Verified live | How to demo |
 |---|---|---|---|---|---|
@@ -40,7 +41,7 @@ was printed or committed.
 | Hybrid vector/BM25 search | yes | `src/assistant/rag.py`, `configs/rag.yaml` | `test_hybrid_search_uses_lexical_terms_and_source_filter` | no | Query the ingested corpus with lexical terms and a source filter. |
 | FastAPI / Swagger | yes | `src/api_fastapi/app.py` | `tests/test_api_fastapi.py::test_swagger_and_openapi_are_available` | no | Run the documented Uvicorn command and open `/docs`. |
 | Prefect flow | yes | `flows/energy_pipeline.py` | `tests/test_energy_pipeline.py::test_flow_connects_validation_forecast_simulation_and_storage` | yes | Run `python -m flows.energy_pipeline --hours 2` with a new warehouse path. |
-| n8n workflows | partial | `n8n/workflows/`, `docs/n8n_live_run.md` | Live local webhook execution returned HTTP 200 and completed a 24-hour synthetic simulation (`7551108d469c43ada4299770930a8fcc`). This test clone omitted SMTP notification and was unpublished afterward; uploaded records were not used. | yes (local demo) | Configure n8n credentials before using the full notification workflow. |
+| n8n workflows | partial | `n8n/workflows/`, `docs/n8n_live_run.md` | Previous local webhook run returned HTTP 200 (`7551108d469c43ada4299770930a8fcc`). Latest Docker rerun executed the authenticated callback and 24-hour synthetic simulation through n8n's one-shot CLI (`020746b529d746a38a14b147dc224e04`; success, 24/24 hours, 0 violations). The CLI-imported production webhook route still returned 404; latest rerun used a manual trigger. No SMTP or uploaded records. | yes (local nodes; latest ingress not verified) | Configure n8n credentials and verify the production webhook route before using the full notification workflow. |
 | Rolling summary memory | yes | `src/assistant/memory.py`, `src/assistant/agent.py` | `tests/test_agentic_rag_memory.py::test_rolling_summary...`; live 9,978→7,052-character run | yes | Send more than the configured trigger length and inspect `/agent/chat` memory counts. |
 | OPSD public data | yes | `src/data/opsd.py`, `docs/opsd.md` | `tests/test_opsd.py`, real cached 720-hour DE run, existing-simulator replay | yes | Select OPSD Germany in the UI after downloading the official cache. |
 | OPSD tree baselines | yes | `src/forecasting/opsd.py`, `scripts/run_opsd_tree_baselines.py` | `tests/test_opsd_tree_adapter.py`; real and synthetic fixture runs | yes | Run the documented OPSD tree-baseline command; country scope remains explicit. |
@@ -58,6 +59,7 @@ was printed or committed.
 | cloudflared/ngrok tunnel scripts | yes | `scripts/tunnel.ps1`, `scripts/tunnel.sh` | PowerShell AST parse and Bash `-n` syntax checks | no | Review `docs/tunnel.md`; public exposure requires `DEMO_MODE=true` and explicit confirmation. |
 | Spec-Kit-style documents | partial | `specs/spec.md`, `specs/plan.md`, `specs/tasks.md` | Manual content review; no Spec-Kit CLI was run | no | Read the three project specification documents. |
 | AGENTS.md | yes | `AGENTS.md` | Read at task start; no automated test | no | Open the repository instructions before development. |
-| React / Recharts | yes | `frontend/src/` | Frontend tests/build; refreshed `docs/screenshots/dashboard.png` shows dataset-local chart hours and the solar peak near noon. | yes | Run Vite and open the Dashboard or Forecast page. |
+| React / Recharts | yes | `frontend/src/` | Frontend tests/build; `docs/screenshots/dashboard.png` shows the dataset-local chart and solar peak near noon. `docs/screenshots/render_gateway_dashboard.png` shows the bundled background and `Asia/Dhaka` axis through the Render gateway. | yes | Run Vite and open the Dashboard or Forecast page. |
 | Glass UI theme | yes | `frontend/src/index.css`, `frontend/src/components/GridBackdrop.jsx` | Frontend tests/build; Dashboard, Battery, and AI Agent screenshots | yes | Open the local dashboard in dark or light appearance. |
-| Render deployment configuration | partial | `render.yaml`, `requirements-render.txt`, `scripts/start_render.py` | Minimal profile resolved, hosted build not deployed | no | Deploy through Render with required Gemini environment variables; no hosted deployment is claimed. |
+| Render public-preview gateway | yes | `src/dashboard/public_preview.py`, `scripts/start_render.py`, `render.yaml` | `tests/test_public_preview.py`, `tests/test_public_preview_routes.py`; exact Render start path with Matplotlib, torch, DuckDB, ChromaDB, Prefect, sentence-transformers, Gymnasium, and FastAPI blocked; browser verified dashboard background/chart, Gemini assistant and agent calls, approval flow, and `/docs` on port 8787. Screenshots: `render_gateway_dashboard.png`, `render_gateway_agent_approval.png`, `render_gateway_docs.png`. | yes (local exact start path) | Open the Render-hosted site after its redeploy; the local Render-path check is not a hosted deployment claim. |
+| Render deployment configuration | partial | `render.yaml`, `requirements-render.txt`, `scripts/start_render.py` | Minimal profile resolved; Render config now selects Gemini without storing a key. Hosted redeployment verification remains pending. | no | Deploy through Render with `GEMINI_API_KEY` set in the service environment. |

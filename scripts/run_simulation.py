@@ -29,52 +29,19 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.simulation.actions import BatteryAction
-from src.simulation.config import _UniqueKeyLoader, load_simulation_config
+from src.simulation.components import build_components
+from src.simulation.config import load_simulation_config
 from src.simulation.data_loader import load_simulation_data
-from src.simulation.demand import CampusDemand
 from src.simulation.environment import MicrogridEnvironment
 from src.simulation.metrics import load_cost_config
-from src.simulation.renewables import SolarPV, WindGeneration
-from src.simulation.visualization import plot_simulation
+
+
+_components = build_components
 
 
 def sha256(path):
     with Path(path).open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
-
-
-def _components(data, asset_path, rating_origin):
-    assets = yaml.load(Path(asset_path).read_text(encoding="utf-8"), Loader=_UniqueKeyLoader)
-    if not isinstance(assets, dict):
-        raise ValueError("Asset configuration must be a YAML mapping.")
-    metadata = data.metadata
-
-    def provenance(kind, entity):
-        candidates = [source["metadata"] for source in metadata["sources"].values()
-                      if source["record_type"] == kind and entity in source["entity_ids"]]
-        if len(candidates) != 1:
-            raise ValueError(f"Expected one unambiguous {kind} provenance for {entity}.")
-        return candidates[0]
-
-    components = []
-    for kind, component in (("solar", SolarPV), ("wind", WindGeneration)):
-        entries = assets.get(kind)
-        entries = [entries] if isinstance(entries, dict) else entries
-        if not isinstance(entries, list) or not entries:
-            raise ValueError(f"Asset configuration requires explicit {kind} ratings.")
-        if any(not isinstance(entry, dict) or not {"asset_id", "capacity_kw"} <= entry.keys() for entry in entries):
-            raise ValueError(f"Each {kind} asset requires asset_id and capacity_kw.")
-        if len({entry["asset_id"] for entry in entries}) != len(entries):
-            raise ValueError(f"Duplicate {kind} asset IDs.")
-        if {entry["asset_id"] for entry in entries} != set(metadata["entities"][kind]):
-            raise ValueError(f"{kind} ratings must match processed dataset entity IDs.")
-        for entry in entries:
-            components.append(component(entry["asset_id"], entry["capacity_kw"],
-                                        provenance("generation", entry["asset_id"]),
-                                        capacity_origin=rating_origin))
-    buildings = metadata["entities"]["buildings"]
-    demand = CampusDemand({b: provenance("demand", b) for b in buildings}, building_ids=list(buildings))
-    return components, demand
 
 
 def run_simulation(*, manifest, assets, rating_origin, output, config=None, costs=None,
@@ -88,7 +55,7 @@ def run_simulation(*, manifest, assets, rating_origin, output, config=None, cost
     simulation_config = load_simulation_config(config_path)
     cost_config = load_cost_config(cost_path)
     data = load_simulation_data(manifest, start=start, end=end)
-    renewables, demand = _components(data, assets, rating_origin)
+    renewables, demand = build_components(data, assets, rating_origin)
     environment = MicrogridEnvironment(data, renewables, demand, simulation_config, cost_config)
     origins = data.metadata["source_origin_summary"]
     synthetic = any(origin == "synthetic" for origin in origins.values())
@@ -157,6 +124,8 @@ def run_simulation(*, manifest, assets, rating_origin, output, config=None, cost
     output.mkdir(parents=True, exist_ok=False)
     with (output / "hourly_results.csv").open("x", encoding="utf-8", newline="") as stream:
         frame.to_csv(stream, index=False, float_format="%.12g")
+    from src.simulation.visualization import plot_simulation
+
     charts = plot_simulation(frame, output, currency_code=cost_config.currency_code, label=label)
     summary["output_sha256"] = {path.name: sha256(path) for path in [output / "hourly_results.csv", *charts]}
     # Written last: a partial export has no successful completion summary.

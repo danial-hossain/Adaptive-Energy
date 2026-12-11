@@ -2,8 +2,6 @@
 
 from pathlib import Path
 
-from matplotlib.backends.backend_agg import FigureCanvasAgg
-from matplotlib.figure import Figure
 import pandas as pd
 
 from src.evaluation.baseline_comparison import (
@@ -37,6 +35,9 @@ def _title(experiment):
 
 
 def _figure():
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
+
     figure = Figure(figsize=(11, 6), layout="constrained")
     FigureCanvasAgg(figure)
     return figure

@@ -52,11 +52,11 @@ def _synthetic_dashboard_day():
     """Build a 24-hour chart preview with the existing data pipeline and simulator."""
     from src.data.synthetic import generate_synthetic, load_scenario
     from src.evaluation.controller_registry import CONTROLLER_REGISTRY
+    from src.simulation.components import build_components
     from src.simulation.config import load_simulation_config
     from src.simulation.data_loader import prepare_simulation_data
     from src.simulation.environment import MicrogridEnvironment
     from src.simulation.metrics import load_cost_config
-    from scripts.run_simulation import _components
 
     scenario = load_scenario()
     scenario["hours"] = 25
@@ -69,7 +69,11 @@ def _synthetic_dashboard_day():
     if not generated["sources"]:
         raise ValueError("Synthetic inputs are unavailable for the dashboard preview.")
     data = prepare_simulation_data(generated["sources"])
-    renewables, demand = _components(data, ROOT / "configs" / "synthetic_scenario.yaml", "hypothetical_example")
+    renewables, demand = build_components(
+        data,
+        ROOT / "configs" / "synthetic_scenario.yaml",
+        "hypothetical_example",
+    )
     environment = MicrogridEnvironment(
         data,
         renewables,

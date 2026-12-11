@@ -2,8 +2,6 @@
 
 from pathlib import Path
 
-from matplotlib.backends.backend_agg import FigureCanvasAgg
-from matplotlib.figure import Figure
 import pandas as pd
 
 
@@ -14,6 +12,9 @@ def plot_simulation(frame, output_dir, *, currency_code, label):
     label must describe measured/synthetic provenance, not imply field validation.
     Existing plot paths are never overwritten.
     """
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
+
     if frame.empty:
         raise ValueError("Cannot plot an empty episode.")
     destination = Path(output_dir)
