@@ -1600,3 +1600,20 @@ Known limits: model-written general explanations can be wrong; only direct recog
   client dependency.
 - **Next bounded task:** commit and push the profile fix, then repeat the live
   Gemini agent request and verify its response through the deployed gateway.
+
+## Follow-up: live agent remains unresolved
+
+- Commit `c9e7969` added and pushed `fastmcp-slim[client]==4.2.5` and its
+  hosted-profile assertion. The Render-profile, preview, and route tests passed
+  **11 tests**; the requirements dry run resolved the package.
+- After that push, the hosted dashboard, `/docs`, health endpoint, and
+  assistant status continued to return HTTP 200. Two live UI agent requests
+  still returned HTTP 500 within about one second. The earlier real Gemini
+  assistant request returned HTTP 200. Do not claim hosted agent functionality.
+- The current environment cannot access Render deployment logs or establish
+  whether commit `c9e7969` is the active image; the server's exception detail
+  is intentionally hidden by the public gateway. The FastMCP omission was
+  corrected, but it is not confirmed as the only cause.
+- **Next bounded task:** inspect the Render service's deployment state and
+  backend traceback, resolve the agent failure, then repeat one live UI
+  question and approval-flow check.
