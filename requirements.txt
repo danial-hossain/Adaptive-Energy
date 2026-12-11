@@ -4,4 +4,4 @@ matplotlib
 scikit-learn
 pyyaml
 pytest
-google-genai
+scipy==1.18.1

@@ -1,5 +1,8 @@
 """Unit tests for Model Context Protocol (MCP) server tools."""
 
+from pathlib import Path
+import re
+
 import pytest
 
 from src.assistant.mcp_server import (
@@ -17,6 +20,7 @@ from src.assistant.mcp_server import (
     get_research_limitations,
     get_energy_summary,
 )
+from src.assistant.orchestrator import AssistantOrchestrator
 
 
 def test_mcp_tools_registration():
@@ -84,9 +88,49 @@ def test_mcp_adaptive_policy_results():
 
 def test_mcp_forecast_metrics():
     metrics = get_forecast_metrics()
-    assert "horizons" in metrics
-    assert "24h" in metrics["horizons"]
-    assert metrics["horizons"]["24h"]["rmse_kw"] > 0.0
+    report = (Path(__file__).parents[1] / "docs" / "part5_completion_report.md").read_text(
+        encoding="utf-8"
+    )
+
+    def report_metrics(method):
+        match = re.search(
+            rf"^\|\s*{re.escape(method)}\s*\|\s*\**([\d.]+)\**\s*\|\s*\**([\d.]+)\**\s*\|$",
+            report,
+            re.MULTILINE,
+        )
+        assert match, f"Missing {method} test metrics in Part 5 report"
+        return {"mae": float(match.group(1)), "rmse": float(match.group(2))}
+
+    assert metrics["evaluation_partition"] == "held-out test"
+    assert metrics["aggregate_metrics_kw"]["gnn_transformer"] == report_metrics("GNN-Transformer")
+    assert metrics["aggregate_metrics_kw"]["seasonal_persistence"] == report_metrics(
+        "Seasonal persistence"
+    )
+    readme = (Path(__file__).parents[1] / "README.md").read_text(encoding="utf-8")
+    assert (
+        f"{metrics['aggregate_metrics_kw']['gnn_transformer']['mae']:.4f}/"
+        f"{metrics['aggregate_metrics_kw']['gnn_transformer']['rmse']:.4f} kW"
+    ) in readme
+    assert (
+        f"{metrics['aggregate_metrics_kw']['seasonal_persistence']['mae']:.4f}/"
+        f"{metrics['aggregate_metrics_kw']['seasonal_persistence']['rmse']:.4f} kW"
+    ) in readme
+    part7 = (Path(__file__).parents[1] / "docs" / "part7_completion_report.md").read_text(
+        encoding="utf-8"
+    )
+    assert "Part 7 report are from its **validation**" in " ".join(part7.split())
+
+
+def test_offline_forecast_fallback_uses_mcp_metrics():
+    answer = AssistantOrchestrator()._generate_offline_fallback(
+        "forecast RMSE",
+        [],
+        {"get_forecast_metrics": get_forecast_metrics()},
+    )
+
+    assert "17.2082 kW" in answer
+    assert "16.2025 kW" in answer
+    assert "did not outperform it overall" in answer
 
 
 def test_mcp_research_limitations():

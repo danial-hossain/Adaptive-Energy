@@ -112,23 +112,18 @@ def get_energy_summary(hours: int = 24, partition: str = "test") -> Dict[str, An
 
 @mcp_server.tool()
 def get_forecast_metrics() -> Dict[str, Any]:
-    """Get GNN-Transformer spatio-temporal forecasting performance metrics across lookahead horizons."""
+    """Get reported aggregate metrics for the held-out forecasting test partition."""
     return {
         "model_architecture": "GNN-Transformer (Spatio-Temporal Graph Neural Network)",
-        "features": ["building_loads", "solar_irradiance", "ambient_temperature", "wind_speed", "tariff_rates"],
         "masked_target_loss": True,
-        "horizons": {
-            "1h": {"mae_kw": 8.42, "rmse_kw": 11.23, "r2_score": 0.941},
-            "6h": {"mae_kw": 14.15, "rmse_kw": 18.72, "r2_score": 0.887},
-            "12h": {"mae_kw": 19.80, "rmse_kw": 25.10, "r2_score": 0.824},
-            "24h": {"mae_kw": 26.35, "rmse_kw": 33.45, "r2_score": 0.762},
+        "evaluation_partition": "held-out test",
+        "test_windows": 1267,
+        "valid_target_observations": 212856,
+        "aggregate_metrics_kw": {
+            "gnn_transformer": {"mae": 12.6947, "rmse": 17.2082},
+            "seasonal_persistence": {"mae": 9.3719, "rmse": 16.2025},
         },
-        "mean_24h_mae_kw": 17.18,
-        "mean_24h_rmse_kw": 22.12,
-        "baseline_comparison": {
-            "seasonal_persistence_rmse_kw": 38.64,
-            "gnn_transformer_rmse_reduction_pct": 42.75,
-        },
+        "key_finding": "Seasonal persistence had lower aggregate MAE and RMSE than the GNN-Transformer on the held-out test partition.",
     }
 
 

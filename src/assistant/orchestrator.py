@@ -92,11 +92,27 @@ class AssistantOrchestrator:
 
         # GNN-Transformer Forecasting
         if any(w in q_lower for w in ("gnn", "forecast", "prediction", "rmse")):
+            metrics = mcp_data.get("get_forecast_metrics", {})
+            aggregate = metrics.get("aggregate_metrics_kw", {})
+            gnn_metrics = aggregate.get("gnn_transformer")
+            seasonal_metrics = aggregate.get("seasonal_persistence")
+            if gnn_metrics and seasonal_metrics:
+                return (
+                    "**GNN-Transformer Spatio-Temporal Forecasting:**\n\n"
+                    "- **Evaluation:** Aggregate metrics on the reported held-out test partition "
+                    f"({metrics['test_windows']} windows; {metrics['valid_target_observations']} valid targets).\n"
+                    f"- **GNN-Transformer:** MAE **{gnn_metrics['mae']:.4f} kW**; "
+                    f"RMSE **{gnn_metrics['rmse']:.4f} kW**.\n"
+                    f"- **Seasonal persistence:** MAE **{seasonal_metrics['mae']:.4f} kW**; "
+                    f"RMSE **{seasonal_metrics['rmse']:.4f} kW**.\n"
+                    "- **Finding:** Seasonal persistence performed better on both aggregate held-out metrics; "
+                    "the GNN-Transformer did not outperform it overall."
+                )
             return (
                 "**GNN-Transformer Spatio-Temporal Forecasting:**\n\n"
                 "- **Model Structure:** Combines Graph Neural Networks (capturing spatial power flow across 5 campus buildings) with multi-head self-attention Transformers (capturing 24-hour temporal dynamics).\n"
                 "- **Training Contract:** Uses masked target loss to prevent future-data leakage across split boundaries.\n"
-                "- **Performance:** Achieves 24h Mean Absolute Error of **17.18 kW** and Root Mean Squared Error of **22.12 kW** (a 42.75% RMSE reduction compared to seasonal persistence baselines).\n"
+                "- **Performance:** Held-out aggregate forecast metrics are unavailable; seasonal-persistence comparison results are not stated without the verified MCP metrics.\n"
                 "- **Integration:** Forecast lookaheads directly feed the LP optimization horizon of the Model Predictive Controllers."
             )
 

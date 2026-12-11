@@ -30,7 +30,9 @@ CSV dataset uploads and an optional energy-assistant interface.
 The data pipeline, simulator, rule-based baselines, GNN-Transformer forecasting
 pipeline, and selected risk/adaptive experiments are implemented. The GNN-
 Transformer forecast did not outperform seasonal persistence overall in the
-reported held-out experiment.
+reported held-out experiment: aggregate test MAE/RMSE were 12.6947/17.2082 kW
+for the GNN-Transformer and 9.3719/16.2025 kW for seasonal persistence. These
+are reported synthetic-case-study results, not measured campus data.
 
 Deep reinforcement learning, meta-learning, real-time control, and
 safety-critical grid integration should be treated as research areas rather than
@@ -104,6 +106,13 @@ python -m pip install -r requirements.txt
 python -m pip check
 ```
 
+To enable the optional Gemini/RAG/MCP assistant locally, install its pinned
+dependencies as well:
+
+```powershell
+python -m pip install -r requirements-assistant.txt
+```
+
 If PowerShell blocks virtual-environment activation:
 
 ```powershell
@@ -120,6 +129,9 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 python -m pip check
 ```
+
+For the optional Gemini/RAG/MCP assistant, also install
+`requirements-assistant.txt`.
 
 ### 3. Install and build the frontend
 

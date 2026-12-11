@@ -1,5 +1,29 @@
 # Development Handoff
 
+## Current task: Forecast result consistency and assistant dependencies
+
+- Corrected the MCP forecast metrics and offline response to use the Part 5
+  held-out aggregate results: GNN-Transformer MAE/RMSE 12.6947/17.2082 kW;
+  seasonal-persistence MAE/RMSE 9.3719/16.2025 kW. Clarified that Part 7's
+  forecast comparisons are validation results. The local `results/` directory
+  contains only `.gitkeep`; Part 5 identifies the evaluation figures as
+  externally supplied Colab results, not locally inspectable artifacts.
+- Added pinned optional assistant dependencies, pinned SciPy, and configured
+  Render to install assistant dependencies. `pip check` reports no broken
+  requirements.
+- Forecast regression:
+  `.\.venv\Scripts\python.exe -m pytest tests\test_mcp_server.py -q -p no:cacheprovider -k "mcp_forecast_metrics or offline_forecast"`
+  passed **2 tests**. Frontend `npm test` (from `frontend/`) passed **12 tests**.
+- Full Python suite:
+  `.\.venv\Scripts\python.exe -m pytest tests -q -p no:cacheprovider`
+  completed with **1,127 passed, 33 failed**. Failures require local split,
+  checkpoint, and benchmark artifacts that are absent from this checkout.
+  The project `.venv` was created with Python 3.13 because Python 3.12 is not
+  installed in this environment.
+- **Next bounded task:** provide the missing research artifacts on C: and
+  rerun the artifact-dependent tests; do not generate or substitute research
+  metrics.
+
 ## Current phase
 
 Phase 13.5 (Complete UI/UX Redesign: Modern Energy Intelligence Platform) is COMPLETE and VERIFIED. Phase 13 (Gemini AI Assistant, RAG, & MCP), Phase 12 (Adaptive Policy Selection), Phase 11 (DRO), Phase 10 (CVaR), Phase 9 (React Frontend), and Part 8 (Unified Comparative Benchmark & Held-Out Test Evaluation) remain authoritative, frozen, and audited.

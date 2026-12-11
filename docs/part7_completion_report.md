@@ -18,6 +18,12 @@ This phase integrated the trained Graph Neural Network-Transformer (GNN-Transfor
    - The GNN-Transformer reduces short-horizon forecast errors substantially compared to seasonal persistence (e.g., cutting 1-hour ahead load RMSE by **50.4%**, wind RMSE by **47.7%**, and solar RMSE by **33.7%**), but the resulting economic gain is bounded ($43.98, or 0.10% total operating cost reduction).
    - This occurs because macro charge/discharge decisions are primarily dictated by the published Time-of-Use (TOU) tariff spread ($0.18 vs $0.12/kWh), which both controllers observe. The GNN's economic advantage is realized through fine-grained charging rescheduling during off-peak hours (00:00–10:00 UTC), avoiding unneeded grid purchases and reducing renewable export curtailment.
 
+The forecast comparisons in this Part 7 report are from its **validation**
+partition, not the held-out test evaluation reported in
+[Part 5](part5_completion_report.md). On that separate held-out test partition,
+seasonal persistence had lower aggregate MAE and RMSE than the GNN-Transformer;
+the Part 7 validation results do not change that test-set finding.
+
 ---
 
 ## 1. Actual Scenario & Tariff Configuration
