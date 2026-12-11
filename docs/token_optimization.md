@@ -36,3 +36,23 @@ The local Ollama executable was resolved at
 `C:\Users\dania\AppData\Local\Programs\Ollama\ollama.exe`.
 `ollama list` showed `qwen2.5:3b` installed. `llama3.2:3b` was not installed,
 so no download or pull was performed and the llama live check was not available.
+
+## Live extra-model checks
+
+On 2026-12-12, both installed Ollama models were asked the same SOC question:
+
+- `gemma2:2b` answered in percentage-of-capacity and lifecycle terms.
+- `deepseek-r1:1.5b` answered as 0%-100% battery fullness and included a
+  watt-hour conversion formula.
+
+These are local chat answers, not benchmark scores or measured token-cost
+experiments.
+
+## Cheap routing and Gemini caching status
+
+`src/assistant/model_routing.py` provides deterministic offline routing:
+short non-planning questions use Ollama, while planning/tool questions use the
+configured main provider. Gemini context caching is **partial**: provider cache
+integration is not claimed as live because no cache hit/token/latency before-
+and-after measurement was completed. The routing behavior is covered by
+`tests/test_knowledge_graph.py`.

@@ -44,6 +44,7 @@ STRICT_ARGUMENT_TOOLS = frozenset({
     "get_simulation_results",
     "get_battery_status",
     "get_risk_metrics",
+    "search_knowledge_graph",
     "search_project_docs",
 })
 MCP_ENVELOPE_KEYS = frozenset({"status", "data", "source", "synthetic"})
@@ -801,6 +802,13 @@ def get_simulation_results(run_id: str) -> Dict[str, Any]:
     return _tool_result("success", result, result.get("source", "saved simulation run"), result.get("synthetic", False))
 
 
+def search_knowledge_graph(query: str, hops: int = 2, limit: int = 6) -> Dict[str, Any]:
+    """Search project entities and neighbourhood relations in the networkx Graph RAG."""
+    from src.assistant.knowledge_graph import search_knowledge_graph as search
+
+    return search(query=query, hops=hops, limit=limit)
+
+
 def search_project_docs(query: str, top_k: int = 4) -> Dict[str, Any]:
     """Search project documentation semantically, with a BM25 fallback."""
     if not isinstance(query, str) or not query.strip() or len(query) > 1000:
@@ -968,6 +976,7 @@ READ_ONLY_TOOLS = {
     "get_adaptive_policy_results": get_adaptive_policy_results,
     "get_simulation_metadata": get_simulation_metadata,
     "get_research_limitations": get_research_limitations,
+    "search_knowledge_graph": search_knowledge_graph,
     "search_project_docs": search_project_docs,
 }
 

@@ -1,5 +1,16 @@
 # Ten-phase implementation report
 
+## National AI Builders final readiness — Part 6 (2026-12-12)
+
+- Added a networkx knowledge graph and Graph RAG MCP tool for controllers,
+  datasets, models, risks, orchestration, and project sources.
+- Added deterministic cheap-model routing and an explicit partial status for
+  Gemini context caching without live cache metrics.
+- Gemma2:2b and DeepSeek-R1:1.5b both answered the same local battery-SOC
+  question through Ollama; the answers are in `docs/token_optimization.md`.
+- `docs/mcp_used.md` lists only project MCP and Playwright integrations
+  genuinely used; no GitHub MCP usage is claimed.
+
 ## National AI Builders final readiness — Parts 4–5 (2026-12-12)
 
 - Part 4 committed Streamlit/Plotly, the 07:00 Asia/Dhaka Prefect deployment

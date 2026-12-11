@@ -40,3 +40,7 @@
 | Tracing | `src/assistant/tracing.py`; trace_id in agent JSON; JSONL under gitignored `traces/`; Langfuse remains optional |
 | DOCX/export reports | Optional `python-docx` export in `src/api_fastapi/app.py`; `requirements-docx.txt`; live report screenshot remains partial until run |
 | Stack/SBOM/CI | `Dockerfile`; `frontend/Dockerfile`; `docker-compose.yml`; `.github/workflows/ci.yml`; `scripts/pin_check.py`; `scripts/generate_sbom.py`; `docs/sbom/software_bill_of_materials.json` |
+| Knowledge graph/Graph RAG | `src/assistant/knowledge_graph.py`; `search_knowledge_graph` MCP tool; `tests/test_knowledge_graph.py`; Neo4j optional and Docker-only |
+| Cheap-model routing | `src/assistant/model_routing.py`; offline routing tests; Gemini context-cache before/after measurement remains partial |
+| Extra local models | `gemma2:2b` and `deepseek-r1:1.5b` live SOC answers; summary in `docs/token_optimization.md` |
+| MCP usage record | `docs/mcp_used.md`; project MCP server and Playwright used; GitHub MCP explicitly not claimed in this continuation |

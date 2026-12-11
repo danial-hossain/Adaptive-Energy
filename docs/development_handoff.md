@@ -1,5 +1,25 @@
 # Development Handoff
 
+## National AI Builders final readiness — Part 6 (2026-12-12)
+
+- Added a networkx project knowledge graph and `search_knowledge_graph`
+  MCP tool. The graph covers controllers, models, datasets, Prefect, MCP,
+  Gemini, and guardrails; neighbourhood expansion is tested offline.
+- Added deterministic cheap-model routing in
+  `src/assistant/model_routing.py` and documented it as local/rule-based.
+  Gemini context caching remains partial until a live cache hit/latency
+  measurement is completed.
+- Completed live local Ollama checks for `gemma2:2b` and
+  `deepseek-r1:1.5b` using the same battery-SOC question. The answers are
+  summarized in `docs/token_optimization.md`; no benchmark numbers were
+  inferred.
+- Added `docs/mcp_used.md` listing only the project MCP server and Playwright
+  integrations genuinely used. GitHub MCP was not used in this continuation.
+- Focused graph/MCP tests: 40+ passed; 3 existing artifact-dependent dashboard
+  API tests remain recorded baseline failures when run with that file.
+- **Next bounded task:** Part 7, final full verification, evidence matrices,
+  screenshots/live checks where feasible, README/docs refresh, and push.
+
 ## National AI Builders final readiness — Part 5 (2026-12-12)
 
 - Added cited Bangladesh industry research across 12 lenses and the FDE

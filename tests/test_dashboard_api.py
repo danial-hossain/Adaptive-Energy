@@ -97,7 +97,7 @@ def test_assistant_status_payload():
     from src.assistant.rag import RAG_PIPELINE
 
     tools = list_registered_tools()
-    assert len(tools) == 16
+    assert len(tools) == 17
     assert "search_project_docs" in {tool["name"] for tool in tools}
     chunks = RAG_PIPELINE.get_collection().count()
     assert chunks >= 200
