@@ -1289,3 +1289,17 @@ Known limits: model-written general explanations can be wrong; only direct recog
   `npm run build --prefix frontend` — passed (Vite 6.4.6).
 - **Next bounded task:** finish Phase 9 README/spec/prompt/tunnel documents,
   then run full regression and local integration smoke checks.
+
+## Current requested work — Phase 9: Specs, prompts, tunnels, and README
+
+- Added the guarded cloudflared/ngrok demo scripts and exposure/stop guidance;
+  neither script was executed, so no public tunnel was opened. Added Spec-Kit
+  style `specs/spec.md`, `specs/plan.md`, and `specs/tasks.md`, and documented
+  the shipped assistant/RAG prompts plus all 15 runtime MCP tool descriptions.
+- Updated the README with the component architecture diagram, local demo
+  commands, implementation boundaries, and captured UI screenshots.
+- Verification: `& 'C:\Program Files\Git\bin\bash.exe' -n scripts/tunnel.sh`
+  passed; PowerShell AST parsing of `scripts/tunnel.ps1` passed; `git diff
+  --check` passed. No external tunnel was started.
+- **Next bounded task:** Phase 10 full-suite comparison, local service smoke
+  tests, claims matrix, session report, and final handoff.

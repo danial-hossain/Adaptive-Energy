@@ -20,9 +20,10 @@ CSV dataset uploads and an optional energy-assistant interface.
 - Forecasting metrics and comparative controller analysis
 - CVaR, DRO, and adaptive-policy research results
 - Simulation result exports
-- Bounded CSV upload, validation, analysis, and column mapping
+- Bounded CSV/XLSX/JSON upload, validation, analysis, and column mapping
 - Read-only research API with an illustrative-data fallback
-- Gemini-powered energy assistant
+- Ollama/Qwen2.5 and optional Gemini assistants, MCP tools, and an approval-gated agent
+- Contextual ChromaDB retrieval, FastAPI, Prefect, n8n examples, and DuckDB/Parquet storage
 - Public-demo safeguards for rate limiting and request validation
 
 ## Research status
@@ -41,20 +42,22 @@ for the verified implementation status and current limitations.
 
 ## Architecture
 
-```text
-React/Vite frontend
-        |
-        | /api
-        v
-Public preview gateway
-        |
-        | localhost proxy
-        v
-Python research API
-        |
-        +-- Simulation and controller artifacts
-        +-- CSV dataset store
-        +-- Gemini-powered assistant
+```mermaid
+flowchart LR
+  UI[React + Vite dashboard] -->|/api| API[Dashboard API]
+  UI --> FAST[FastAPI + Swagger]
+  API --> STORE[Validated CSV / XLSX / JSON uploads]
+  API --> LOCAL[Ollama + Qwen2.5]
+  API --> CLOUD[Optional Gemini]
+  API --> AGENT[PydanticAI agent]
+  AGENT -->|MCP client| MCP[MCP server]
+  MCP --> RAG[ChromaDB + Sentence Transformers RAG]
+  MCP --> SIM[Existing microgrid simulator]
+  SIM --> CTRL[Existing controllers and baselines]
+  PREFECT[Prefect pipeline] --> DATA[Data preparation + forecasting]
+  DATA --> SIM
+  PREFECT --> WH[DuckDB + Parquet warehouse]
+  N8N[n8n workflow examples] --> FAST
 ```
 
 ### Main directories
@@ -67,8 +70,11 @@ Python research API
 | `src/simulation/` | Microgrid simulation environment |
 | `src/baselines/` | Causal controller baselines |
 | `src/forecasting/` | Forecasting models and evaluation pipeline |
-| `src/assistant/` | Gemini, RAG, and MCP integrations |
+| `src/assistant/` | Ollama/Gemini, RAG, MCP, and agent integrations |
 | `src/risk/` | Risk-management components |
+| `src/api_fastapi/` | Optional FastAPI endpoints and Swagger |
+| `src/storage/` | DuckDB and Parquet warehouse helpers |
+| `flows/`, `n8n/` | Prefect flow and n8n workflow examples |
 | `tests/` | Python and frontend test coverage |
 | `configs/` | Data, experiment, and controller configuration |
 | `results/` | Generated and repository-tracked research results |
@@ -177,6 +183,41 @@ API on port 8000.
 The `python main.py` command prints a project status summary only. It does not
 start the dashboard.
 
+## Run the full local demo
+
+Use the project virtual environment and keep services local. Dashboard study
+results are synthetic unless a user selects an uploaded dataset.
+
+1. Install the core and optional assistant dependencies. Start Ollama locally
+   with `qwen2.5:3b` already installed; the application never downloads models.
+2. Start the dashboard API:
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m src.dashboard.api 8000
+   ```
+
+3. In another terminal, start the Vite frontend:
+
+   ```powershell
+   npm run dev --prefix frontend
+   ```
+
+   Open `http://127.0.0.1:5173`.
+4. Open **AI Agent** to use MCP tools. A requested simulation is not executed
+   until explicitly approved and writes only a new
+   `results/agent_runs/<run_id>.json`.
+5. Connect an MCP client over stdio with
+   `.\.venv\Scripts\python.exe -m src.assistant.mcp_server --transport stdio`.
+   Streamable HTTP is opt-in with `--transport streamable-http --port 8765`.
+6. To start the typed API and Swagger UI:
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m uvicorn src.api_fastapi.app:app --port 8001
+   ```
+
+   Open `http://127.0.0.1:8001/docs`. Prefect, DuckDB, and n8n setup are
+   optional; see [docs/automation.md](docs/automation.md).
+
 The optional typed API can be started separately:
 
 ```powershell
@@ -220,8 +261,8 @@ access key; anyone who can reach the public site can send Gemini requests and
 consume the configured API quota. Apply usage limits in Google AI Studio and
 monitor API usage. Never put `GEMINI_API_KEY` in frontend code.
 
-The uploaded CSV is summarized and validated by the backend; raw upload content
-is not included in assistant prompts.
+Uploaded CSV/XLSX/JSON data is validated and summarized by the backend; raw
+upload content is not included in assistant prompts.
 
 ## Tests
 
@@ -248,8 +289,8 @@ test suite.
 - The public preview exposes only an allowlisted set of API routes.
 - Cross-origin POST requests and direct source, asset traversal, and internal
   internal model endpoints are blocked.
-- Uploaded CSV files are size and row bounded.
-- Raw uploaded CSV content is not passed to the assistant.
+- Uploaded CSV/XLSX/JSON files are size and row bounded.
+- Raw uploaded file content is not passed to the assistant.
 - Local secrets and generated data are excluded by `.gitignore`.
 - LLM output never executes forecasting, retraining, optimization, or equipment
   control.
@@ -265,6 +306,29 @@ research experiments.
 - [ML environment setup](docs/ml_environment_setup.md)
 - [Windows storage setup](docs/windows_storage_setup.md)
 - [AI stack integration plan](docs/ai_stack_integration_plan.md)
+
+## Real vs. research/future work
+
+| Area | Current status |
+|---|---|
+| Data and controller results | Synthetic research case-study artifacts, not campus telemetry |
+| Dashboard and validated uploads | Implemented; uploaded data is user-supplied and not independently verified |
+| GNN-Transformer forecast | Implemented; seasonal persistence had lower aggregate held-out test MAE and RMSE |
+| Tree forecasting baselines | Runnable via `scripts/run_tree_baselines.py`; synthetic scores are labelled and not compared directly with the GNN held-out experiment |
+| Battery simulator and rule-based controllers | Existing research simulator; not a physical controller |
+| Ollama/Qwen2.5 | Optional local provider; model must already be installed |
+| Gemini | Optional cloud provider; requires a server-side key and sends selected prompts/data to Google |
+| Agent/MCP and approval | Implemented local research tooling; simulation requires approval |
+| FastAPI, Prefect, warehouse, n8n | Implemented integration examples; deployment and external workflows remain opt-in |
+| Real-time grid dispatch and safety certification | Future work; not implemented or validated |
+
+## Dashboard screenshots
+
+These local screenshots illustrate the interface, not measured energy results.
+
+| Dashboard | Battery storage | AI Agent |
+|---|---|---|
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Battery storage](docs/screenshots/battery.png) | ![AI Agent](docs/screenshots/assistant.png) |
 
 ## License
 
