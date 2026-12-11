@@ -1354,6 +1354,7 @@ body { background-color: #060f2e; }
 }
 
 @media (max-aspect-ratio: 8/5) {
+  body { background-image: url("/backgrounds/dusk-grid-background.png"); }
   .dusk-scene {
     background-image: url("/backgrounds/dusk-grid-background.png");
     background-position: center bottom;

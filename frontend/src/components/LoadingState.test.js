@@ -40,6 +40,7 @@ test('theme and assistant surfaces stay dark with high-contrast glass styling', 
     readSource('../index.css'),
   ]);
   assert.match(index, /document\.documentElement\.classList\.add\('dark'\)/);
+  assert.match(index, /rel="preload" as="image" href="\/backgrounds\/dusk-grid-background-wide\.png"/);
   assert.doesNotMatch(index, /bg-slate-50/);
   assert.doesNotMatch(sidebar, /theme-toggle|Switch to light theme/);
   assert.doesNotMatch(stylesheet, /\.light\b/);

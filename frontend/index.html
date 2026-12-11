@@ -5,6 +5,8 @@
     <link rel="icon" type="image/svg+xml" href="./src/assets/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Adaptive Energy Brain — AI Microgrid Management</title>
+    <link rel="preload" as="image" href="/backgrounds/dusk-grid-background-wide.png" media="(min-aspect-ratio: 8/5)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/backgrounds/dusk-grid-background.png" media="(max-aspect-ratio: 8/5)" fetchpriority="high" />
     <script>
       document.documentElement.classList.add('dark');
     </script>
@@ -13,6 +15,9 @@
         min-height: 100%;
         background: #060f2e url("/backgrounds/dusk-grid-background-wide.png") center bottom / cover fixed no-repeat;
         color: #eef3ff;
+      }
+      @media (max-aspect-ratio: 8/5) {
+        html, body { background-image: url("/backgrounds/dusk-grid-background.png"); }
       }
       body { margin: 0; }
       .cold-start-loader {

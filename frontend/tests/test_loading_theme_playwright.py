@@ -39,6 +39,7 @@ def browser():
 
 def test_branded_cold_start_loader_uses_the_dark_first_paint(browser):
     page = browser.new_page(viewport={"width": 1440, "height": 960})
+    page.add_init_script("localStorage.setItem('energy-appearance', 'light')")
 
     def delay_app_bundle(route):
         time.sleep(1.5)
@@ -51,9 +52,16 @@ def test_branded_cold_start_loader_uses_the_dark_first_paint(browser):
     assert loader.get_by_text("Adaptive Energy Brain").is_visible()
     assert loader.get_by_text("Waking up the free server, about 30-60 s on first visit").is_visible()
     assert page.locator("html").evaluate("(element) => element.classList.contains('dark')")
+    assert not page.locator("html").evaluate("(element) => element.classList.contains('light')")
     assert page.locator("body").evaluate(
         "(element) => getComputedStyle(element).backgroundColor"
     ) == "rgb(6, 15, 46)"
+    assert "dusk-grid-background.png" in page.locator("body").evaluate(
+        "(element) => getComputedStyle(element).backgroundImage"
+    )
+    page.wait_for_function(
+        "() => performance.getEntriesByType('resource').some((entry) => entry.name.includes('dusk-grid-background.png') && entry.responseEnd > 0)"
+    )
     page.unroute(SLOW_APP_BUNDLE, delay_app_bundle)
     page.get_by_role("heading", level=1).wait_for()
     page.context.close()
