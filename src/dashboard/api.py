@@ -5,6 +5,7 @@ forecasting metrics, and controller comparisons over a clean REST API.
 Built using standard library http.server for zero external runtime dependencies.
 """
 
+import asyncio
 import csv
 import json
 import logging
@@ -209,6 +210,10 @@ class APIRequestHandler(BaseHTTPRequestHandler):
                 self.handle_datasets(path, write=True)
             elif path == "/api/assistant/chat":
                 self.handle_assistant_chat()
+            elif path == "/api/agent/chat":
+                self.handle_agent_chat()
+            elif path == "/api/agent/approve":
+                self.handle_agent_approve()
             else:
                 self.send_json({"error": "Endpoint not found", "path": path}, status=404)
         except Exception as e:
@@ -315,6 +320,57 @@ class APIRequestHandler(BaseHTTPRequestHandler):
             research=data.get("research") is True,
         )
         self.send_json(response, status=200)
+
+    def handle_agent_chat(self):
+        data = self._read_json_body(16000)
+        if data is None:
+            return
+        if not isinstance(data, dict):
+            self.send_json({"error": "Provide a JSON object with a message."}, status=400)
+            return
+        from src.assistant.agent import run_agent_chat
+
+        response = asyncio.run(
+            run_agent_chat(
+                message=data.get("message", ""),
+                provider=data.get("provider"),
+                model=data.get("model"),
+            )
+        )
+        self.send_json(response, status=200)
+
+    def handle_agent_approve(self):
+        data = self._read_json_body(4096)
+        if data is None:
+            return
+        if not isinstance(data, dict):
+            self.send_json({"error": "Provide a JSON object with an action id and decision."}, status=400)
+            return
+        from src.assistant.agent import approve_action
+
+        response = asyncio.run(
+            approve_action(
+                action_id=data.get("action_id"),
+                decision=data.get("decision"),
+            )
+        )
+        self.send_json(response, status=200)
+
+    def _read_json_body(self, max_length):
+        try:
+            content_len = int(self.headers.get("Content-Length", 0))
+        except (TypeError, ValueError):
+            self.send_json({"error": "Invalid Content-Length."}, status=400)
+            return None
+        if content_len <= 0 or content_len > max_length:
+            self.send_json({"error": "Invalid Content-Length."}, status=400)
+            return None
+        try:
+            payload = json.loads(self.rfile.read(content_len).decode("utf-8"))
+        except (UnicodeError, json.JSONDecodeError) as exc:
+            self.send_json({"error": "Malformed JSON payload.", "detail": str(exc)}, status=400)
+            return None
+        return payload
 
     def handle_health(self):
         metadata = load_json(TEST_RESULTS_DIR / "test_evaluation_metadata.json") or {}

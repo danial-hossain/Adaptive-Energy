@@ -1,0 +1,153 @@
+import asyncio
+from unittest.mock import patch
+
+import pytest
+
+pydantic_ai = pytest.importorskip("pydantic_ai")
+from pydantic_ai.exceptions import UsageLimitExceeded
+from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart
+from pydantic_ai.models.function import FunctionModel
+from pydantic_ai.models.test import TestModel
+
+from src.assistant import agent
+
+
+@pytest.fixture(autouse=True)
+def clear_pending_actions():
+    with agent._PENDING_ACTIONS_LOCK:
+        agent._PENDING_ACTIONS.clear()
+    yield
+    with agent._PENDING_ACTIONS_LOCK:
+        agent._PENDING_ACTIONS.clear()
+
+
+def _function_model(tool_calls, output="The requested information is available."):
+    called = False
+
+    def respond(messages, info):
+        nonlocal called
+        if called:
+            return ModelResponse(parts=[TextPart(output)])
+        called = True
+        available = {tool.name for tool in info.function_tools}
+        assert all(name in available for name, _ in tool_calls)
+        return ModelResponse(
+            parts=[
+                ToolCallPart(name, arguments, tool_call_id=f"test-call-{index}")
+                for index, (name, arguments) in enumerate(tool_calls)
+            ]
+        )
+
+    return FunctionModel(respond)
+
+
+def _run(message, model):
+    return asyncio.run(
+        agent.run_agent_chat(
+            message,
+            provider="test",
+            model_override=model,
+            toolset_override=agent._create_mcp_toolset(),
+        )
+    )
+
+
+def test_function_model_selects_mcp_forecast_tool():
+    response = _run(
+        "Show me the forecast for tomorrow.",
+        _function_model([("get_forecast", {"horizon_hours": 24})]),
+    )
+
+    assert response["status"] == "success"
+    assert response["tool_calls"][0]["name"] == "get_forecast"
+    assert response["tool_calls"][0]["result"]["status"] == "partial"
+
+
+def test_run_simulation_is_held_for_approval_and_rejection_does_not_execute():
+    response = _run(
+        "Run a 24 hour synthetic simulation with zero action.",
+        _function_model([(
+            "run_simulation",
+            {"controller": "zero_action", "scenario": "synthetic", "hours": 24, "timeout_seconds": 30},
+        )]),
+    )
+
+    assert response["status"] == "approval_required"
+    action_id = response["action_id"]
+    assert agent.get_pending_action(action_id).arguments["hours"] == 24
+    with patch.object(agent, "execute_tool") as execute:
+        rejected = asyncio.run(agent.approve_action(action_id, "reject"))
+    assert rejected["status"] == "rejected"
+    execute.assert_not_called()
+
+
+def test_approval_runs_simulation_once_and_returns_agent_explanation():
+    response = _run(
+        "Run a 3 hour synthetic simulation.",
+        _function_model([(
+            "run_simulation",
+            {"controller": "zero_action", "scenario": "synthetic", "hours": 3, "timeout_seconds": 30},
+        )]),
+    )
+    result = {
+        "status": "success",
+        "data": {"run_id": "a" * 32, "hours_completed": 3},
+        "source": "synthetic simulation",
+        "synthetic": True,
+    }
+    with patch.object(agent, "execute_tool", return_value=result) as execute, patch.object(
+        agent, "_explain_simulation_result", return_value="The approved three-hour run completed."
+    ):
+        approved = asyncio.run(agent.approve_action(response["action_id"], "approve"))
+        repeated = asyncio.run(agent.approve_action(response["action_id"], "approve"))
+
+    assert approved["status"] == "success"
+    assert approved["answer"] == "The approved three-hour run completed."
+    assert repeated["status"] == "not_found"
+    execute.assert_called_once_with("run_simulation", {
+        "controller": "zero_action",
+        "scenario": "synthetic",
+        "hours": 3,
+        "timeout_seconds": 30.0,
+    })
+
+
+def test_expired_approval_cannot_run_simulation():
+    response = _run(
+        "Run a 2 hour simulation.",
+        _function_model([(
+            "run_simulation",
+            {"controller": "zero_action", "scenario": "synthetic", "hours": 2, "timeout_seconds": 30},
+        )]),
+    )
+    with patch.object(agent.time, "time", return_value=10**12), patch.object(agent, "execute_tool") as execute:
+        expired = asyncio.run(agent.approve_action(response["action_id"], "approve"))
+
+    assert expired["status"] == "expired"
+    execute.assert_not_called()
+
+
+def test_agent_enforces_eight_tool_call_limit():
+    selected_tools = [
+        ("get_system_overview", {}),
+        ("get_energy_summary", {"hours": 1}),
+        ("get_forecast_metrics", {}),
+        ("get_controller_comparison", {"partition": "test"}),
+        ("get_risk_results", {"condition": "all"}),
+        ("get_dro_results", {"condition": "all"}),
+        ("get_adaptive_policy_results", {}),
+        ("get_simulation_metadata", {}),
+        ("get_research_limitations", {}),
+    ]
+    with pytest.raises(UsageLimitExceeded):
+        _run("Summarize the system and research.", _function_model(selected_tools))
+
+
+def test_test_model_can_select_a_configured_mcp_tool():
+    response = _run(
+        "Forecast the next day.",
+        TestModel(call_tools=["get_forecast"], custom_output_text="The forecast tool was called."),
+    )
+
+    assert response["answer"] == "The forecast tool was called."
+    assert [call["name"] for call in response["tool_calls"]] == ["get_forecast"]

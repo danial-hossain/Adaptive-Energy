@@ -15,6 +15,8 @@ import {
   BookOpen,
   Cpu,
   User,
+  Check,
+  X,
 } from 'lucide-react';
 import SectionHeader from '../components/SectionHeader';
 import { api } from '../api/client';
@@ -56,6 +58,8 @@ export default function AIAssistant() {
   const [status, setStatus] = useState(null);
   const [provider, setProvider] = useState('');
   const [model, setModel] = useState('');
+  const [agentMode, setAgentMode] = useState(false);
+  const [approvingMessage, setApprovingMessage] = useState('');
   const [expandedSources, setExpandedSources] = useState({});
   const messagesEndRef = useRef(null);
 
@@ -115,7 +119,9 @@ export default function AIAssistant() {
         content: m.text,
       }));
 
-      const res = await api.sendAssistantMessage(text, history, { provider, model });
+      const res = agentMode
+        ? await api.sendAgentMessage(text, { provider, model })
+        : await api.sendAssistantMessage(text, history, { provider, model });
 
       const botMessage = {
         id: `bot-${Date.now()}`,
@@ -126,6 +132,9 @@ export default function AIAssistant() {
         provider: res.provider,
         model: res.model || model,
         status: res.status || 'success',
+        tool_calls: res.tool_calls || [],
+        action_id: res.action_id,
+        approval: res.status === 'approval_required' ? 'pending' : null,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
 
@@ -144,6 +153,31 @@ export default function AIAssistant() {
       setMessages((prev) => [...prev, errorMessage]);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleApproval = async (messageId, actionId, decision) => {
+    if (approvingMessage) return;
+    setApprovingMessage(messageId);
+    try {
+      const result = await api.approveAgentAction(actionId, decision);
+      setMessages((previous) => previous.map((item) => item.id === messageId ? {
+        ...item,
+        text: result.answer || item.text,
+        approval: result.status,
+        action_id: null,
+        tool_calls: item.tool_calls.map((call) => call.name === 'run_simulation'
+          ? { ...call, result: result.result || { status: result.status, error: result.error } }
+          : call),
+      } : item));
+    } catch (error) {
+      setMessages((previous) => previous.map((item) => item.id === messageId ? {
+        ...item,
+        approval: 'error',
+        approvalError: error.message,
+      } : item));
+    } finally {
+      setApprovingMessage('');
     }
   };
 
@@ -185,6 +219,15 @@ export default function AIAssistant() {
       </div>
 
       <div className="flex flex-wrap items-end gap-3">
+      <button
+        type="button"
+        aria-pressed={agentMode}
+        onClick={() => setAgentMode((active) => !active)}
+        disabled={isLoading}
+        className={`px-3 py-2 rounded-xl border text-xs font-semibold transition-colors ${agentMode ? 'bg-cyan-500/15 border-cyan-400 text-cyan-800 dark:text-cyan-200' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}`}
+      >
+        Agent mode {agentMode ? 'on' : 'off'}
+      </button>
         <label className="grid gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
           Answer provider
           <select aria-label="Answer provider" value={provider} disabled={!status || isLoading} onChange={(event) => setProvider(event.target.value)} className="field min-w-44">
@@ -263,6 +306,37 @@ export default function AIAssistant() {
                   <div className="whitespace-pre-wrap">{msg.text}</div>
                   {msg.provider && <div className="mt-2 text-[10px] font-semibold opacity-80">{msg.provider === 'ollama' ? 'Local Ollama' : 'Gemini'} · {msg.model}</div>}
                 </div>
+
+                {msg.sender === 'assistant' && msg.tool_calls?.length > 0 && (
+                  <div className="space-y-2" aria-label="Agent tool calls">
+                    {msg.tool_calls.map((call, index) => {
+                      const result = call.result || {};
+                      const waiting = call.name === 'run_simulation' && msg.approval === 'pending';
+                      return (
+                        <section key={`${msg.id}-tool-${index}`} className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-950/70 p-3 text-xs">
+                          <div className="flex items-center justify-between gap-2">
+                            <strong className="text-slate-800 dark:text-slate-100">{call.name}</strong>
+                            <span className={`rounded-full px-2 py-0.5 font-semibold ${waiting ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>
+                              {waiting ? 'Approval needed' : result.status || 'completed'}
+                            </span>
+                          </div>
+                          <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-words text-[11px] text-slate-600 dark:text-slate-300">{JSON.stringify(call.args || {}, null, 2)}</pre>
+                          {waiting && msg.action_id && (
+                            <div className="mt-3 flex flex-wrap gap-2">
+                              <button type="button" onClick={() => handleApproval(msg.id, msg.action_id, 'approve')} disabled={approvingMessage === msg.id} className="inline-flex items-center gap-1 rounded-lg bg-cyan-500 px-3 py-2 font-semibold text-slate-950 disabled:opacity-50">
+                                <Check className="h-3.5 w-3.5" /> Approve
+                              </button>
+                              <button type="button" onClick={() => handleApproval(msg.id, msg.action_id, 'reject')} disabled={approvingMessage === msg.id} className="inline-flex items-center gap-1 rounded-lg border border-slate-400 px-3 py-2 font-semibold text-slate-700 dark:text-slate-200 disabled:opacity-50">
+                                <X className="h-3.5 w-3.5" /> Reject
+                              </button>
+                            </div>
+                          )}
+                          {msg.approvalError && <p role="alert" className="mt-2 text-rose-600">{msg.approvalError}</p>}
+                        </section>
+                      );
+                    })}
+                  </div>
+                )}
 
                 {/* Sources & Grounding Metadata (Assistant Only) */}
                 {msg.sender === 'assistant' && msg.sources && msg.sources.length > 0 && (

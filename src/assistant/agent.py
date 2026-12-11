@@ -1,0 +1,306 @@
+"""PydanticAI agent backed by the local MCP server and approval-gated actions."""
+
+from dataclasses import dataclass, field
+import json
+import os
+from pathlib import Path
+import sys
+import threading
+import time
+from typing import Any, Literal
+import uuid
+
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+
+from src.assistant.energy_assistant import assistant_status
+from src.assistant.gemini_service import GEMINI_SERVICE
+from src.assistant.mcp_server import ALLOWED_SIMULATION_CONTROLLERS, execute_tool
+from src.assistant.ollama_service import OLLAMA_SERVICE
+
+ROOT = Path(__file__).resolve().parents[2]
+AGENT_TIMEOUT_SECONDS = 90
+AGENT_TOOL_CALL_LIMIT = 8
+PENDING_ACTION_TTL_SECONDS = 15 * 60
+
+AGENT_INSTRUCTIONS = """You are Adaptive Energy Brain's research assistant. Answer clearly and distinguish documented research artifacts from user-provided data. Do not invent measurements, controller performance, or physical capabilities. All research results are synthetic case-study references, not live utility telemetry. Use MCP tools for factual project information. The run_simulation tool is approval-gated: if it returns approval_required, do not claim that a simulation ran; tell the user that approval is needed and include the supplied action id."""
+
+
+class SimulationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    controller: str = "zero_action"
+    scenario: Literal["synthetic", "test"] = "synthetic"
+    hours: int = Field(default=24, ge=1, le=168)
+    timeout_seconds: float = Field(default=30, gt=0, le=60)
+
+    @field_validator("controller")
+    @classmethod
+    def controller_must_be_allowlisted(cls, value: str) -> str:
+        if value not in ALLOWED_SIMULATION_CONTROLLERS:
+            raise ValueError("controller must be an allow-listed, checkpoint-free controller.")
+        return value
+
+
+@dataclass
+class PendingAction:
+    action_id: str
+    question: str
+    provider: str
+    model: str
+    arguments: dict[str, Any]
+    expires_at: float
+
+
+@dataclass
+class AgentRunContext:
+    question: str
+    provider: str
+    model: str
+    tool_calls: list[dict[str, Any]] = field(default_factory=list)
+    pending_action_id: str | None = None
+
+
+_PENDING_ACTIONS: dict[str, PendingAction] = {}
+_PENDING_ACTIONS_LOCK = threading.Lock()
+
+
+def _available_provider_model(provider: str | None, model: str | None) -> tuple[str, str] | dict[str, str]:
+    status = assistant_status()
+    selected_provider = provider or status["default_provider"]
+    if selected_provider not in ("ollama", "gemini"):
+        return {"error": "Choose ollama or gemini as the provider."}
+
+    config = status["providers"][selected_provider]
+    if not config["available"]:
+        return {"error": f"The {selected_provider} provider is unavailable."}
+
+    selected_model = model or config["model"]
+    if selected_provider == "ollama":
+        if selected_model not in config.get("models", []):
+            return {"error": "Choose a model installed in Ollama."}
+    elif selected_model != config["model"]:
+        return {"error": "Choose the configured Gemini model."}
+    return selected_provider, selected_model
+
+
+def _create_model(provider: str, model_name: str):
+    from pydantic_ai.models.google import GoogleModel
+    from pydantic_ai.models.openai import OpenAIChatModel
+    from pydantic_ai.providers.google import GoogleProvider
+    from pydantic_ai.providers.openai import OpenAIProvider
+
+    if provider == "ollama":
+        return OpenAIChatModel(
+            model_name,
+            provider=OpenAIProvider(
+                base_url=f"{OLLAMA_SERVICE.base_url}/v1",
+                api_key="ollama",
+            ),
+        )
+    if provider == "gemini":
+        key = GEMINI_SERVICE.get_api_key()
+        if not key:
+            raise ValueError("Gemini is not configured. Set GEMINI_API_KEY on the backend.")
+        return GoogleModel(model_name, provider=GoogleProvider(api_key=key))
+    raise ValueError("Unsupported agent provider.")
+
+
+def _create_mcp_toolset():
+    from fastmcp.client.transports import StdioTransport
+    from pydantic_ai.mcp import MCPToolset
+
+    environment = os.environ.copy()
+    existing_pythonpath = environment.get("PYTHONPATH")
+    environment["PYTHONPATH"] = (
+        str(ROOT) if not existing_pythonpath else str(ROOT) + os.pathsep + existing_pythonpath
+    )
+    return MCPToolset(
+        StdioTransport(
+            command=sys.executable,
+            args=[str(ROOT / "src" / "assistant" / "mcp_server.py"), "--transport", "stdio"],
+            env=environment,
+            cwd=str(ROOT),
+        ),
+        process_tool_call=_process_mcp_tool_call,
+        tool_error_behavior="failed",
+        init_timeout=AGENT_TIMEOUT_SECONDS,
+        read_timeout=AGENT_TIMEOUT_SECONDS,
+    )
+
+
+def _short_result(result: Any) -> Any:
+    if isinstance(result, dict):
+        summary = {key: result[key] for key in ("status", "source", "synthetic", "error") if key in result}
+        data = result.get("data")
+        if isinstance(data, dict):
+            summary["data"] = {key: data[key] for key in list(data)[:5]}
+        elif data is not None:
+            summary["data"] = data
+        if summary:
+            return summary
+    try:
+        serialized = json.dumps(result, default=str)
+    except (TypeError, ValueError):
+        serialized = str(result)
+    return serialized[:1000]
+
+
+def _create_pending_action(
+    context: AgentRunContext,
+    arguments: dict[str, Any],
+) -> PendingAction:
+    action = PendingAction(
+        action_id=uuid.uuid4().hex,
+        question=context.question,
+        provider=context.provider,
+        model=context.model,
+        arguments=arguments,
+        expires_at=time.time() + PENDING_ACTION_TTL_SECONDS,
+    )
+    with _PENDING_ACTIONS_LOCK:
+        _PENDING_ACTIONS[action.action_id] = action
+    return action
+
+
+async def _process_mcp_tool_call(ctx, call_tool, name: str, tool_args: dict[str, Any]):
+    context: AgentRunContext = ctx.deps
+    if name == "run_simulation":
+        try:
+            arguments = SimulationRequest.model_validate(tool_args).model_dump()
+        except ValidationError as exc:
+            result = {"status": "invalid_argument", "error": str(exc)}
+        else:
+            action = _create_pending_action(context, arguments)
+            context.pending_action_id = action.action_id
+            result = {
+                "status": "approval_required",
+                "action_id": action.action_id,
+                "expires_in_seconds": PENDING_ACTION_TTL_SECONDS,
+                "arguments": arguments,
+                "message": "Simulation has not run. Human approval is required.",
+            }
+        context.tool_calls.append({"name": name, "args": tool_args, "result": _short_result(result)})
+        return result
+
+    result = await call_tool(name, tool_args)
+    context.tool_calls.append({"name": name, "args": tool_args, "result": _short_result(result)})
+    return result
+
+
+async def run_agent_chat(
+    message: str,
+    provider: str | None = None,
+    model: str | None = None,
+    *,
+    model_override=None,
+    toolset_override=None,
+) -> dict[str, Any]:
+    if not isinstance(message, str) or not message.strip() or len(message) > 4000:
+        return {"status": "invalid_input", "answer": "Enter a question of up to 4,000 characters.", "tool_calls": [], "sources": []}
+
+    if model_override is None:
+        selected = _available_provider_model(provider, model)
+        if isinstance(selected, dict):
+            return {"status": "unavailable", "answer": selected["error"], "tool_calls": [], "sources": []}
+        selected_provider, selected_model = selected
+        selected_model_instance = _create_model(selected_provider, selected_model)
+    else:
+        selected_provider = provider or "test"
+        selected_model = model or getattr(model_override, "model_name", "test")
+        selected_model_instance = model_override
+
+    context = AgentRunContext(message.strip(), selected_provider, selected_model)
+    from pydantic_ai import Agent, UsageLimits
+
+    agent = Agent(
+        selected_model_instance,
+        instructions=AGENT_INSTRUCTIONS,
+        deps_type=AgentRunContext,
+        toolsets=[toolset_override or _create_mcp_toolset()],
+        tool_timeout=30,
+    )
+    result = await agent.run(
+        message.strip(),
+        deps=context,
+        usage_limits=UsageLimits(tool_calls_limit=AGENT_TOOL_CALL_LIMIT, request_limit=12),
+        timeout=AGENT_TIMEOUT_SECONDS,
+    )
+    sources = []
+    for call in context.tool_calls:
+        tool_result = call["result"]
+        if isinstance(tool_result, dict) and tool_result.get("source"):
+            sources.append({"tool": call["name"], "source": tool_result["source"]})
+    response = {
+        "status": "approval_required" if context.pending_action_id else "success",
+        "answer": str(result.output),
+        "tool_calls": context.tool_calls,
+        "sources": sources,
+        "provider": selected_provider,
+        "model": selected_model,
+    }
+    if context.pending_action_id:
+        response["action_id"] = context.pending_action_id
+    return response
+
+
+def get_pending_action(action_id: str) -> PendingAction | None:
+    with _PENDING_ACTIONS_LOCK:
+        action = _PENDING_ACTIONS.get(action_id)
+        if action and action.expires_at <= time.time():
+            del _PENDING_ACTIONS[action_id]
+            return None
+        return action
+
+
+async def _explain_simulation_result(action: PendingAction, result: dict[str, Any]) -> str:
+    from pydantic_ai import Agent
+
+    model = _create_model(action.provider, action.model)
+    agent = Agent(model, instructions=AGENT_INSTRUCTIONS)
+    prompt = (
+        f"The user asked: {action.question}\n"
+        "The user approved this simulation. It has now completed (or returned an explicit error).\n"
+        f"Tool result: {json.dumps(result, allow_nan=False, default=str)[:8000]}\n"
+        "Explain the outcome concisely. Do not claim success if the tool result status is not success."
+    )
+    response = await agent.run(prompt, timeout=30)
+    return str(response.output)
+
+
+async def approve_action(action_id: str, decision: str) -> dict[str, Any]:
+    if decision not in ("approve", "reject"):
+        return {"status": "invalid_input", "error": "decision must be approve or reject."}
+    if not isinstance(action_id, str) or not action_id:
+        return {"status": "invalid_input", "error": "action_id is required."}
+
+    with _PENDING_ACTIONS_LOCK:
+        action = _PENDING_ACTIONS.pop(action_id, None)
+    if action is None:
+        return {"status": "not_found", "error": "Pending action was not found or was already decided."}
+    if action.expires_at <= time.time():
+        return {"status": "expired", "error": "The approval request expired after 15 minutes."}
+    if decision == "reject":
+        return {"status": "rejected", "action_id": action_id, "answer": "The simulation was rejected and was not run."}
+
+    result = execute_tool("run_simulation", action.arguments)
+    response = {
+        "status": result.get("status", "error"),
+        "action_id": action_id,
+        "result": result,
+        "provider": action.provider,
+        "model": action.model,
+    }
+    if result.get("status") == "success":
+        response["answer"] = await _explain_simulation_result(action, result)
+    else:
+        response["answer"] = "The approved simulation did not complete successfully. See the tool result for details."
+    return response
+
+
+def pending_action_count() -> int:
+    now = time.time()
+    with _PENDING_ACTIONS_LOCK:
+        expired = [key for key, action in _PENDING_ACTIONS.items() if action.expires_at <= now]
+        for key in expired:
+            del _PENDING_ACTIONS[key]
+        return len(_PENDING_ACTIONS)

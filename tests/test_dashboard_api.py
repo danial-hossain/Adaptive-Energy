@@ -1,5 +1,6 @@
 import json
 import builtins
+import io
 import pytest
 from src.dashboard.api import DATA_SOURCE, APIRequestHandler
 
@@ -120,6 +121,46 @@ def test_assistant_status_does_not_import_optional_research_dependencies(monkeyp
     assert payload["default_provider"] == "gemini"
     assert payload["providers"]["ollama"]["available"] is False
     assert "gemini" in payload["providers"]
+
+
+def test_agent_chat_api_passes_validated_payload_to_agent(monkeypatch):
+    from src.assistant import agent
+
+    handler = APIRequestHandler.__new__(APIRequestHandler)
+    body = json.dumps({"message": "Plan a schedule", "provider": "ollama", "model": "qwen2.5:3b"}).encode()
+    handler.headers = {"Content-Length": str(len(body))}
+    handler.rfile = io.BytesIO(body)
+    response = {}
+    monkeypatch.setattr(handler, "send_json", lambda value, status=200: response.update({"body": value, "status": status}))
+
+    async def fake_agent_chat(message, provider, model):
+        return {"status": "success", "answer": message, "provider": provider, "model": model}
+
+    monkeypatch.setattr(agent, "run_agent_chat", fake_agent_chat)
+    handler.handle_agent_chat()
+
+    assert response["status"] == 200
+    assert response["body"]["answer"] == "Plan a schedule"
+    assert response["body"]["provider"] == "ollama"
+
+
+def test_agent_approval_api_routes_to_approval_handler(monkeypatch):
+    from src.assistant import agent
+
+    handler = APIRequestHandler.__new__(APIRequestHandler)
+    body = json.dumps({"action_id": "a" * 32, "decision": "reject"}).encode()
+    handler.headers = {"Content-Length": str(len(body))}
+    handler.rfile = io.BytesIO(body)
+    response = {}
+    monkeypatch.setattr(handler, "send_json", lambda value, status=200: response.update({"body": value, "status": status}))
+
+    async def fake_approve(action_id, decision):
+        return {"status": "rejected", "action_id": action_id, "decision": decision}
+
+    monkeypatch.setattr(agent, "approve_action", fake_approve)
+    handler.handle_agent_approve()
+
+    assert response["body"] == {"status": "rejected", "action_id": "a" * 32, "decision": "reject"}
 
 
 

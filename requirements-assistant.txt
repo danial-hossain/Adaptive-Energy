@@ -1,5 +1,8 @@
 # Optional dependencies for the Gemini, RAG, and MCP assistant.
 mcp==2.3.0
 chromadb==1.5.9
-google-genai==3.9.0
+google-genai==2.34.0
 python-dotenv==1.2.4
+fastmcp-slim[client]==4.2.5
+openai==3.66.0
+pydantic-ai-slim[mcp,openai,google]==2.80.0

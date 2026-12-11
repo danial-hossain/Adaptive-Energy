@@ -153,6 +153,40 @@ export const api = {
     } finally { clearTimeout(timeout); }
   },
 
+  async sendAgentMessage(message, options = {}) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 100000);
+    try {
+      const response = await fetch(`${BASE_URL}/agent/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message, ...options }),
+        signal: controller.signal,
+      });
+      const result = await response.json();
+      if (!response.ok || ['error', 'unavailable', 'invalid_input'].includes(result.status)) {
+        throw new Error(result.error || result.answer || 'The agent could not answer.');
+      }
+      return result;
+    } catch (error) {
+      if (error.name === 'AbortError') throw new Error('The agent took too long to answer. Try a shorter question.');
+      throw error;
+    } finally { clearTimeout(timeout); }
+  },
+
+  async approveAgentAction(action_id, decision) {
+    const response = await fetch(`${BASE_URL}/agent/approve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action_id, decision }),
+    });
+    const result = await response.json();
+    if (!response.ok || ['error', 'invalid_input'].includes(result.status)) {
+      throw new Error(result.error || 'The approval request could not be completed.');
+    }
+    return result;
+  },
+
   getExportUrl(controllerId, partition = 'test', format = 'csv') {
     return `${BASE_URL}/simulations/export?controller_id=${controllerId}&partition=${partition}&format=${format}`;
   }
