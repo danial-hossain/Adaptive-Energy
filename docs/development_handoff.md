@@ -1581,3 +1581,22 @@ Known limits: model-written general explanations can be wrong; only direct recog
   production-webhook ingress limitation remain. Commit and push the verified
   changes, then check the hosted Render redeploy; no live deployment claim is
   made until that check succeeds.
+
+## Follow-up: hosted agent MCP client dependency
+
+- The first deployment of commit `8c83491` served the bundled dashboard,
+  `/docs`, and a 24-row `Asia/Dhaka` timeseries with a local solar peak at
+  12:00. A real Gemini assistant request succeeded, but hosted
+  `/api/agent/chat` returned HTTP 500.
+- The gateway's non-secret assistant status reported Gemini configured.
+  Inspection showed the hosted profile included the MCP protocol SDK but
+  omitted `fastmcp-slim[client]`, which `src/assistant/agent.py` imports for
+  its stdio MCP transport. Added the same pinned client used by
+  `requirements-assistant.txt` and a Render-profile assertion.
+- Verification:
+  `.\.venv\Scripts\python.exe -m pytest tests\test_render_profile.py tests\test_public_preview.py tests\test_public_preview_routes.py -q -p no:cacheprovider`
+  passed **11 tests**. `.\.venv\Scripts\python.exe -m pip install --dry-run -r requirements-render.txt`
+  resolved successfully and recognized the pinned `fastmcp-slim==4.2.5`
+  client dependency.
+- **Next bounded task:** commit and push the profile fix, then repeat the live
+  Gemini agent request and verify its response through the deployed gateway.

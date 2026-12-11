@@ -26,6 +26,6 @@
 | Local runtimes/models | Ollama live checks with both installed `qwen2.5:3b` and `llama3.2:3b`, using the same battery-SOC question |
 | AI-DLC | `AGENTS.md`; phase commits; `docs/development_handoff.md`; `specs/` |
 | /docs page | `frontend/src/pages/DocsPage.jsx`; `docs/screenshots/docs_page.png`; `docs/screenshots/render_gateway_docs.png` (served through port 8787) |
-| Render gateway | `src/dashboard/public_preview.py`; route/static/dependency-isolation tests; Edge checks of background, chart, Gemini calls, approval, and `/docs` via `python scripts/start_render.py`; screenshots under `docs/screenshots/render_gateway_*.png` |
+| Render gateway | `src/dashboard/public_preview.py`; route/static/dependency-isolation tests; Edge checks of background, chart, Gemini calls, approval, and `/docs` via `python scripts/start_render.py`; screenshots under `docs/screenshots/render_gateway_*.png`. First live deploy served dashboard/timeseries/docs, but agent chat returned HTTP 500 because `requirements-render.txt` omitted the FastMCP client; dependency added and redeploy check pending. |
 | Glass UI theme | `frontend/src/index.css`; `frontend/src/components/GridBackdrop.jsx`; dashboard/battery/agent screenshots |
 | Hosting | `render.yaml`; `requirements-render.txt`; no live Render deployment claim |

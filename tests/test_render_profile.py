@@ -15,6 +15,7 @@ def test_render_profile_excludes_optional_heavy_modules():
     )
     assert all(package not in requirements for package in forbidden)
     assert "mcp==2.3.0" in requirements
+    assert "fastmcp-slim[client]==4.2.5" in requirements
     assert "google-genai==2.34.0" in requirements
     assert "pydantic-ai-slim[mcp,google]==2.80.0" in requirements
     assert "python-dotenv==1.2.4" in requirements

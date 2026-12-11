@@ -9,6 +9,7 @@ scikit-learn==1.8.0
 xgboost==3.1.3
 openpyxl==3.1.5
 mcp==2.3.0
+fastmcp-slim[client]==4.2.5
 google-genai==2.34.0
 pydantic-ai-slim[mcp,google]==2.80.0
 python-dotenv==1.2.4
