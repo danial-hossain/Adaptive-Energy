@@ -1,5 +1,26 @@
 # Development Handoff
 
+## National AI Builders final readiness — Part 1 (2026-12-11)
+
+- Published GNN-MPC/CVaR-MPC/DRO-MPC comparisons are directed to the
+  benchmark tools; `run_simulation` names all five exact checkpoint-free
+  controllers and rejects unsupported names without retry guidance.
+- Agent run exceptions preserve collected tool results as `partial`, log the
+  traceback on the server, and expose only the exception type in `debug`.
+- The exact live planning prompt was sent three times after deployment:
+  two `success`, one `partial` (`ModelUnavailableError`). All three used
+  published benchmark tools; none attempted a simulation. See
+  `docs/live_agent_check.md`.
+- Focused agent/MCP tests: **47 passed**. Full Python suite:
+  **1,235 passed, 32 failed, 3 warnings**; all 32 failures are in the
+  historical baseline, with one old failure resolved. Frontend tests:
+  **18 passed**; Vite build succeeded.
+- Assumption/limit: benchmark values remain synthetic published-study results.
+  The live forecast tool returned partial data with no hourly arrays, so the
+  agent did not produce a verified day-ahead dispatch schedule.
+- **Next bounded task:** Part 2, add provenance-tracked public NREL/NOAA/OWID
+  datasets without adding network dependencies to tests or the hosted profile.
+
 ## Current task update (2026-12-11)
 
 - Implemented lazy Gemini/Ollama model imports, the Render in-memory MCP
