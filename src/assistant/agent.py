@@ -240,6 +240,11 @@ async def run_agent_chat(
     }
     if context.pending_action_id:
         response["action_id"] = context.pending_action_id
+        response["answer"] = (
+            "Simulation approval is required before anything runs. "
+            f"No simulation has run. Approve or reject action `{context.pending_action_id}` "
+            "within 15 minutes."
+        )
     return response
 
 
@@ -253,18 +258,17 @@ def get_pending_action(action_id: str) -> PendingAction | None:
 
 
 async def _explain_simulation_result(action: PendingAction, result: dict[str, Any]) -> str:
-    from pydantic_ai import Agent
-
-    model = _create_model(action.provider, action.model)
-    agent = Agent(model, instructions=AGENT_INSTRUCTIONS)
-    prompt = (
-        f"The user asked: {action.question}\n"
-        "The user approved this simulation. It has now completed (or returned an explicit error).\n"
-        f"Tool result: {json.dumps(result, allow_nan=False, default=str)[:8000]}\n"
-        "Explain the outcome concisely. Do not claim success if the tool result status is not success."
+    if result.get("status") != "success":
+        return "The approved simulation did not complete successfully. See the tool result for details."
+    data = result.get("data")
+    if not isinstance(data, dict) or not isinstance(data.get("run_id"), str):
+        return "The simulator reported success but returned no run ID. Inspect the tool result for details."
+    hours = action.arguments["hours"]
+    controller = action.arguments["controller"]
+    return (
+        f"The approved {controller} simulation completed successfully for {hours} "
+        f"hour(s). Results are saved under run ID `{data['run_id']}`."
     )
-    response = await agent.run(prompt, timeout=30)
-    return str(response.output)
 
 
 async def approve_action(action_id: str, decision: str) -> dict[str, Any]:
@@ -290,10 +294,7 @@ async def approve_action(action_id: str, decision: str) -> dict[str, Any]:
         "provider": action.provider,
         "model": action.model,
     }
-    if result.get("status") == "success":
-        response["answer"] = await _explain_simulation_result(action, result)
-    else:
-        response["answer"] = "The approved simulation did not complete successfully. See the tool result for details."
+    response["answer"] = await _explain_simulation_result(action, result)
     return response
 
 

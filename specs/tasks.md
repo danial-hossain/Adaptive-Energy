@@ -9,5 +9,5 @@
 - [x] Add tree-forecast baselines and CSV/XLSX/JSON uploads.
 - [x] Add dusk-glass dashboard, responsive agent entry point, and screenshots.
 - [x] Add guarded tunnel scripts, specs, and prompt/tool library.
-- [ ] Complete claims verification and the per-phase session report.
-- [ ] Run full Python/frontend suites and local smoke tests; publish the report.
+- [x] Complete claims verification and the per-phase session report.
+- [x] Run full Python/frontend suites and local smoke tests; publish the report.

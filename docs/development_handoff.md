@@ -1303,3 +1303,27 @@ Known limits: model-written general explanations can be wrong; only direct recog
   --check` passed. No external tunnel was started.
 - **Next bounded task:** Phase 10 full-suite comparison, local service smoke
   tests, claims matrix, session report, and final handoff.
+
+## Current requested work — Phase 10: Verification and handoff
+
+- Full Python command
+  `.\.venv\Scripts\python.exe -m pytest tests -q -p no:cacheprovider`:
+  **1,200 passed, 33 failed, 3 warnings**. Exact failing test IDs match all 33
+  entries in `docs/test_baseline_failures.txt`; no new or resolved baseline
+  failures. The remaining failures require the missing Colab split,
+  checkpoint, and benchmark artifacts.
+- Frontend: `npm test --prefix frontend` — **12 passed**;
+  `npm run build --prefix frontend` — passed. `python -m pip check` reported
+  no broken requirements.
+- Local smoke: API and frontend returned HTTP 200; Ollama/Qwen2.5:3b answered a
+  question. The agent returned a truthful 15-minute approval request, then
+  approval completed a one-hour synthetic `zero_action` simulation and wrote
+  `results/agent_runs/3db5f230b3cc43db9a3f98932f4002ea.json`. An MCP stdio
+  client listed all 15 tools.
+- Added `docs/claims_verification.md` and `docs/session_report.md`; the session
+  report contains the per-phase file summaries, dependency pins, test
+  comparison, smoke outcomes, limitations, and demo commands. No Gemini call,
+  model download, tunnel, or optional hosted service was used.
+- **Next bounded task:** when the verified Colab split/checkpoint artifacts are
+  available on an authorized machine, rerun the 33 recorded artifact-dependent
+  tests and evaluate tree baselines on those canonical splits.

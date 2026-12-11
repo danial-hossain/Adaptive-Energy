@@ -73,6 +73,8 @@ def test_run_simulation_is_held_for_approval_and_rejection_does_not_execute():
     )
 
     assert response["status"] == "approval_required"
+    assert "No simulation has run" in response["answer"]
+    assert "within 15 minutes" in response["answer"]
     action_id = response["action_id"]
     assert agent.get_pending_action(action_id).arguments["hours"] == 24
     with patch.object(agent, "execute_tool") as execute:
@@ -95,14 +97,13 @@ def test_approval_runs_simulation_once_and_returns_agent_explanation():
         "source": "synthetic simulation",
         "synthetic": True,
     }
-    with patch.object(agent, "execute_tool", return_value=result) as execute, patch.object(
-        agent, "_explain_simulation_result", return_value="The approved three-hour run completed."
-    ):
+    with patch.object(agent, "execute_tool", return_value=result) as execute:
         approved = asyncio.run(agent.approve_action(response["action_id"], "approve"))
         repeated = asyncio.run(agent.approve_action(response["action_id"], "approve"))
 
     assert approved["status"] == "success"
-    assert approved["answer"] == "The approved three-hour run completed."
+    assert "zero_action simulation completed successfully for 3 hour(s)" in approved["answer"]
+    assert "a" * 32 in approved["answer"]
     assert repeated["status"] == "not_found"
     execute.assert_called_once_with("run_simulation", {
         "controller": "zero_action",
