@@ -1,13 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Area, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { Database, Zap } from 'lucide-react';
+import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Info } from 'lucide-react';
 import { api } from '../api/client';
 import DashboardAgentPanel from '../components/DashboardAgentPanel';
 import { useDataSource } from '../context/DataSourceContext';
-import { formatTimeLabel } from '../utils/formatters';
+import { buildLocalDayChart, formatDashboardHour } from '../utils/dashboardChart';
 
 const PLANNING_PROMPT = "Plan tomorrow's battery schedule and compare GNN-MPC, CVaR-MPC and DRO-MPC.";
+const CHART_TICKS = [0, 4, 8, 12, 16, 20, 24];
 
 function greeting() {
   const hour = new Date().getHours();
@@ -20,43 +21,41 @@ function moneyOrUnavailable(value, suffix = '') {
     : 'Unavailable';
 }
 
-function numericValue(value) {
-  if (value === null || value === undefined || value === '') return null;
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : null;
+function savingsDescription(kpis) {
+  const savings = moneyOrUnavailable(kpis.lowest_deployable_savings_usd);
+  if (kpis.savings_comparison === 'zero-action') return `${savings} saved vs no control`;
+  return `${savings} below ${kpis.savings_comparison || 'the reference baseline'}`;
 }
 
 export default function OverviewDashboard() {
   const navigate = useNavigate();
-  const { source, analysis, activeMeta } = useDataSource();
+  const { source, analysis, activeMeta, loading } = useDataSource();
   const [overview, setOverview] = useState(null);
   const [series, setSeries] = useState(null);
+  const [seriesLoaded, setSeriesLoaded] = useState(false);
   const [assistantStatus, setAssistantStatus] = useState(null);
 
   useEffect(() => {
-    api.getOverview().then(setOverview).catch(() => setOverview(null));
-    api.getTimeseries({ limit: 24 }).then(setSeries).catch(() => setSeries(null));
-    api.getAssistantStatus().then(setAssistantStatus).catch(() => setAssistantStatus(null));
+    let active = true;
+    api.getOverview().then(value => { if (active) setOverview(value); }).catch(() => { if (active) setOverview(null); });
+    api.getTimeseries({ limit: 24 })
+      .then(value => { if (active) setSeries(value); })
+      .catch(() => { if (active) setSeries(null); })
+      .finally(() => { if (active) setSeriesLoaded(true); });
+    api.getAssistantStatus().then(value => { if (active) setAssistantStatus(value); }).catch(() => { if (active) setAssistantStatus(null); });
+    return () => { active = false; };
   }, []);
 
-  const uploaded = source !== 'none' && Boolean(activeMeta);
+  const uploaded = source !== 'none';
   const localTimezone = uploaded
     ? activeMeta?.local_timezone || activeMeta?.provenance?.local_timezone || activeMeta?.timezone || activeMeta?.provenance?.timezone
     : series?.local_timezone;
-  const chartData = useMemo(() => {
-    const records = uploaded && Array.isArray(analysis?.records)
-      ? analysis.records
-      : Array.isArray(series?.data) ? series.data : [];
-    return records.slice(0, 24).map((row, index) => {
-      const rawSoc = numericValue(row.battery_soc ?? row.battery_soc_after ?? row.soc_end);
-      return {
-        label: formatTimeLabel(row.timestamp ?? row.timestamp_utc, index, localTimezone),
-        demand_kw: numericValue(row.demand_kw ?? row.campus_demand_kw ?? row.load_kw),
-        solar_kw: numericValue(row.solar_kw ?? row.solar_available_kw ?? row.pv_available_kw),
-        battery_soc_pct: rawSoc === null ? null : rawSoc <= 1 ? rawSoc * 100 : rawSoc,
-      };
-    });
-  }, [uploaded, analysis, series, localTimezone]);
+  const records = uploaded ? analysis?.records : series?.data;
+  const chartData = useMemo(
+    () => buildLocalDayChart(Array.isArray(records) ? records : [], localTimezone),
+    [records, localTimezone],
+  );
+  const chartLoading = uploaded ? loading : !seriesLoaded;
 
   const kpis = overview?.dashboard_kpis || {};
   const selectedDataLabel = source === 'opsd-DE'
@@ -68,6 +67,7 @@ export default function OverviewDashboard() {
     : series?.synthetic || series?._data_source === 'saved_or_illustrative'
       ? 'Illustrative synthetic day'
       : 'Synthetic reference case-study data';
+  const selectedDataNote = `${selectedDataLabel} · ${localTimezone || 'local time'}`;
   const openAgent = () => navigate('/assistant', { state: { initialPrompt: PLANNING_PROMPT } });
 
   return (
@@ -75,37 +75,53 @@ export default function OverviewDashboard() {
       <section className="dashboard-hero">
         <span className="dashboard-chip">● Renewable microgrid · risk-aware control</span>
         <h1>{greeting()}, grid operator</h1>
-        <p>Forecast solar and demand, schedule the battery, and hedge price risk with CVaR and DRO, then ask the agent to plan the next 24 hours.</p>
+        <p>Forecast solar and demand, schedule the battery, and hedge price risk with CVaR and DRO, then ask the agent to explain or plan the next 24 hours.</p>
         <div className="dashboard-actions">
-          <button className="button-primary" onClick={openAgent}><Zap size={16} aria-hidden="true" /> Plan tomorrow&apos;s schedule</button>
-          <Link className="button-secondary" to="/data"><Database size={15} aria-hidden="true" /> Upload energy data</Link>
+          <button className="button-primary" onClick={openAgent}>Plan tomorrow&apos;s schedule</button>
+          <Link className="button-secondary" to="/data">Upload energy data</Link>
         </div>
       </section>
 
       <section className="dashboard-kpis" aria-label="Published study key performance indicators">
         <article className="surface dashboard-kpi">
-          <span>Lowest deployable net cost</span>
+          <div className="dashboard-kpi-heading">
+            <span>Lowest deployable net cost</span>
+            <Link to="/research" className="dashboard-kpi-source" title="Published synthetic study result; not live utility telemetry." aria-label="View published study source">
+              <Info size={14} aria-hidden="true" />
+            </Link>
+          </div>
           <strong>{moneyOrUnavailable(kpis.lowest_deployable_net_cost_usd)}</strong>
-          <small>GNN-Transformer MPC · {moneyOrUnavailable(kpis.lowest_deployable_savings_usd)} below seasonal persistence</small>
-          <Link className="kpi-source" to="/research">Published study result (synthetic)</Link>
+          <p>GNN-Transformer MPC · {savingsDescription(kpis)}</p>
         </article>
         <article className="surface dashboard-kpi">
-          <span>Battery capacity &amp; limits</span>
+          <div className="dashboard-kpi-heading">
+            <span>Battery</span>
+            <Link to="/research" className="dashboard-kpi-source" title="Published synthetic study result; not live utility telemetry." aria-label="View published study source">
+              <Info size={14} aria-hidden="true" />
+            </Link>
+          </div>
           <strong>{Number.isFinite(kpis.battery_capacity_kwh) ? `${kpis.battery_capacity_kwh} kWh` : 'Unavailable'}</strong>
-          <small>±{kpis.battery_charge_limit_kw ?? 'Unavailable'} kW · SOC {Number.isFinite(kpis.battery_soc_min) ? `${Math.round(kpis.battery_soc_min * 100)}–${Math.round(kpis.battery_soc_max * 100)}%` : 'unavailable'}</small>
-          <Link className="kpi-source" to="/research">Published study result (synthetic)</Link>
+          <p>±{kpis.battery_charge_limit_kw ?? 'Unavailable'} kW · SOC kept within {Number.isFinite(kpis.battery_soc_min) ? `${Math.round(kpis.battery_soc_min * 100)}–${Math.round(kpis.battery_soc_max * 100)}%` : 'unavailable'}</p>
         </article>
         <article className="surface dashboard-kpi">
-          <span>Peak purchase under stress</span>
+          <div className="dashboard-kpi-heading">
+            <span>Peak purchase under stress</span>
+            <Link to="/research" className="dashboard-kpi-source" title="Published synthetic study result; not live utility telemetry." aria-label="View published study source">
+              <Info size={14} aria-hidden="true" />
+            </Link>
+          </div>
           <strong>{moneyOrUnavailable(kpis.cvar_peak_purchase_cvar_usd_per_hour, '/h')}</strong>
-          <small>CVaR-MPC · <em>{kpis.cvar_peak_purchase_reduction_pct ?? 'Unavailable'}% lower</em> than {moneyOrUnavailable(kpis.cvar_peak_purchase_zero_action_usd_per_hour, '/h')}</small>
-          <Link className="kpi-source" to="/research">Published study result (synthetic)</Link>
+          <p>CVaR-MPC · <em>{Number.isFinite(kpis.cvar_peak_purchase_reduction_pct) ? `${kpis.cvar_peak_purchase_reduction_pct}% lower` : 'Unavailable'}</em> than {moneyOrUnavailable(kpis.cvar_peak_purchase_zero_action_usd_per_hour, '/h')}</p>
         </article>
         <article className="surface dashboard-kpi">
-          <span>Adaptive selector, 71 h stress</span>
+          <div className="dashboard-kpi-heading">
+            <span>Adaptive selector, 71 h stress</span>
+            <Link to="/research" className="dashboard-kpi-source" title="Published synthetic study result; not live utility telemetry." aria-label="View published study source">
+              <Info size={14} aria-hidden="true" />
+            </Link>
+          </div>
           <strong>{Number.isFinite(kpis.adaptive_selector_constraint_violations) ? `${kpis.adaptive_selector_constraint_violations} violations` : 'Unavailable'}</strong>
-          <small>GNN {kpis.adaptive_selector_routing_pct?.gnn_mpc ?? 'Unavailable'}% · DRO {kpis.adaptive_selector_routing_pct?.dro_mpc ?? 'Unavailable'}% · CVaR {kpis.adaptive_selector_routing_pct?.cvar_mpc ?? 'Unavailable'}%</small>
-          <Link className="kpi-source" to="/research">Published study result (synthetic)</Link>
+          <p>GNN {kpis.adaptive_selector_routing_pct?.gnn_mpc ?? 'Unavailable'}% · DRO {kpis.adaptive_selector_routing_pct?.dro_mpc ?? 'Unavailable'}% · CVaR {kpis.adaptive_selector_routing_pct?.cvar_mpc ?? 'Unavailable'}%</p>
         </article>
       </section>
 
@@ -113,41 +129,52 @@ export default function OverviewDashboard() {
         <article className="surface dashboard-chart-panel">
           <div className="dashboard-panel-heading">
             <h2>Solar, demand and battery over a day</h2>
-            <span className="dashboard-source-label">{selectedDataLabel}</span>
+            <span className="dashboard-source-label">{selectedDataNote}</span>
+          </div>
+          <div className="dashboard-chart-legend" aria-label="Chart series">
+            <span><i className="legend-solar" />Solar (kW)</span>
+            <span><i className="legend-demand" />Demand (kW)</span>
+            <span><i className="legend-soc" />Battery SOC % (right)</span>
           </div>
           <div className="dashboard-chart" role="img" aria-label={`Solar generation, electricity demand and battery state of charge. ${selectedDataLabel}.`}>
-            {chartData.length ? (
+            {chartLoading ? (
+              <div className="dashboard-chart-skeleton" role="status" aria-label="Loading chart data">
+                <span /><span /><span />
+              </div>
+            ) : chartData.data.length ? (
               <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart data={chartData} margin={{ top: 16, right: 4, left: -18, bottom: 0 }}>
+                <ComposedChart data={chartData.data} margin={{ top: 26, right: 4, left: -18, bottom: 0 }}>
                   <defs>
                     <linearGradient id="solarArea" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#fbbf24" stopOpacity=".42" />
-                      <stop offset="100%" stopColor="#fbbf24" stopOpacity=".02" />
+                      <stop offset="0%" stopColor="#fbbf24" stopOpacity=".45" />
+                      <stop offset="100%" stopColor="#fbbf24" stopOpacity="0" />
                     </linearGradient>
                   </defs>
                   <CartesianGrid stroke="rgba(255,255,255,.12)" vertical={false} />
                   <XAxis
-                    dataKey="label"
-                    stroke="#a9b8e6"
+                    dataKey="hour"
+                    type="number"
+                    domain={[0, 24]}
+                    ticks={CHART_TICKS}
+                    tickFormatter={formatDashboardHour}
+                    tick={{ fontSize: 11, fill: '#a9b8e6' }}
                     tickLine={false}
                     axisLine={false}
-                    minTickGap={24}
                   />
-                  <YAxis yAxisId="power" stroke="#a9b8e6" tickLine={false} axisLine={false} />
-                  <YAxis yAxisId="soc" orientation="right" stroke="#a9b8e6" tickLine={false} axisLine={false} domain={[0, 100]} unit="%" />
+                  <YAxis yAxisId="power" stroke="#a9b8e6" tick={{ fontSize: 11, fill: '#a9b8e6' }} tickLine={false} axisLine={false} />
+                  <YAxis yAxisId="soc" orientation="right" stroke="#7fefff" tick={{ fontSize: 11, fill: '#7fefff' }} tickLine={false} axisLine={false} domain={[0, 100]} ticks={[0, 50, 100]} unit="%" />
                   <Tooltip
                     contentStyle={{ background: 'rgba(8,18,52,.94)', border: '1px solid rgba(160,200,255,.22)', borderRadius: 10, color: '#f0f5ff' }}
                     labelStyle={{ color: '#dce8ff' }}
+                    labelFormatter={value => `${formatDashboardHour(value)} · ${localTimezone || 'local time'}`}
                   />
-                  <Legend verticalAlign="top" align="left" height={28} />
-                  <Area yAxisId="power" type="monotone" dataKey="solar_kw" name="Solar (kW)" stroke="#fbbf24" strokeWidth={2} fill="url(#solarArea)" connectNulls />
-                  <Line yAxisId="power" type="monotone" dataKey="demand_kw" name="Demand (kW)" stroke="#fb7185" strokeWidth={2} dot={false} connectNulls />
-                  <Line yAxisId="soc" type="monotone" dataKey="battery_soc_pct" name="Battery SOC % (right)" stroke="#3ee8ff" strokeWidth={2} strokeDasharray="6 4" dot={false} connectNulls />
+                  <Area yAxisId="power" xAxisId={0} type="monotone" dataKey="solar_kw" name="Solar (kW)" stroke="#fbbf24" strokeWidth={2.6} fill="url(#solarArea)" connectNulls />
+                  <Line yAxisId="power" type="monotone" dataKey="demand_kw" name="Demand (kW)" stroke="#fb7185" strokeWidth={2.6} dot={false} connectNulls />
+                  <Line yAxisId="soc" type="monotone" dataKey="battery_soc_pct" name="Battery SOC % (right)" stroke="#3ee8ff" strokeWidth={2.6} strokeDasharray="6 4" dot={false} connectNulls />
                 </ComposedChart>
               </ResponsiveContainer>
-            ) : <p className="dashboard-unavailable">A synthetic 24-hour chart is unavailable.</p>}
+            ) : <p className="dashboard-unavailable">Chart data is unavailable for this source.</p>}
           </div>
-          <p className="dashboard-chart-timezone">Time zone: {localTimezone || 'local time'}</p>
         </article>
         <DashboardAgentPanel status={assistantStatus} />
       </section>

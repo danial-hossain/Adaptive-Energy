@@ -43,7 +43,7 @@ export default function Layout() {
   }, [location.pathname, location.search]);
 
   const selectedDataSource = source === 'none'
-    ? 'Synthetic study'
+    ? 'synthetic campus microgrid'
     : activeMeta?.name || datasets.find(dataset => dataset.id === source)?.name || 'Uploaded data';
   const systemStatus = {
     ollamaAvailable: Boolean(assistantStatus?.providers?.ollama?.available),

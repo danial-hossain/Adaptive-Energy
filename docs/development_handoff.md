@@ -1617,3 +1617,35 @@ Known limits: model-written general explanations can be wrong; only direct recog
 - **Next bounded task:** inspect the Render service's deployment state and
   backend traceback, resolve the agent failure, then repeat one live UI
   question and approval-flow check.
+
+## Current task: dashboard reference-design parity
+
+- Restored the supplied `docs/design/ui-reference-dashboard.html` and ported
+  its 1440px geometry, glass surfaces, typography, sidebar, KPI, chart, and
+  agent-panel styling into the React dashboard using shared CSS variables.
+  The layout is capped at 1440px and centered on wider screens; the 390px
+  layout stacks without horizontal overflow.
+- Added a local-hour chart builder that sorts the day in the dataset timezone,
+  preserves missing values, and formats the 00:00–24:00 axis. The local API
+  returned 24 `Asia/Dhaka` rows and the solar maximum at local 12:00. Loading
+  uses a chart skeleton; the chart includes a solar gradient and a dashed SOC
+  line on the right axis.
+- Added three actionable agent prompts and reference-styled tool/approval
+  cards. A mocked browser interaction verified the prompt payload and approve
+  request. The disabled and enabled Send states both render `#3ee8ff` with
+  dark text; measured contrast was 11.04:1.
+- Captured the app at 1440×960 and the side-by-side reference comparison in
+  `docs/screenshots/dashboard.png` and
+  `docs/screenshots/compare_dashboard.png`. Playwright/Edge checks found no
+  page errors, confirmed the 1440px centered max-width at 1920×1080, and
+  confirmed no horizontal overflow at 390px.
+- `npm test --prefix frontend`: **15 passed**.
+  `npm run build --prefix frontend`: **passed**.
+  `.\.venv\Scripts\python.exe -m pytest tests -q -p no:cacheprovider`:
+  **1,231 passed, 32 failed, 3 warnings** in 324.89s. Failures are the known
+  local artifact-dependent split, benchmark, and checkpoint tests; the
+  previously recorded MCP comparison failure is absent.
+- **Known issues / next bounded task:** the hosted agent HTTP 500 from the
+  prior Render check is still unresolved, and the live site has not yet been
+  checked against this dashboard build. Commit and push, then hard-refresh
+  Render after redeploy and capture the live dashboard at 1440px and 1920px.

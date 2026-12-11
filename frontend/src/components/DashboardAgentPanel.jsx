@@ -1,8 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bot, Send } from 'lucide-react';
+import { Settings2 } from 'lucide-react';
 import { api } from '../api/client';
 
-const PLANNING_PROMPT = "Plan tomorrow's battery schedule and compare GNN-MPC, CVaR-MPC and DRO-MPC.";
+const SUGGESTED_QUESTIONS = [
+  "Plan tomorrow's battery schedule and compare GNN-MPC, CVaR-MPC and DRO-MPC",
+  'Explain the CVaR result',
+  'What does the adaptive selector do?',
+];
+
+function formatToolCall(call) {
+  const args = call.args && typeof call.args === 'object' && !Array.isArray(call.args)
+    ? Object.entries(call.args).map(([key, value]) => `${key}=${JSON.stringify(value)}`).join(', ')
+    : '';
+  return `${call.name}(${args})`;
+}
 
 export default function DashboardAgentPanel({ status }) {
   const [messages, setMessages] = useState([]);
@@ -76,15 +87,19 @@ export default function DashboardAgentPanel({ status }) {
     <aside className="surface dashboard-agent-panel" aria-label="AI Agent">
       <div className="dashboard-panel-heading">
         <h2>AI Agent</h2>
-        <span className="agent-status-badge"><Bot size={13} aria-hidden="true" /> Agent mode · {model || 'checking model'}</span>
+        <span className="agent-status-badge">Agent mode · {model || 'checking model'}</span>
       </div>
       <div ref={scrollRef} className="agent-conversation" role="log" aria-label="Agent conversation" aria-live="polite">
         {!messages.length && (
-          <div className="agent-message assistant">
-            Ask the agent to plan tomorrow or compare the published controller evidence.{' '}
-            <button type="button" className="agent-prompt" onClick={() => sendMessage(PLANNING_PROMPT)} disabled={!model || busy}>
-              Plan tomorrow and compare controllers
-            </button>
+          <div className="agent-empty-state">
+            <p>Ask the agent to explain or plan the next 24 hours.</p>
+            <div className="agent-suggestions" aria-label="Suggested questions">
+              {SUGGESTED_QUESTIONS.map(question => (
+                <button type="button" key={question} onClick={() => sendMessage(question)} disabled={!model || busy}>
+                  {question}
+                </button>
+              ))}
+            </div>
           </div>
         )}
         {messages.map(message => (
@@ -93,19 +108,24 @@ export default function DashboardAgentPanel({ status }) {
             {message.role === 'assistant' && message.toolCalls.map((call, index) => {
               const callStatus = call.result?.status;
               const waiting = call.name === 'run_simulation' && message.approval === 'pending';
-              return (
-                <section className={waiting ? 'agent-approval-card' : 'agent-tool-card'} key={`${message.id}-${index}`}>
-                  <header>
-                    <code>{call.name}</code>
-                    <span className={waiting ? '' : 'tool-done'}>{waiting ? 'Approval needed' : callStatus || 'done'}</span>
-                  </header>
-                  <pre>{JSON.stringify(call.args || {}, null, 2)}</pre>
-                  {waiting && message.actionId && (
+              if (waiting) {
+                return (
+                  <section className="agent-approval-card" key={`${message.id}-${index}`}>
+                    <strong>Approval needed</strong>
+                    <code>{formatToolCall(call)}</code>
                     <div className="agent-approval-actions">
                       <button type="button" className="agent-approve" onClick={() => decideAction(message.id, 'approve')} disabled={busy}>Approve</button>
                       <button type="button" className="agent-reject" onClick={() => decideAction(message.id, 'reject')} disabled={busy}>Reject</button>
                     </div>
-                  )}
+                  </section>
+                );
+              }
+              return (
+                <section className="agent-tool-card" key={`${message.id}-${index}`}>
+                  <header>
+                    <span className="agent-tool-name"><Settings2 size={13} aria-hidden="true" /><code>{formatToolCall(call)}</code></span>
+                    <span className="tool-done">{callStatus || 'done'}</span>
+                  </header>
                 </section>
               );
             })}
@@ -125,7 +145,6 @@ export default function DashboardAgentPanel({ status }) {
           disabled={busy || !model}
         />
         <button type="submit" className="agent-send" aria-label="Send message" disabled={busy || !input.trim() || !model}>
-          <Send size={15} aria-hidden="true" />
           <span>Send</span>
         </button>
       </form>

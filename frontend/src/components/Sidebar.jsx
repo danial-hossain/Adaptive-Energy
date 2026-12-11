@@ -5,13 +5,10 @@ import {
   BatteryCharging,
   BookOpen,
   Bot,
-  CircleDot,
-  Database,
   FileText,
   GitCompare,
   LayoutDashboard,
   Moon,
-  Server,
   ShieldAlert,
   Sliders,
   Sun,
@@ -71,7 +68,7 @@ export default function Sidebar({
         <div className="sidebar-brand">
           <NavLink to="/" className="brand-link" aria-label="Adaptive Energy Brain home" onClick={() => setOpen(false)}>
             <span className="brand-icon"><Zap size={19} aria-hidden="true" /></span>
-            <span className="brand-name">Adaptive Energy Brain</span>
+            <span className="brand-name">Adaptive Energy<br />Brain</span>
           </NavLink>
           <button type="button" className="mobile-nav-close" aria-label="Close navigation menu" onClick={() => setOpen(false)}>
             <X size={18} />
@@ -103,16 +100,16 @@ export default function Sidebar({
           <section className="system-status" aria-label="System status">
             <strong className="system-status-title">System status</strong>
             <div className="system-status-row" title={`Ollama: ${systemStatus?.ollamaAvailable ? 'available' : 'unavailable'} · ${systemStatus?.ollamaModel || 'model not configured'}`}>
-              <CircleDot size={13} aria-hidden="true" />
-              <span>{systemStatus?.ollamaAvailable ? `Ollama · ${systemStatus.ollamaModel}` : 'Ollama · offline'}</span>
+              <span className={`system-status-dot ${systemStatus?.ollamaAvailable ? 'is-online' : 'is-warning'}`} aria-hidden="true" />
+              <span>{systemStatus?.ollamaAvailable ? `Local ${systemStatus.ollamaModel} · Ollama online` : 'Local Ollama offline'}</span>
             </div>
             <div className="system-status-row" title={`MCP server: ${systemStatus?.mcpToolCount ?? 'unavailable'} tools`}>
-              <Server size={13} aria-hidden="true" />
+              <span className={`system-status-dot ${systemStatus?.mcpAvailable ? 'is-online' : 'is-warning'}`} aria-hidden="true" />
               <span>{systemStatus?.mcpAvailable ? `MCP server · ${systemStatus.mcpToolCount} tools` : 'MCP server · unavailable'}</span>
             </div>
             <label className="system-status-source">
-              <Database size={13} aria-hidden="true" />
-              <span>Data · {systemStatus?.dataSource || 'unavailable'}</span>
+              <span className="system-status-dot is-online" aria-hidden="true" />
+              <span>Data: {systemStatus?.dataSource || 'unavailable'}</span>
               <select aria-label="Active data source" value={source} onChange={event => setSource(event.target.value)}>
                 <option value="none">Published synthetic study</option>
                 <option value="opsd-DE">OPSD Germany · country-level</option>
