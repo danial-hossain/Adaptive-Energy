@@ -175,14 +175,28 @@ start the dashboard.
 
 ## Assistant configuration
 
-The assistant generates every answer with Gemini; there is no Ollama or saved-
-answer fallback. See `.env.example` for variable names. Never commit an actual
-`.env` file or API key.
+The assistant supports local Ollama and Gemini. It prefers Ollama when available
+if `ENERGY_ASSISTANT_PROVIDER` is unset; otherwise it uses Gemini. Set the
+provider explicitly to `ollama` or `gemini` to override that choice. See
+`.env.example` for variable names. Never commit an actual `.env` file or API key.
+
+Install Ollama separately, then manually install the local model (the app does
+not download models):
+
+```powershell
+ollama pull qwen2.5:3b
+```
+
+`OLLAMA_NUM_GPU=0` keeps inference on the CPU for predictable local startup;
+set `OLLAMA_NUM_GPU=-1` to let Ollama select GPU offload automatically.
 
 Set environment variables on the backend only:
 
 ```dotenv
-ENERGY_ASSISTANT_PROVIDER=gemini
+ENERGY_ASSISTANT_PROVIDER=ollama
+OLLAMA_BASE_URL=http://127.0.0.1:11434
+OLLAMA_MODEL=qwen2.5:3b
+OLLAMA_NUM_GPU=0
 GEMINI_API_KEY=your-api-key
 GEMINI_MODEL=gemini-2.5-flash
 ```

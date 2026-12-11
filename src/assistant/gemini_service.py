@@ -64,14 +64,16 @@ class GeminiService:
         system_instruction: Optional[str] = None,
         temperature: float = 0.2,
         max_output_tokens: int = 1500,
+        model: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Generate a response using Gemini with bounded retries and timeout protection."""
+        selected_model = model or self.model_name
         if not self.is_configured():
             return {
                 "status": "unconfigured",
                 "text": "",
                 "error": "GEMINI_API_KEY is not configured in the environment.",
-                "model": self.model_name,
+                "model": selected_model,
             }
 
         client = self._get_client()
@@ -80,7 +82,7 @@ class GeminiService:
                 "status": "error",
                 "text": "",
                 "error": "Failed to create GenAI client.",
-                "model": self.model_name,
+                "model": selected_model,
             }
 
         from google.genai import types
@@ -95,7 +97,7 @@ class GeminiService:
         for attempt in range(MAX_RETRIES + 1):
             try:
                 response = client.models.generate_content(
-                    model=self.model_name,
+                    model=selected_model,
                     contents=prompt,
                     config=config,
                 )
@@ -103,14 +105,14 @@ class GeminiService:
                     return {
                         "status": "success",
                         "text": response.text.strip(),
-                        "model": self.model_name,
+                        "model": selected_model,
                         "usage": getattr(response, "usage_metadata", None),
                     }
                 else:
                     return {
                         "status": "empty",
                         "text": "The model returned an empty response.",
-                        "model": self.model_name,
+                        "model": selected_model,
                     }
             except Exception as e:
                 last_error = str(e)
@@ -128,7 +130,7 @@ class GeminiService:
             "status": "error",
             "text": "",
             "error": f"Gemini API request failed: {last_error}",
-            "model": self.model_name,
+            "model": selected_model,
         }
 
 

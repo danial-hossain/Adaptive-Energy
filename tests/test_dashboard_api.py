@@ -95,9 +95,18 @@ def test_assistant_status_payload():
 
 
 def test_assistant_status_does_not_import_optional_research_dependencies(monkeypatch):
+    from src.assistant.energy_assistant import OLLAMA_SERVICE
+
     handler = APIRequestHandler.__new__(APIRequestHandler)
     payload = {}
     monkeypatch.setattr(handler, "send_json", lambda value, status=200: payload.update(value))
+    monkeypatch.delenv("ENERGY_ASSISTANT_PROVIDER", raising=False)
+    monkeypatch.setattr(OLLAMA_SERVICE, "status", lambda: {
+        "available": False,
+        "models": [],
+        "model": "qwen2.5:3b",
+        "configured_model_available": False,
+    })
     real_import = builtins.__import__
 
     def reject_optional_imports(name, *args, **kwargs):
@@ -109,6 +118,8 @@ def test_assistant_status_does_not_import_optional_research_dependencies(monkeyp
     handler.handle_assistant_status()
     assert payload["status"] == "online"
     assert payload["default_provider"] == "gemini"
+    assert payload["providers"]["ollama"]["available"] is False
+    assert "gemini" in payload["providers"]
 
 
 

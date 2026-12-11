@@ -1,8 +1,31 @@
 # Development Handoff
 
-## Current task: Forecast result consistency and assistant dependencies
+## Phase 1: Local Ollama and Gemini provider
 
-- Corrected the MCP forecast metrics and offline response to use the Part 5
+- The assistant now routes to Ollama or Gemini, honors
+  `ENERGY_ASSISTANT_PROVIDER`, and defaults to Ollama when its loopback API is
+  reachable, otherwise Gemini. Status reports availability and the selected
+  model for both providers, plus Ollama's installed model list. Both assistant
+  frontends expose provider/model selectors and label each generated answer.
+- Default Ollama model is `qwen2.5:3b`; `.env.example` and README document
+  manual model installation and the `OLLAMA_NUM_GPU` CPU/offload setting. No
+  model was downloaded. `ollama list` and the loopback tags endpoint showed
+  `qwen2.5:3b` installed and available.
+- Tests mock Ollama HTTP and Gemini; they do not depend on either service:
+  `.\.venv\Scripts\python.exe -m pytest tests\test_ollama_assistant.py tests\test_gemini_assistant.py tests\test_dashboard_api.py::test_assistant_status_does_not_import_optional_research_dependencies -q -p no:cacheprovider`
+  passed **33 tests**. `npm test --prefix frontend` passed **12 tests** and
+  `npm run build --prefix frontend` completed successfully.
+- Baseline before Phase 1 changes:
+  `.\.venv\Scripts\python.exe -m pytest tests -q -p no:cacheprovider --tb=no`
+  produced **1,127 passed, 33 failed, 3 warnings**. Exact failing ids are in
+  [test_baseline_failures.txt](test_baseline_failures.txt). The missing split,
+  benchmark, and model checkpoint artifacts are not regenerated or replaced.
+- **Next bounded task:** Phase 2, add the approved six MCP tools while
+  retaining existing tools.
+
+## Previous task: Forecast result consistency and assistant dependencies
+
+- Corrected MCP forecast metrics and offline response to use the Part 5
   held-out aggregate results: GNN-Transformer MAE/RMSE 12.6947/17.2082 kW;
   seasonal-persistence MAE/RMSE 9.3719/16.2025 kW. Clarified that Part 7's
   forecast comparisons are validation results. The local `results/` directory
@@ -11,18 +34,10 @@
 - Added pinned optional assistant dependencies, pinned SciPy, and configured
   Render to install assistant dependencies. `pip check` reports no broken
   requirements.
-- Forecast regression:
-  `.\.venv\Scripts\python.exe -m pytest tests\test_mcp_server.py -q -p no:cacheprovider -k "mcp_forecast_metrics or offline_forecast"`
-  passed **2 tests**. Frontend `npm test` (from `frontend/`) passed **12 tests**.
-- Full Python suite:
-  `.\.venv\Scripts\python.exe -m pytest tests -q -p no:cacheprovider`
-  completed with **1,127 passed, 33 failed**. Failures require local split,
-  checkpoint, and benchmark artifacts that are absent from this checkout.
-  The project `.venv` was created with Python 3.13 because Python 3.12 is not
-  installed in this environment.
-- **Next bounded task:** provide the missing research artifacts on C: and
-  rerun the artifact-dependent tests; do not generate or substitute research
-  metrics.
+- Forecast regression passed **2 tests**; frontend `npm test` passed **12**.
+- Full Python suite completed with **1,127 passed, 33 failed** because required
+  local split, checkpoint, and benchmark artifacts are absent. The project
+  `.venv` uses Python 3.13 because Python 3.12 is not installed here.
 
 ## Current phase
 

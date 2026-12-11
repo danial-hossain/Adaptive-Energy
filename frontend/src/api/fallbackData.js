@@ -660,6 +660,14 @@ export function generateSampleAdaptiveTrajectory(count = 71) {
 
 export const FALLBACK_ASSISTANT_STATUS = {
   status: "online",
+  default_provider: "ollama",
+  providers: {
+    ollama: { available: false, models: [], model: "qwen2.5:3b", configured_model_available: false },
+    gemini: { available: false, models: ["gemini-2.5-flash"], model: "gemini-2.5-flash" },
+  },
+  ollama_available: false,
+  ollama_models: [],
+  ollama_model: "qwen2.5:3b",
   gemini_configured: false,
   gemini_model: "gemini-2.5-flash",
   rag_chunks_indexed: 275,

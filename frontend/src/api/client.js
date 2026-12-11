@@ -148,7 +148,7 @@ export const api = {
       if (!response.ok || result.status === 'error' || result.status === 'invalid_input') throw new Error(result.error || result.answer || 'The selected assistant could not answer.');
       return result;
     } catch (error) {
-      if (error.name === 'AbortError') throw new Error('Gemini took too long to answer. Try again with a shorter question.');
+      if (error.name === 'AbortError') throw new Error('The selected assistant took too long to answer. Try again with a shorter question.');
       throw error;
     } finally { clearTimeout(timeout); }
   },

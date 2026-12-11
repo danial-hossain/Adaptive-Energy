@@ -28,6 +28,13 @@ const SUGGESTED_PROMPTS = [
   { label: 'Research Limits', text: 'What are the scientific limitations of these simulation results?' },
 ];
 
+const providerModels = (status, provider) => {
+  const models = status?.providers?.[provider]?.models;
+  if (Array.isArray(models)) return models;
+  if (provider === 'ollama' && Array.isArray(status?.ollama_models)) return status.ollama_models;
+  return provider === 'gemini' && status?.gemini_model ? [status.gemini_model] : [];
+};
+
 export default function AIAssistant() {
   const [messages, setMessages] = useState([
     {
@@ -47,6 +54,8 @@ export default function AIAssistant() {
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [status, setStatus] = useState(null);
+  const [provider, setProvider] = useState('');
+  const [model, setModel] = useState('');
   const [expandedSources, setExpandedSources] = useState({});
   const messagesEndRef = useRef(null);
 
@@ -63,16 +72,31 @@ export default function AIAssistant() {
   }, []);
 
   useEffect(() => {
+    if (status && !provider) setProvider(status.default_provider || 'ollama');
+  }, [status, provider]);
+
+  useEffect(() => {
+    if (!status || !provider) return;
+    const models = providerModels(status, provider);
+    const configuredModel = status.providers?.[provider]?.model;
+    setModel((current) => models.includes(current) ? current : models.includes(configuredModel) ? configuredModel : models[0] || '');
+  }, [status, provider]);
+
+  useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading]);
 
   const toggleSource = (msgId) => {
     setExpandedSources((prev) => ({ ...prev, [msgId]: !prev[msgId] }));
   };
+  const availableModels = providerModels(status, provider);
+  const providerAvailable = status?.providers?.[provider]?.available
+    ?? (provider === 'gemini' && status?.gemini_configured);
 
   const handleSend = async (textToSend) => {
     const text = (textToSend || inputValue).trim();
     if (!text || isLoading) return;
+    if (!provider || !model) return;
 
     const userMessage = {
       id: `usr-${Date.now()}`,
@@ -91,7 +115,7 @@ export default function AIAssistant() {
         content: m.text,
       }));
 
-      const res = await api.sendAssistantMessage(text, history);
+      const res = await api.sendAssistantMessage(text, history, { provider, model });
 
       const botMessage = {
         id: `bot-${Date.now()}`,
@@ -99,7 +123,8 @@ export default function AIAssistant() {
         text: res.answer || 'No response received from the assistant.',
         sources: res.sources || [],
         data_provenance: res.data_provenance || 'Verified Research Artifacts & Simulation Benchmark v1',
-        model: res.model || 'gemini',
+        provider: res.provider,
+        model: res.model || model,
         status: res.status || 'success',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
@@ -143,8 +168,8 @@ export default function AIAssistant() {
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-blue-500/20 bg-blue-500/10 text-xs font-semibold text-blue-700 dark:text-blue-300">
             <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-            <span>{status?.gemini_configured ? 'Gemini API available' : 'Gemini API unavailable'}</span>
-            <span className={`w-2 h-2 rounded-full ${status?.gemini_configured ? 'bg-blue-500 animate-pulse' : 'bg-amber-400'}`} />
+            <span>{provider === 'ollama' ? (providerAvailable ? 'Local Ollama available' : 'Local Ollama unavailable') : (providerAvailable ? 'Gemini configured' : 'Gemini not configured')}</span>
+            <span className={`w-2 h-2 rounded-full ${providerAvailable ? 'bg-blue-500 animate-pulse' : 'bg-amber-400'}`} />
           </div>
 
           <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-medium text-slate-600 dark:text-slate-300">
@@ -157,6 +182,23 @@ export default function AIAssistant() {
             <span>Energy insights</span>
           </div>
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="grid gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
+          Answer provider
+          <select aria-label="Answer provider" value={provider} disabled={!status || isLoading} onChange={(event) => setProvider(event.target.value)} className="field min-w-44">
+            <option value="ollama">Local Qwen2.5 via Ollama</option>
+            <option value="gemini">Gemini cloud</option>
+          </select>
+        </label>
+        <label className="grid gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
+          Model
+          <select aria-label="Assistant model" value={model} disabled={!availableModels.length || isLoading} onChange={(event) => setModel(event.target.value)} className="field min-w-44">
+            {availableModels.map((item) => <option key={item} value={item}>{item}</option>)}
+          </select>
+        </label>
+        {status && !providerAvailable && <span className="text-xs text-amber-600 dark:text-amber-300">{provider === 'ollama' ? 'Ollama is offline or the selected model is not installed.' : 'Gemini needs a backend API key.'}</span>}
       </div>
 
       {/* 2. Suggested Quick Prompts Grid */}
@@ -181,7 +223,7 @@ export default function AIAssistant() {
             <button
               key={idx}
               onClick={() => handleSend(prompt.text)}
-              disabled={isLoading}
+              disabled={isLoading || !provider || !model}
               className="text-left px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-blue-50/60 dark:hover:bg-blue-950/30 border border-slate-200/60 dark:border-slate-700/60 hover:border-blue-500/40 text-xs text-slate-700 dark:text-slate-300 hover:text-blue-700 dark:hover:text-blue-300 transition-all flex items-center justify-between group"
             >
               <div className="truncate pr-2">
@@ -219,6 +261,7 @@ export default function AIAssistant() {
                   }`}
                 >
                   <div className="whitespace-pre-wrap">{msg.text}</div>
+                  {msg.provider && <div className="mt-2 text-[10px] font-semibold opacity-80">{msg.provider === 'ollama' ? 'Local Ollama' : 'Gemini'} · {msg.model}</div>}
                 </div>
 
                 {/* Sources & Grounding Metadata (Assistant Only) */}
@@ -316,13 +359,13 @@ export default function AIAssistant() {
               onChange={(e) => setInputValue(e.target.value)}
               aria-label="Your energy question"
               placeholder="Ask about energy use, batteries, forecasts, or savings..."
-              disabled={isLoading}
+              disabled={isLoading || !provider || !model}
               className="flex-1 bg-white dark:bg-slate-900 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 focus:outline-hidden focus:ring-2 focus:ring-blue-500 transition-colors"
             />
             <button
               aria-label="Send message"
               type="submit"
-              disabled={isLoading || !inputValue.trim()}
+              disabled={isLoading || !inputValue.trim() || !provider || !model}
               className="bg-blue-500 hover:bg-blue-400 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 text-slate-950 px-5 py-3 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-md shadow-blue-500/20"
             >
               <Send className="w-4 h-4" />

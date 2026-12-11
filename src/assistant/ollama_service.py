@@ -17,7 +17,7 @@ class OllamaService:
         parsed = urlparse(self.base_url)
         if parsed.scheme != "http" or parsed.hostname not in ("localhost", "127.0.0.1", "::1") or parsed.username or parsed.password or parsed.path or parsed.query or parsed.fragment:
             raise ValueError("Ollama must use a loopback HTTP URL without credentials or a path.")
-        self.model_name = model or os.environ.get("OLLAMA_MODEL", "llama3.2:3b")
+        self.model_name = model or os.environ.get("OLLAMA_MODEL", "qwen2.5:3b")
         self.timeout = timeout
         self.opener = build_opener(ProxyHandler({}), NoRedirect())
 

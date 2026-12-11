@@ -26,10 +26,11 @@ def test_gemini_service_mocked_success():
     mock_client.models.generate_content.return_value = mock_response
 
     service._client = mock_client
-    res = service.generate("What is Adaptive Energy Brain?")
+    res = service.generate("What is Adaptive Energy Brain?", model="gemini-selected")
     assert res["status"] == "success"
     assert "Adaptive Energy Brain" in res["text"]
-    assert res["model"] == "gemini-2.5-flash"
+    assert res["model"] == "gemini-selected"
+    assert mock_client.models.generate_content.call_args.kwargs["model"] == "gemini-selected"
 
 
 def test_gemini_service_mocked_transient_retry():
