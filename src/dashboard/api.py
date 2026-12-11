@@ -127,6 +127,7 @@ class ResearchAPIDataSource:
 DATA_SOURCE = ResearchAPIDataSource()
 
 from src.data.user_datasets import DatasetStore, DatasetError, MAX_BYTES
+from src.published_study import load_published_study_summary
 
 USER_DATASETS = DatasetStore()
 
@@ -388,8 +389,10 @@ class APIRequestHandler(BaseHTTPRequestHandler):
     def handle_overview(self):
         benchmark = DATA_SOURCE.get_test_benchmark()
         test_data = benchmark.get("results", {}) if isinstance(benchmark, dict) else {}
+        published = load_published_study_summary()
         registry = DATA_SOURCE.get_registry()
         eligible_costs = []
+        zero_action_cost = None
         if isinstance(test_data, dict) and isinstance(registry, dict):
             for controller_id, payload in test_data.items():
                 details = registry.get(controller_id, {})
@@ -399,6 +402,8 @@ class APIRequestHandler(BaseHTTPRequestHandler):
                 if not isinstance(metrics, dict):
                     metrics = {}
                 cost = metrics.get("inventory_adjusted_cost_usd")
+                if controller_id == "zero_action" and isinstance(cost, (int, float)) and not isinstance(cost, bool) and math.isfinite(cost):
+                    zero_action_cost = float(cost)
                 if (
                     details.get("causality") == "strictly_causal"
                     and details.get("benchmark_status") in {"primary_benchmark", "secondary_baseline"}
@@ -408,6 +413,14 @@ class APIRequestHandler(BaseHTTPRequestHandler):
                 ):
                     eligible_costs.append((float(cost), controller_id, details.get("display_name", controller_id)))
         best_cost = min(eligible_costs, default=None)
+        published_fallback = best_cost is None
+        if published_fallback:
+            held_out = published["held_out_test"]
+            best_cost = (
+                float(held_out["gnn_transformer_mpc_cost_usd"]["value"]),
+                "mpc_gnn_transformer",
+                "GNN-Transformer MPC",
+            )
 
         from src.simulation.config import load_simulation_config
 
@@ -424,6 +437,8 @@ class APIRequestHandler(BaseHTTPRequestHandler):
             if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value):
                 cvar_reduction = float(value)
                 break
+        if cvar_reduction is None:
+            cvar_reduction = published["cvar_peak_purchase"]["reduction_pct"]["value"]
 
         adaptive_trajectory = DATA_SOURCE.get_adaptive_trajectory()
         adaptive_violations = None
@@ -433,6 +448,13 @@ class APIRequestHandler(BaseHTTPRequestHandler):
             for row in adaptive_trajectory
         ):
             adaptive_violations = sum(row["physical_violations"] for row in adaptive_trajectory)
+        if adaptive_violations is None:
+            adaptive_violations = published["adaptive_selector"]["constraint_violations"]["value"]
+
+        savings_vs_zero = zero_action_cost - best_cost[0] if zero_action_cost is not None and not published_fallback else None
+        savings_comparison = "zero-action" if savings_vs_zero is not None else "seasonal persistence"
+        if published_fallback:
+            savings_vs_zero = published["held_out_test"]["gnn_advantage_vs_seasonal_persistence_usd"]["value"]
 
         self.send_json({
             "title": "Adaptive Energy Brain Overview",
@@ -459,11 +481,24 @@ class APIRequestHandler(BaseHTTPRequestHandler):
             "dashboard_kpis": {
                 "lowest_deployable_net_cost_usd": best_cost[0] if best_cost else None,
                 "lowest_deployable_controller": best_cost[2] if best_cost else None,
+                "lowest_deployable_savings_usd": savings_vs_zero,
+                "savings_comparison": savings_comparison,
                 "battery_capacity_kwh": battery.capacity_kwh,
                 "battery_charge_limit_kw": battery.charge_limit_kw,
                 "battery_discharge_limit_kw": battery.discharge_limit_kw,
+                "battery_soc_min": published["battery"]["soc_min"]["value"],
+                "battery_soc_max": published["battery"]["soc_max"]["value"],
                 "cvar_peak_purchase_reduction_pct": cvar_reduction,
+                "cvar_peak_purchase_zero_action_usd_per_hour": published["cvar_peak_purchase"]["zero_action_usd_per_hour"]["value"],
+                "cvar_peak_purchase_cvar_usd_per_hour": published["cvar_peak_purchase"]["cvar_usd_per_hour"]["value"],
                 "adaptive_selector_constraint_violations": adaptive_violations,
+                "adaptive_selector_routing_pct": {
+                    "gnn_mpc": published["adaptive_selector"]["gnn_mpc_routing_pct"]["value"],
+                    "dro_mpc": published["adaptive_selector"]["dro_mpc_routing_pct"]["value"],
+                    "cvar_mpc": published["adaptive_selector"]["cvar_mpc_routing_pct"]["value"],
+                },
+                "published_study_fallback": published_fallback,
+                "published_study_source": "results/published/study_summary.json" if published_fallback else None,
             },
         })
 
@@ -619,6 +654,47 @@ class APIRequestHandler(BaseHTTPRequestHandler):
     def handle_controllers_comparison(self, params):
         test_results = DATA_SOURCE.get_test_benchmark().get("results", {})
         val_results = DATA_SOURCE.get_val_benchmark().get("results", {})
+        if not test_results:
+            from src.assistant.mcp_server import get_controller_comparison
+
+            published = get_controller_comparison(partition="test")
+            rows = []
+            for controller in published["controllers"]:
+                adjusted_cost = controller.get("adjusted_cost_usd")
+                if adjusted_cost is None:
+                    adjusted_cost = controller.get("reported_cost_usd")
+                rows.append({
+                    "controller_id": controller["controller_id"],
+                    "display_name": controller["name"],
+                    "category": "published study result",
+                    "causality": "strictly_causal" if controller["is_causal"] else "noncausal_lookahead",
+                    "is_deployable": controller["is_causal"],
+                    "test": {
+                        "adjusted_cost_usd": adjusted_cost,
+                        "savings_vs_zero_usd": None,
+                        "throughput_kwh": None,
+                        "terminal_soc": None,
+                    },
+                    "validation": {
+                        "adjusted_cost_usd": None,
+                        "savings_vs_zero_usd": None,
+                        "throughput_kwh": None,
+                        "terminal_soc": None,
+                    },
+                    "source": controller.get("source"),
+                    "synthetic": True,
+                })
+            self.send_json({
+                "status": "partial",
+                "source": "results/published/study_summary.json",
+                "synthetic": True,
+                "comparison_note": published["key_finding"],
+                "test_reference_zero_cost": None,
+                "validation_reference_zero_cost": None,
+                "controllers": rows,
+            })
+            return
+
         reg = DATA_SOURCE.get_registry()
         registry = reg.get("controllers", reg)
 
@@ -679,41 +755,39 @@ class APIRequestHandler(BaseHTTPRequestHandler):
         })
 
     def handle_research_results(self):
+        published = load_published_study_summary()
         self.send_json({
-            "phase": "8.5 Held-Out Test Evaluation",
-            "scientific_status": "Formally Audited and Verified",
-            "audit_verdict": "PASS",
-            "evaluation_period": "2026-11-07 to 2026-12-31 (1,313 hourly steps, Winter)",
+            "phase": "Published synthetic study results",
+            "scientific_status": "Documented values; full result artifacts unavailable in this checkout",
+            "audit_verdict": "DOCUMENTED",
+            "source": "results/published/study_summary.json",
+            "synthetic": True,
+            "evaluation_period": "See each cited source section; the reported studies use different horizons and must not be combined as one comparison.",
             "key_findings": [
                 {
-                    "title": "GNN-Transformer MPC Marginal Advantage",
-                    "adjusted_cost": 36532.73,
-                    "seasonal_mpc_cost": 36537.91,
-                    "absolute_advantage_usd": 5.18,
-                    "relative_advantage_pct": 0.0142,
-                    "explanation": "GNN lookahead achieved a $5.18 advantage over seasonal persistence (0.0142% of total cost) by reducing renewable export by 64.81 kWh during a 35-hour solar window. Cumulative battery throughput remained identical (31,540.80 kWh)."
+                    "title": "GNN-Transformer MPC held-out test result",
+                    "adjusted_cost": published["held_out_test"]["gnn_transformer_mpc_cost_usd"]["value"],
+                    "absolute_advantage_usd": published["held_out_test"]["gnn_advantage_vs_seasonal_persistence_usd"]["value"],
+                    "comparison": "seasonal persistence",
+                    "battery_throughput_kwh": published["held_out_test"]["gnn_battery_throughput_kwh"]["value"],
+                    "source": published["held_out_test"]["gnn_transformer_mpc_cost_usd"]["source"],
+                    "synthetic": True,
                 },
                 {
-                    "title": "Winter Heuristic Inversion",
-                    "explanation": "Rule-based price-aware baselines inverted from profitable in autumn (+$220-233) to loss-making in winter (-$15.87 and -$3.14 vs zero-action). Low solar generation plus round-trip battery losses (9.75%) and degradation ($0.02/kWh) wiped out the fixed $0.06/kWh price spread."
-                },
-                {
-                    "title": "Autonomous MPC Cycling Throttling",
-                    "explanation": "Both MPC formulations dynamically detected that cycling was marginal, throttling throughput by ~30% (31.54 FCE vs 45.50 FCE for discrete heuristic), avoiding unprofitable degradation."
-                },
-                {
-                    "title": "PPO Policy Conservatism",
-                    "explanation": "PPO converged to a near-zero dispatch policy (0.19 FCE, 190 kWh throughput), finishing at SOC 0.10 and incurring an inventory penalty (-$29.47) that resulted in net loss vs zero-action (-$10.48)."
-                },
-                {
-                    "title": "Diagnostic Oracle Scope",
-                    "explanation": "The rolling 24h oracle ($36,314.90, saving $295.75) is a noncausal diagnostic reference, capturing the local value of perfect foresight, but is not a global multi-week mathematical optimum."
+                    "title": "Forecast held-out test comparison",
+                    "metrics": published["forecast"],
+                    "source": published["forecast"]["gnn_transformer_mae_kw"]["source"],
+                    "synthetic": True,
                 }
             ],
+            "controller_costs": published["controller_costs"],
+            "risk": published["cvar_peak_purchase"],
+            "adaptive_selector": published["adaptive_selector"],
             "limitations": [
-                "Single-episode synthetic test evaluation (55 days, winter only); no multi-year asymptotic statistical significance claimed.",
-                "Deterministic point-forecast LP formulation without stochastic or chance constraints.",
-                "Simulated decision latency (14.55 ms) does not establish real-world SCADA telemetry readiness.",
+                "The full benchmark artifacts are not available in this checkout.",
+                "The published controller costs come from distinct report sections and horizons; they are not a single directly comparable ranking.",
+                "The cited sources do not publish an exact Oracle adjusted net cost.",
+                "The reported forecast metrics are synthetic case-study results, not measured campus data.",
             ]
         })
 

@@ -20,6 +20,7 @@ import uuid
 from mcp.server.mcpserver import MCPServer
 
 from src.dashboard.api import DATA_SOURCE, USER_DATASETS
+from src.published_study import load_published_study_summary
 
 logger = logging.getLogger("mcp_server")
 
@@ -136,16 +137,25 @@ def get_energy_summary(hours: int = 24, partition: str = "test") -> Dict[str, An
 
 def get_forecast_metrics() -> Dict[str, Any]:
     """Get reported aggregate metrics for the held-out forecasting test partition."""
+    published = load_published_study_summary()["forecast"]
     return {
         "model_architecture": "GNN-Transformer (Spatio-Temporal Graph Neural Network)",
         "masked_target_loss": True,
         "evaluation_partition": "held-out test",
-        "test_windows": 1267,
-        "valid_target_observations": 212856,
+        "test_windows": published["test_windows"]["value"],
+        "valid_target_observations": published["valid_target_observations"]["value"],
         "aggregate_metrics_kw": {
-            "gnn_transformer": {"mae": 12.6947, "rmse": 17.2082},
-            "seasonal_persistence": {"mae": 9.3719, "rmse": 16.2025},
+            "gnn_transformer": {
+                "mae": published["gnn_transformer_mae_kw"]["value"],
+                "rmse": published["gnn_transformer_rmse_kw"]["value"],
+            },
+            "seasonal_persistence": {
+                "mae": published["seasonal_persistence_mae_kw"]["value"],
+                "rmse": published["seasonal_persistence_rmse_kw"]["value"],
+            },
         },
+        "source": "results/published/study_summary.json",
+        "synthetic": True,
         "key_finding": "Seasonal persistence had lower aggregate MAE and RMSE than the GNN-Transformer on the held-out test partition.",
     }
 
@@ -182,12 +192,92 @@ def get_controller_comparison(partition: str = "test") -> Dict[str, Any]:
                 "degradation_cost_usd": metrics.get("battery_degradation_cost_usd", metrics.get("degradation_cost_usd")),
                 "mean_solve_latency_ms": metrics.get("latency_ms_mean", metrics.get("mean_solve_latency_ms")),
             })
+        if not results:
+            published = load_published_study_summary()
+            costs = published["controller_costs"]
+            results = [
+                {
+                    "controller_id": "mpc_gnn_transformer",
+                    "name": "GNN-Transformer MPC",
+                    "is_causal": True,
+                    "adjusted_cost_usd": published["held_out_test"]["gnn_transformer_mpc_cost_usd"]["value"],
+                    "value_verbatim": published["held_out_test"]["gnn_transformer_mpc_cost_usd"]["verbatim"],
+                    "savings_vs_zero_action_usd": None,
+                    "reported_advantage_vs_seasonal_usd": published["held_out_test"]["gnn_advantage_vs_seasonal_persistence_usd"]["value"],
+                    "reported_advantage_verbatim": published["held_out_test"]["gnn_advantage_vs_seasonal_persistence_usd"]["verbatim"],
+                    "battery_throughput_kwh": published["held_out_test"]["gnn_battery_throughput_kwh"]["value"],
+                    "source": published["held_out_test"]["gnn_transformer_mpc_cost_usd"]["source"],
+                    "synthetic": True,
+                },
+                {
+                    "controller_id": "mpc_seasonal_persistence",
+                    "name": "Seasonal Persistence MPC",
+                    "is_causal": True,
+                    "adjusted_cost_usd": None,
+                    "reported_cost_usd": published["controller_costs"]["seasonal_persistence_mpc_compound_adverse_usd"]["value"],
+                    "value_verbatim": published["controller_costs"]["seasonal_persistence_mpc_compound_adverse_usd"]["verbatim"],
+                    "source": published["controller_costs"]["seasonal_persistence_mpc_compound_adverse_usd"]["source"],
+                    "synthetic": True,
+                },
+                {
+                    "controller_id": "price_aware_continuous",
+                    "name": "Price-Aware",
+                    "is_causal": True,
+                    "adjusted_cost_usd": costs["price_aware_adjusted_net_cost_usd"]["value"],
+                    "value_verbatim": costs["price_aware_adjusted_net_cost_usd"]["verbatim"],
+                    "source": costs["price_aware_adjusted_net_cost_usd"]["source"],
+                    "synthetic": True,
+                },
+                {
+                    "controller_id": "price_aware_discrete",
+                    "name": "Discretized Price-Aware",
+                    "is_causal": True,
+                    "adjusted_cost_usd": costs["price_aware_discrete_adjusted_net_cost_usd"]["value"],
+                    "value_verbatim": costs["price_aware_discrete_adjusted_net_cost_usd"]["verbatim"],
+                    "source": costs["price_aware_discrete_adjusted_net_cost_usd"]["source"],
+                    "synthetic": True,
+                },
+                {
+                    "controller_id": "ppo_continuous_control",
+                    "name": "PPO / Self-Consumption",
+                    "is_causal": True,
+                    "adjusted_cost_usd": costs["ppo_self_consumption_adjusted_net_cost_usd"]["value"],
+                    "value_verbatim": costs["ppo_self_consumption_adjusted_net_cost_usd"]["verbatim"],
+                    "source": costs["ppo_self_consumption_adjusted_net_cost_usd"]["source"],
+                    "synthetic": True,
+                },
+                {
+                    "controller_id": "zero_action",
+                    "name": "Zero-Action",
+                    "is_causal": True,
+                    "adjusted_cost_usd": costs["zero_action_adjusted_net_cost_usd"]["value"],
+                    "value_verbatim": costs["zero_action_adjusted_net_cost_usd"]["verbatim"],
+                    "source": costs["zero_action_adjusted_net_cost_usd"]["source"],
+                    "synthetic": True,
+                },
+                {
+                    "controller_id": "mpc_oracle_rolling_24h",
+                    "name": "Oracle (noncausal)",
+                    "is_causal": False,
+                    "adjusted_cost_usd": costs["oracle_adjusted_net_cost_usd"]["value"],
+                    "value_verbatim": None,
+                    "source": costs["oracle_adjusted_net_cost_usd"]["source"],
+                    "synthetic": True,
+                },
+            ]
         return {
-            "partition": "test (held-out 1,314 hours)",
-            "benchmark_period": "January 1 to February 24",
-            "total_intervals": 1314,
+            "partition": "test unavailable; published synthetic values from cited contexts" if not results_map else "test (held-out 1,314 hours)",
+            "benchmark_period": None if not results_map else "January 1 to February 24",
+            "total_intervals": None if not results_map else 1314,
             "controllers": results,
-            "key_finding": "GNN-Transformer MPC achieved lowest deployable adjusted net cost ($36,532.73), saving $5.18 over Seasonal Persistence MPC with identical 31,540.80 kWh battery throughput.",
+            "source": "results/published/study_summary.json" if not results_map else "saved held-out test benchmark artifacts",
+            "synthetic": True,
+            "key_finding": (
+                "Published values are synthetic results from different report sections and horizons; "
+                "they are not one directly comparable ranking. The cited sources do not publish an exact Oracle adjusted net cost."
+                if not results_map
+                else "GNN-Transformer MPC achieved the lowest deployable adjusted net cost, saving $5.18 over Seasonal Persistence MPC with identical reported battery throughput."
+            ),
         }
     else:
         val_data = DATA_SOURCE.get_val_benchmark()
@@ -208,7 +298,18 @@ def get_risk_results(condition: str = "all") -> Dict[str, Any]:
     tradeoff = DATA_SOURCE.get_cvar_tradeoff()
     
     if not cvar_data:
-        return {"status": "unavailable", "message": "CVaR experiment results not found."}
+        published = load_published_study_summary()["cvar_peak_purchase"]
+        return {
+            "status": "partial",
+            "results": {
+                "zero_action_peak_purchase_usd_per_hour": published["zero_action_usd_per_hour"]["value"],
+                "cvar_peak_purchase_usd_per_hour": published["cvar_usd_per_hour"]["value"],
+                "peak_purchase_reduction_pct": published["reduction_pct"]["value"],
+            },
+            "source": "results/published/study_summary.json",
+            "synthetic": True,
+            "message": "Full CVaR artifacts are missing; returning the documented compound-stress peak-purchase result.",
+        }
         
     conditions = cvar_data.get("conditions", {})
     if condition != "all" and condition in conditions:
@@ -251,16 +352,22 @@ def get_adaptive_policy_results() -> Dict[str, Any]:
     """Get Phase 12 Adaptive Policy Selection benchmarks and dynamic switching statistics."""
     adaptive_data = DATA_SOURCE.get_adaptive_results()
     trajectory = DATA_SOURCE.get_adaptive_trajectory()
-    
+    published = load_published_study_summary()["adaptive_selector"]
+    distribution = {
+        "mpc_gnn_transformer": published["gnn_mpc_routing_pct"]["value"],
+        "mpc_dro_robust": published["dro_mpc_routing_pct"]["value"],
+        "mpc_cvar_balanced": published["cvar_mpc_routing_pct"]["value"],
+    }
     switching_summary = {
-        "total_hours": len(trajectory),
-        "policy_distribution_pct": {
-            "mpc_gnn_transformer": 59.2,
-            "mpc_dro_robust": 33.8,
-            "mpc_cvar_balanced": 7.0,
-        },
-        "physical_violations": 0,
-        "mean_feature_extraction_overhead_ms": 1.2,
+        "total_hours": len(trajectory) if trajectory else published["trajectory_steps"]["value"],
+        "policy_distribution_pct": distribution,
+        "physical_violations": (
+            sum(row.get("physical_violations", row.get("constraint_violations", 0)) for row in trajectory)
+            if trajectory else published["constraint_violations"]["value"]
+        ),
+        "mean_feature_extraction_overhead_ms": None,
+        "source": "adaptive switching trajectory" if trajectory else "results/published/study_summary.json",
+        "synthetic": True,
     }
     
     return {
@@ -751,6 +858,8 @@ def get_risk_metrics() -> Dict[str, Any]:
         ]
         if all(isinstance(value, int) and not isinstance(value, bool) and value >= 0 for value in counts):
             violations = sum(counts)
+    if violations is None:
+        violations = load_published_study_summary()["adaptive_selector"]["constraint_violations"]["value"]
     result_status = "success" if cvar_available and dro_available and violations is not None else "partial"
     if not cvar_available and not dro_available and violations is None:
         result_status = "unavailable"
@@ -760,9 +869,9 @@ def get_risk_metrics() -> Dict[str, Any]:
             "cvar": cvar,
             "dro": dro,
             "constraint_violations": violations,
-            "constraint_violations_source": "adaptive switching trajectory" if trajectory else None,
+            "constraint_violations_source": "adaptive switching trajectory" if trajectory else "results/published/study_summary.json",
         },
-        "CVaR/DRO research artifacts and adaptive switching trajectory",
+        "CVaR/DRO research artifacts, adaptive switching trajectory, and published study summary",
         True,
     )
 

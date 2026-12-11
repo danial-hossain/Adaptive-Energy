@@ -1,0 +1,214 @@
+{
+  "controller_costs": {
+    "gnn_transformer_mpc_compound_adverse_usd": {
+      "value": 5215.73,
+      "verbatim": "$5,215.73",
+      "source": "docs/part11_completion_report.md#3.1 Controller Benchmark Across Operating Conditions",
+      "synthetic": true
+    },
+    "seasonal_persistence_mpc_compound_adverse_usd": {
+      "value": 5224.83,
+      "verbatim": "$5,224.83",
+      "source": "docs/part12_completion_report.md#3.1 72-Hour Development Slice Benchmark",
+      "synthetic": true
+    },
+    "price_aware_adjusted_net_cost_usd": {
+      "value": 43645.30408,
+      "verbatim": "Price-Aware $43,645.304080",
+      "source": "docs/development_handoff.md#Part 6.4: Secondary economic metric implementation",
+      "synthetic": true
+    },
+    "price_aware_discrete_adjusted_net_cost_usd": {
+      "value": 43632.76,
+      "verbatim": "adjusted cost $43,632.76",
+      "source": "docs/development_handoff.md#Part 6.4: Observation sufficiency, policy representability, and heuristic validation",
+      "synthetic": true
+    },
+    "zero_action_adjusted_net_cost_usd": {
+      "value": 43866.171334,
+      "verbatim": "Zero-Action $43,866.171334",
+      "source": "docs/development_handoff.md#Part 6.4: Secondary economic metric implementation",
+      "synthetic": true
+    },
+    "ppo_self_consumption_adjusted_net_cost_usd": {
+      "value": 43865.245018,
+      "verbatim": "PPO/Self-Consumption $43,865.245018",
+      "source": "docs/development_handoff.md#Part 6.4: Secondary economic metric implementation",
+      "synthetic": true
+    },
+    "oracle_adjusted_net_cost_usd": {
+      "value": null,
+      "source": "docs/development_handoff.md#1. Phase 13.5 Completed Outcomes",
+      "synthetic": true,
+      "note": "The cited sources describe an Oracle gap but do not publish an exact Oracle adjusted net cost."
+    }
+  },
+  "compound_stress": {
+    "zero_action_net_cost_usd": {
+      "value": 5538.23,
+      "verbatim": "$5,538.23",
+      "source": "docs/part12_completion_report.md#3.1 72-Hour Development Slice Benchmark",
+      "synthetic": true
+    },
+    "gnn_transformer_mpc_net_cost_usd": {
+      "value": 5219.65,
+      "verbatim": "$5,219.65",
+      "source": "docs/part12_completion_report.md#3.1 72-Hour Development Slice Benchmark",
+      "synthetic": true
+    },
+    "adaptive_selector_net_cost_usd": {
+      "value": 5219.65,
+      "verbatim": "$5,219.65",
+      "source": "docs/part12_completion_report.md#3.1 72-Hour Development Slice Benchmark",
+      "synthetic": true
+    },
+    "adaptive_selector_savings_vs_zero_action_usd": {
+      "value": 318.58,
+      "verbatim": "+$318.58",
+      "source": "docs/part12_completion_report.md#3.1 72-Hour Development Slice Benchmark",
+      "synthetic": true
+    }
+  },
+  "held_out_test": {
+    "gnn_transformer_mpc_cost_usd": {
+      "value": 36532.73,
+      "verbatim": "$36,532.73",
+      "source": "docs/development_handoff.md#2. Phase 9 Completed Outcomes",
+      "synthetic": true
+    },
+    "gnn_advantage_vs_seasonal_persistence_usd": {
+      "value": 5.18,
+      "verbatim": "$5.18",
+      "source": "docs/development_handoff.md#2. Phase 9 Completed Outcomes",
+      "synthetic": true
+    },
+    "gnn_battery_throughput_kwh": {
+      "value": 31540.8,
+      "verbatim": "31,540.80 kWh",
+      "source": "docs/development_handoff.md#2. Phase 9 Completed Outcomes",
+      "synthetic": true
+    }
+  },
+  "battery": {
+    "capacity_kwh": {
+      "value": 500,
+      "verbatim": "500 kWh",
+      "source": "docs/part11_completion_report.md#Executive Summary",
+      "synthetic": true
+    },
+    "charge_limit_kw": {
+      "value": 150,
+      "verbatim": "charge limit 150 kW",
+      "source": "docs/part11_completion_report.md#Executive Summary",
+      "synthetic": true
+    },
+    "discharge_limit_kw": {
+      "value": 150,
+      "verbatim": "discharge limit 150 kW",
+      "source": "docs/part11_completion_report.md#Executive Summary",
+      "synthetic": true
+    },
+    "soc_min": {
+      "value": 0.1,
+      "verbatim": "SOC limits 0.10–0.90",
+      "source": "docs/part11_completion_report.md#Executive Summary",
+      "synthetic": true
+    },
+    "soc_max": {
+      "value": 0.9,
+      "verbatim": "SOC limits 0.10–0.90",
+      "source": "docs/part11_completion_report.md#Executive Summary",
+      "synthetic": true
+    }
+  },
+  "cvar_peak_purchase": {
+    "zero_action_usd_per_hour": {
+      "value": 164.95,
+      "verbatim": "$164.95/h",
+      "source": "docs/part11_completion_report.md#1.3 Scientific Metric Reconciliation",
+      "synthetic": true
+    },
+    "cvar_usd_per_hour": {
+      "value": 114.71,
+      "verbatim": "$114.71/h",
+      "source": "docs/part11_completion_report.md#1.3 Scientific Metric Reconciliation",
+      "synthetic": true
+    },
+    "reduction_pct": {
+      "value": 30.5,
+      "verbatim": "30.5%",
+      "source": "docs/part11_completion_report.md#1.3 Scientific Metric Reconciliation",
+      "synthetic": true
+    }
+  },
+  "adaptive_selector": {
+    "trajectory_steps": {
+      "value": 71,
+      "verbatim": "71-step hourly trajectory",
+      "source": "docs/part12_completion_report.md#3.2 Dynamic Switching Profile Under Compound Adverse Stress",
+      "synthetic": true
+    },
+    "gnn_mpc_routing_pct": {
+      "value": 59.2,
+      "verbatim": "59.2%",
+      "source": "docs/part12_completion_report.md#3.2 Dynamic Switching Profile Under Compound Adverse Stress",
+      "synthetic": true
+    },
+    "dro_mpc_routing_pct": {
+      "value": 33.8,
+      "verbatim": "33.8%",
+      "source": "docs/part12_completion_report.md#3.2 Dynamic Switching Profile Under Compound Adverse Stress",
+      "synthetic": true
+    },
+    "cvar_mpc_routing_pct": {
+      "value": 7.0,
+      "verbatim": "7.0%",
+      "source": "docs/part12_completion_report.md#3.2 Dynamic Switching Profile Under Compound Adverse Stress",
+      "synthetic": true
+    },
+    "constraint_violations": {
+      "value": 0,
+      "verbatim": "0 across all 71 simulation intervals",
+      "source": "docs/part12_completion_report.md#3.2 Dynamic Switching Profile Under Compound Adverse Stress",
+      "synthetic": true
+    }
+  },
+  "forecast": {
+    "test_windows": {
+      "value": 1267,
+      "verbatim": "1,267 test windows",
+      "source": "docs/part5_completion_report.md#Part 5.10 held-out evaluation",
+      "synthetic": true
+    },
+    "valid_target_observations": {
+      "value": 212856,
+      "verbatim": "212,856",
+      "source": "docs/part5_completion_report.md#Part 5.10 held-out evaluation",
+      "synthetic": true
+    },
+    "gnn_transformer_mae_kw": {
+      "value": 12.6947,
+      "verbatim": "12.6947",
+      "source": "docs/part5_completion_report.md#Part 5.10 held-out evaluation",
+      "synthetic": true
+    },
+    "gnn_transformer_rmse_kw": {
+      "value": 17.2082,
+      "verbatim": "17.2082",
+      "source": "docs/part5_completion_report.md#Part 5.10 held-out evaluation",
+      "synthetic": true
+    },
+    "seasonal_persistence_mae_kw": {
+      "value": 9.3719,
+      "verbatim": "9.3719",
+      "source": "docs/part5_completion_report.md#Part 5.10 held-out evaluation",
+      "synthetic": true
+    },
+    "seasonal_persistence_rmse_kw": {
+      "value": 16.2025,
+      "verbatim": "16.2025",
+      "source": "docs/part5_completion_report.md#Part 5.10 held-out evaluation",
+      "synthetic": true
+    }
+  }
+}

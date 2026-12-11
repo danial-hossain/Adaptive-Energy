@@ -419,13 +419,21 @@ def test_risk_metrics_combine_cvar_dro_and_constraint_violations(monkeypatch):
     assert result["data"]["dro"]["conditions"]
 
 
-def test_risk_metrics_marks_missing_artifacts_unavailable(monkeypatch):
+def test_risk_metrics_uses_published_constraints_when_artifacts_are_missing(monkeypatch):
     monkeypatch.setattr(mcp_module, "get_risk_results", lambda: {"status": "unavailable"})
     monkeypatch.setattr(mcp_module, "get_dro_results", lambda: {"status": "unavailable"})
     monkeypatch.setattr(mcp_module.DATA_SOURCE, "get_adaptive_trajectory", lambda: [])
     result = get_risk_metrics()
-    assert result["status"] == "unavailable"
-    assert result["data"]["constraint_violations"] is None
+    assert result["status"] == "partial"
+    assert result["data"]["constraint_violations"] == 0
+
+
+def test_risk_results_use_published_peak_metrics_without_artifacts(monkeypatch):
+    monkeypatch.setattr(mcp_module.DATA_SOURCE, "get_cvar_results", lambda: {})
+    monkeypatch.setattr(mcp_module.DATA_SOURCE, "get_cvar_tradeoff", lambda: [])
+    result = get_risk_results()
+    assert result["status"] == "partial"
+    assert result["results"]["peak_purchase_reduction_pct"] == 30.5
 
 
 def test_mcp_cli_supports_stdio_and_streamable_http_without_binding_ports(monkeypatch):

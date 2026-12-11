@@ -118,14 +118,27 @@ class AssistantOrchestrator:
 
         # Controller Comparison & Results
         if any(w in q_lower for w in ("compare", "comparison", "benchmark", "best controller", "seasonal vs gnn")):
+            comparison = mcp_data.get("get_controller_comparison", {})
+            controllers = comparison.get("controllers", []) if isinstance(comparison, dict) else []
+            if controllers:
+                lines = [
+                    "**Published controller cost evidence:**",
+                    "",
+                    "- These synthetic results come from different report sections and horizons; they are not one directly comparable ranking.",
+                ]
+                for controller in controllers:
+                    name = controller.get("name", controller.get("controller_id", "Controller"))
+                    value = controller.get("value_verbatim")
+                    if value is None and controller.get("adjusted_cost_usd") is None:
+                        value = "not reported in the cited sources"
+                    elif value is None:
+                        value = f"${controller['adjusted_cost_usd']:,.2f}"
+                    lines.append(f"- **{name}:** {value}.")
+                lines.append("- The cited sources do not publish an exact Oracle adjusted net cost.")
+                return "\n".join(lines)
             return (
-                "**Authoritative Phase 8.5 Test Benchmark Results (1,314 Held-Out Hours):**\n\n"
-                "- **GNN-Transformer MPC:** Lowest deployable adjusted net cost (**$36,532.73**), saving **$5.18** over Seasonal Persistence MPC with identical 31,540.80 kWh throughput (31.54 FCE).\n"
-                "- **Seasonal Persistence MPC:** $36,537.91 adjusted net cost.\n"
-                "- **Continuous Price-Aware Baseline:** $36,881.33 adjusted net cost.\n"
-                "- **Zero-Action Baseline:** $39,267.88 net cost ($2,735.15 savings achieved by GNN-MPC).\n"
-                "- **Oracle 24h Benchmark:** $36,157.06 noncausal theoretical ceiling (not deployable).\n"
-                "- **PPO Continuous Control:** Underperformed heuristics due to partial observability and value estimation horizon limits."
+                "The full controller result artifacts are missing, and no cited published "
+                "controller values are available for this comparison."
             )
 
         # Risk-Aware Control: CVaR vs DRO

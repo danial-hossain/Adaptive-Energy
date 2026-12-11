@@ -16,7 +16,7 @@ class EmptyArtifacts:
         return []
 
 
-def test_dashboard_overview_reports_missing_results_as_unavailable(monkeypatch):
+def test_dashboard_overview_uses_published_study_results_when_artifacts_are_missing(monkeypatch):
     monkeypatch.setattr(api, "DATA_SOURCE", EmptyArtifacts())
     handler = api.APIRequestHandler.__new__(api.APIRequestHandler)
     responses = []
@@ -27,9 +27,12 @@ def test_dashboard_overview_reports_missing_results_as_unavailable(monkeypatch):
     result = responses[0]
     kpis = result["dashboard_kpis"]
     battery = load_simulation_config().battery
-    assert kpis["lowest_deployable_net_cost_usd"] is None
-    assert kpis["cvar_peak_purchase_reduction_pct"] is None
-    assert kpis["adaptive_selector_constraint_violations"] is None
+    assert kpis["lowest_deployable_net_cost_usd"] == 36532.73
+    assert kpis["lowest_deployable_savings_usd"] == 5.18
+    assert kpis["savings_comparison"] == "seasonal persistence"
+    assert kpis["published_study_fallback"] is True
+    assert kpis["cvar_peak_purchase_reduction_pct"] == 30.5
+    assert kpis["adaptive_selector_constraint_violations"] == 0
     assert kpis["battery_capacity_kwh"] == battery.capacity_kwh
     assert kpis["battery_charge_limit_kw"] == battery.charge_limit_kw
     assert kpis["battery_discharge_limit_kw"] == battery.discharge_limit_kw

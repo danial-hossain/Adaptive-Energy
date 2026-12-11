@@ -1327,3 +1327,20 @@ Known limits: model-written general explanations can be wrong; only direct recog
 - **Next bounded task:** when the verified Colab split/checkpoint artifacts are
   available on an authorized machine, rerun the 33 recorded artifact-dependent
   tests and evaluate tree baselines on those canonical splits.
+
+## Current requested work — Phase 11: Published study results
+
+- Added `results/published/study_summary.json` with citation-backed synthetic
+  values for controller costs, battery limits, the CVaR hourly peak, adaptive
+  routing, and the reported forecast test metrics. An exact Oracle adjusted
+  cost is not stated in the cited sources, so its value is `null`; costs from
+  different report sections and horizons are explicitly not a single ranking.
+- Dashboard overview/research results, MCP forecast/comparison/risk/adaptive
+  tools, FastAPI forecasts, and the offline agent use this summary when full
+  result artifacts are missing. No synthetic hourly telemetry was added.
+- Exact focused verification:
+  `.\.venv\Scripts\python.exe -m pytest tests\test_published_study.py tests\test_dashboard_overview.py tests\test_mcp_server.py tests\test_forecast_metrics_api.py -q -p no:cacheprovider`
+  passed **43 tests**. A follow-up focused published-study/FastAPI/agent
+  command passed **4 tests**.
+- **Next bounded task:** Phase 12, match the supplied dashboard reference
+  while retaining routes, data bindings, and accessibility behavior.
