@@ -4,28 +4,30 @@
 
 - Implemented lazy Gemini/Ollama model imports, the Render in-memory MCP
   transport, safe agent fallback, chart retries/error UI, shared page-shell
-  primitives, consistent all-route layout, and wide dusk artwork. These
-  changes remain local and have not yet been pushed or redeployed.
+  primitives, consistent all-route layout, and wide dusk artwork. The changes
+  were pushed and deployed as `ca241cb`.
 - The exact local Render start path on port 8787 served all 12 requested pages
   with HTTP 200; browser checks found no console errors, the dashboard chart
   rendered at 1440 and 1920 widths, and sidebar geometry matched across routes
   (x=32 at 1440 and x=256 at 1920; width 220). The 390px view had no horizontal
   overflow. Screenshots are in `docs/screenshots/gateway/` and are not live-site
   captures.
-- Gemini assistant and planning requests succeeded locally; one agent request
-  encountered a transient 503 before a successful retry. A separate
-  approval-gated one-hour synthetic `zero_action` run completed after approval.
-  No API key or secret was printed or recorded. Hosted-site verification is
-  still pending.
+- Commit `ca241cb` is pushed and deployed. The live route sweep passed at both
+  desktop sizes with no browser or HTTP errors; the chart timezone and dusk
+  scene were verified, with screenshots under `docs/screenshots/live/`.
+- Live Gemini assistant and approval-gated one-hour synthetic `zero_action`
+  requests succeeded. The exact multi-tool planning question returned the
+  safe error fallback on four attempts; inspect hosted server logs before
+  claiming this planning flow works. Local agent planning succeeded on retry.
+  No API key or secret was printed or recorded.
 - Full Python suite:
   `.\.venv\Scripts\python.exe -m pytest tests -q -p no:cacheprovider --tb=no`
   — **1,234 passed, 32 failed, 3 warnings**. Exact comparison with
   `test_baseline_failures.txt` found **no new failure IDs**; one previously
   recorded artifact-dependent failure now passes. Frontend tests: **18
   passed**; Vite production build succeeded.
-- **Next bounded task:** authenticate GitHub push, deploy these changes, then
-  verify the requested live Render routes, chart, Gemini agent/approval flow,
-  and capture true live screenshots.
+- **Next bounded task:** identify the server-side cause of the repeated live
+  Gemini planning fallback, then rerun the exact planning request.
 
 ## Phase 1: Local Ollama and Gemini provider
 

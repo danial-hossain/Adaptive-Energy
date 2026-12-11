@@ -1,0 +1,436 @@
+{
+  "records": [
+    {
+      "route": "/",
+      "viewport": 1440,
+      "http": 200,
+      "h1": "Good evening, grid operator",
+      "sidebar": {
+        "x": 32,
+        "width": 220
+      },
+      "body": {
+        "scroll": 1440,
+        "client": 1440
+      },
+      "dark": true,
+      "background_loaded": true,
+      "chart_area": 1
+    },
+    {
+      "route": "/energy",
+      "viewport": 1440,
+      "http": 200,
+      "h1": "Understand your energy.\nMake informed decisions.",
+      "sidebar": {
+        "x": 32,
+        "width": 220
+      },
+      "body": {
+        "scroll": 1440,
+        "client": 1440
+      },
+      "dark": true,
+      "background_loaded": true,
+      "chart_area": 0
+    },
+    {
+      "route": "/data",
+      "viewport": 1440,
+      "http": 200,
+      "h1": "Bring your energy into focus.",
+      "sidebar": {
+        "x": 32,
+        "width": 220
+      },
+      "body": {
+        "scroll": 1440,
+        "client": 1440
+      },
+      "dark": true,
+      "background_loaded": true,
+      "chart_area": 0
+    },
+    {
+      "route": "/forecasting",
+      "viewport": 1440,
+      "http": 200,
+      "h1": "Forecast",
+      "sidebar": {
+        "x": 32,
+        "width": 220
+      },
+      "body": {
+        "scroll": 1440,
+        "client": 1440
+      },
+      "dark": true,
+      "background_loaded": true,
+      "chart_area": 0
+    },
+    {
+      "route": "/battery",
+      "viewport": 1440,
+      "http": 200,
+      "h1": "Understand your energy.\nMake informed decisions.",
+      "sidebar": {
+        "x": 32,
+        "width": 220
+      },
+      "body": {
+        "scroll": 1440,
+        "client": 1440
+      },
+      "dark": true,
+      "background_loaded": true,
+      "chart_area": 0
+    },
+    {
+      "route": "/adaptive",
+      "viewport": 1440,
+      "http": 200,
+      "h1": "Smart Energy Control & Policy Routing",
+      "sidebar": {
+        "x": 32,
+        "width": 220
+      },
+      "body": {
+        "scroll": 1440,
+        "client": 1440
+      },
+      "dark": true,
+      "background_loaded": true,
+      "chart_area": 0
+    },
+    {
+      "route": "/comparison",
+      "viewport": 1440,
+      "http": 200,
+      "h1": "Which Energy Strategy Works Best?",
+      "sidebar": {
+        "x": 32,
+        "width": 220
+      },
+      "body": {
+        "scroll": 1440,
+        "client": 1440
+      },
+      "dark": true,
+      "background_loaded": true,
+      "chart_area": 0
+    },
+    {
+      "route": "/risk",
+      "viewport": 1440,
+      "http": 200,
+      "h1": "Energy Risk & Reliability",
+      "sidebar": {
+        "x": 32,
+        "width": 220
+      },
+      "body": {
+        "scroll": 1440,
+        "client": 1440
+      },
+      "dark": true,
+      "background_loaded": true,
+      "chart_area": 0
+    },
+    {
+      "route": "/assistant",
+      "viewport": 1440,
+      "http": 200,
+      "h1": "Ask Your Energy AI",
+      "sidebar": {
+        "x": 32,
+        "width": 220
+      },
+      "body": {
+        "scroll": 1440,
+        "client": 1440
+      },
+      "dark": true,
+      "background_loaded": true,
+      "chart_area": 0
+    },
+    {
+      "route": "/research",
+      "viewport": 1440,
+      "http": 200,
+      "h1": "Scientific Research Findings & Post-Evaluation Audit",
+      "sidebar": {
+        "x": 32,
+        "width": 220
+      },
+      "body": {
+        "scroll": 1440,
+        "client": 1440
+      },
+      "dark": true,
+      "background_loaded": true,
+      "chart_area": 0
+    },
+    {
+      "route": "/docs",
+      "viewport": 1440,
+      "http": 200,
+      "h1": "Adaptive Energy Brain",
+      "sidebar": {
+        "x": 32,
+        "width": 220
+      },
+      "body": {
+        "scroll": 1440,
+        "client": 1440
+      },
+      "dark": true,
+      "background_loaded": true,
+      "chart_area": 0
+    },
+    {
+      "route": "/about",
+      "viewport": 1440,
+      "http": 200,
+      "h1": "About the Adaptive Energy Brain Project",
+      "sidebar": {
+        "x": 32,
+        "width": 220
+      },
+      "body": {
+        "scroll": 1440,
+        "client": 1440
+      },
+      "dark": true,
+      "background_loaded": true,
+      "chart_area": 0
+    },
+    {
+      "route": "/",
+      "viewport": 1920,
+      "http": 200,
+      "h1": "Good evening, grid operator",
+      "sidebar": {
+        "x": 256,
+        "width": 220
+      },
+      "body": {
+        "scroll": 1920,
+        "client": 1920
+      },
+      "dark": true,
+      "background_loaded": true,
+      "chart_area": 1
+    },
+    {
+      "route": "/energy",
+      "viewport": 1920,
+      "http": 200,
+      "h1": "Understand your energy.\nMake informed decisions.",
+      "sidebar": {
+        "x": 256,
+        "width": 220
+      },
+      "body": {
+        "scroll": 1920,
+        "client": 1920
+      },
+      "dark": true,
+      "background_loaded": true,
+      "chart_area": 0
+    },
+    {
+      "route": "/data",
+      "viewport": 1920,
+      "http": 200,
+      "h1": "Bring your energy into focus.",
+      "sidebar": {
+        "x": 256,
+        "width": 220
+      },
+      "body": {
+        "scroll": 1920,
+        "client": 1920
+      },
+      "dark": true,
+      "background_loaded": true,
+      "chart_area": 0
+    },
+    {
+      "route": "/forecasting",
+      "viewport": 1920,
+      "http": 200,
+      "h1": "Forecast",
+      "sidebar": {
+        "x": 256,
+        "width": 220
+      },
+      "body": {
+        "scroll": 1920,
+        "client": 1920
+      },
+      "dark": true,
+      "background_loaded": true,
+      "chart_area": 0
+    },
+    {
+      "route": "/battery",
+      "viewport": 1920,
+      "http": 200,
+      "h1": "Understand your energy.\nMake informed decisions.",
+      "sidebar": {
+        "x": 256,
+        "width": 220
+      },
+      "body": {
+        "scroll": 1920,
+        "client": 1920
+      },
+      "dark": true,
+      "background_loaded": true,
+      "chart_area": 0
+    },
+    {
+      "route": "/adaptive",
+      "viewport": 1920,
+      "http": 200,
+      "h1": "Smart Energy Control & Policy Routing",
+      "sidebar": {
+        "x": 256,
+        "width": 220
+      },
+      "body": {
+        "scroll": 1920,
+        "client": 1920
+      },
+      "dark": true,
+      "background_loaded": true,
+      "chart_area": 0
+    },
+    {
+      "route": "/comparison",
+      "viewport": 1920,
+      "http": 200,
+      "h1": "Which Energy Strategy Works Best?",
+      "sidebar": {
+        "x": 256,
+        "width": 220
+      },
+      "body": {
+        "scroll": 1920,
+        "client": 1920
+      },
+      "dark": true,
+      "background_loaded": true,
+      "chart_area": 0
+    },
+    {
+      "route": "/risk",
+      "viewport": 1920,
+      "http": 200,
+      "h1": "Energy Risk & Reliability",
+      "sidebar": {
+        "x": 256,
+        "width": 220
+      },
+      "body": {
+        "scroll": 1920,
+        "client": 1920
+      },
+      "dark": true,
+      "background_loaded": true,
+      "chart_area": 0
+    },
+    {
+      "route": "/assistant",
+      "viewport": 1920,
+      "http": 200,
+      "h1": "Ask Your Energy AI",
+      "sidebar": {
+        "x": 256,
+        "width": 220
+      },
+      "body": {
+        "scroll": 1920,
+        "client": 1920
+      },
+      "dark": true,
+      "background_loaded": true,
+      "chart_area": 0
+    },
+    {
+      "route": "/research",
+      "viewport": 1920,
+      "http": 200,
+      "h1": "Scientific Research Findings & Post-Evaluation Audit",
+      "sidebar": {
+        "x": 256,
+        "width": 220
+      },
+      "body": {
+        "scroll": 1920,
+        "client": 1920
+      },
+      "dark": true,
+      "background_loaded": true,
+      "chart_area": 0
+    },
+    {
+      "route": "/docs",
+      "viewport": 1920,
+      "http": 200,
+      "h1": "Adaptive Energy Brain",
+      "sidebar": {
+        "x": 256,
+        "width": 220
+      },
+      "body": {
+        "scroll": 1920,
+        "client": 1920
+      },
+      "dark": true,
+      "background_loaded": true,
+      "chart_area": 0
+    },
+    {
+      "route": "/about",
+      "viewport": 1920,
+      "http": 200,
+      "h1": "About the Adaptive Energy Brain Project",
+      "sidebar": {
+        "x": 256,
+        "width": 220
+      },
+      "body": {
+        "scroll": 1920,
+        "client": 1920
+      },
+      "dark": true,
+      "background_loaded": true,
+      "chart_area": 0
+    },
+    {
+      "route": "/",
+      "viewport": 1920,
+      "height": 900,
+      "http": 200,
+      "vibe": true
+    },
+    {
+      "route": "/energy",
+      "viewport": 1440,
+      "height": 960,
+      "http": 200,
+      "vibe": true
+    },
+    {
+      "route": "/",
+      "viewport": 390,
+      "body": {
+        "scroll": 390,
+        "client": 390
+      }
+    }
+  ],
+  "console_errors": [],
+  "http_errors": []
+}

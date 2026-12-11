@@ -25,10 +25,16 @@
   — **1,234 passed, 32 failed, 3 warnings**. All 32 failing test IDs are in
   `docs/test_baseline_failures.txt`; one baseline failure was resolved and no
   new failures were introduced.
-- Not completed: pushing/deploying the changes and verifying/screenshotting
-  the live Render site. `gh auth status` reports no authenticated GitHub
-  session, so current hosted agent behavior and true live screenshots remain
-  unverified.
+- Commit `ca241cb` was pushed and deployed. The requested 12 live routes and
+  chart were verified; 1440x960 and 1920x1080 page screenshots, `all_pages.png`,
+  both dusk-vibe screenshots, and a live approval screenshot are in
+  `docs/screenshots/live/`. The chart API returned 24 synthetic Asia/Dhaka
+  records; its maximum solar record at 06:00Z is 12:00 local.
+- A live Gemini assistant call succeeded. A live one-hour synthetic agent
+  simulation was held for approval and completed after approval. The exact
+  Gemini planning prompt returned the safe `status:error` fallback on four
+  attempts, so that specific live behavior remains unresolved. Full evidence
+  is in `docs/live_agent_check.md`.
 
 ## Phase 11–18 continuation (2026-12-11)
 
