@@ -1,5 +1,40 @@
 # Development Handoff
 
+## National AI Builders final readiness — Part 2 (2026-12-11)
+
+- Added NOAA ISD acquisition, station discovery, parsing, canonical weather
+  validation, and a 168-row Dhaka sample for station `41922099999`. Raw source:
+  6,743,563 bytes, SHA-256
+  `b98f60060627eede822ca176a7e6891995d75d2e26c7fd080f2c4df5e8030ab1`;
+  committed sample: 6,395 bytes, SHA-256
+  `c8566ae9eab08fb8ab42e471511ef35e0434d92428315461c30cdc2a2389ea87`.
+- The configured OWID raw cache was absent, so the module fetched the public
+  CSV rather than claiming the user-provided manual download. Raw size:
+  9,081,888 bytes, SHA-256
+  `9d8efc4a9b1cc2ffdfa7f7f6f1e171b2922e0be2d97c0edf2982e874357ed6de`.
+  The committed Bangladesh-only sample has 126 annual rows and 13 electricity
+  mix-share columns; its SHA-256 is
+  `36045e9c0c05318b832b2c0ae67978b8d7e008538b10fb38b155d54df367993b`.
+  The source intensity column is
+  `electricity_carbon_intensity_gco2eq_per_kwh`; the latest available row
+  returned by the loader is 2025 at 696.13 g CO2e/kWh. Emissions are labelled
+  annual national averages, not real-time or site-specific.
+- Implemented exact-hour NREL/NOAA weather joins and a caller-capacity-based
+  irradiance proxy that is accepted by the existing simulator data loader.
+  Its test uses a labelled temporary parser fixture with the committed NOAA
+  sample; no real NREL observations were available. The NSRDB API host could
+  not be reached in this environment, so no NREL data or sample is fabricated.
+- Added NOAA/NREL selection routes and a weather-only display; NOAA data is
+  shown in Asia/Dhaka local time. Simulation timeseries now report OWID
+  grid-import CO2e estimates, and the dashboard/Risk page qualify the factor
+  and scope. No new dependencies were added.
+- Focused verification:
+  `.\.venv\Scripts\python.exe -m pytest tests/test_public_energy_sources.py tests/test_dashboard_public_weather.py tests/test_dashboard_overview.py tests/test_dashboard_opsd.py tests/test_public_preview_routes.py tests/test_simulation_data_loader.py -q -p no:cacheprovider`
+  — **55 passed**. `npm test --prefix frontend` — **18 passed**;
+  `npm run build --prefix frontend` — succeeded.
+- **Next bounded task:** Part 3, investigate optional CVXPY/PyG/Transformers
+  methods without adding heavy packages to the hosted profile.
+
 ## National AI Builders final readiness — Part 1 (2026-12-11)
 
 - Published GNN-MPC/CVaR-MPC/DRO-MPC comparisons are directed to the

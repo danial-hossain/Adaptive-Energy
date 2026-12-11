@@ -91,9 +91,11 @@ def test_dashboard_timeseries_uses_simulator_backed_synthetic_day_when_artifacts
     assert result["local_timezone"] == "Asia/Dhaka"
     assert all(
         row["timestamp"] and row["demand_kw"] >= 0 and row["solar_kw"] >= 0
-        and 0 <= row["battery_soc"] <= 1
+        and row["grid_import_kw"] >= 0 and 0 <= row["battery_soc"] <= 1
         for row in result["data"]
     )
+    assert result["grid_emissions"]["estimated_emissions_kg_co2e"] >= 0
+    assert "not real-time" in result["grid_emissions"]["label"]
     peak = max(result["data"], key=lambda row: row["solar_kw"])
     peak_time = datetime.fromisoformat(peak["timestamp"].replace("Z", "+00:00"))
     assert 11 <= peak_time.astimezone(ZoneInfo(result["local_timezone"])).hour <= 14

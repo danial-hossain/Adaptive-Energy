@@ -63,6 +63,23 @@ flowchart LR
   N8N[n8n workflow examples] --> FAST
 ```
 
+### Data sources
+
+| Source | What is used | License / attribution | Small sample | Live-fetch status |
+|---|---|---|---|---|
+| Synthetic scenario | Clearly labelled generated demand, solar, wind, and prices for reproducible simulation | Project-generated scenario; not measured campus data | `configs/synthetic_scenario.yaml` | Local generation verified; no external fetch |
+| OPSD Germany | Hourly country-level load, solar, and wind; not campus data | Source-specific rights may apply; see [OPSD terms](https://open-power-system-data.org/terms) and package metadata | `data/samples/opsd/opsd_format_synthetic_fixture.csv` (synthetic format fixture) | Loader and a prior real cached acquisition were verified; current raw cache is ignored |
+| NOAA ISD Dhaka | Temperature, dew point, wind, and source-native sky-cover code at Hazrat Shahjalal International station `41922099999` | NOAA NCEI public data; cite [Global Hourly / ISD](https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database) | `data/samples/noaa/noaa_dhaka_2024.csv` | 2024 station data acquired and sample/provenance checks verified |
+| NREL NSRDB Dhaka | Intended GHI, DNI, DHI, temperature, and wind inputs | Cite [NREL NSRDB](https://nsrdb.nrel.gov/data-sets) | No sample: API host was unreachable during this run; no values are fabricated | Acquisition and parser implemented; live retrieval unverified |
+| Our World in Data / Ember | Bangladesh annual electricity carbon-intensity factor and electricity-generation mix shares; emissions are estimated, not real-time | OWID CC BY 4.0 with Ember attribution; see [OWID terms](https://ourworldindata.org/how-to-use-our-world-in-data) | `data/samples/owid/bangladesh_electricity.csv` | Source CSV fetched because the configured local raw cache was absent; checksum/provenance recorded |
+| User uploads | User-supplied CSV, XLSX, or JSON measurements | User is responsible for rights and provenance | No project sample | Parsed and validated locally; origin is not independently verified |
+
+NOAA/NREL weather is validated through the canonical schema. The optional
+weather-to-solar adapter produces an explicitly derived, caller-capacity-based
+irradiance proxy; it is not a calibrated PV performance model. Bangladesh
+grid-emissions estimates use the latest available annual national average,
+not site-specific or real-time intensity.
+
 ### Main directories
 
 | Path | Purpose |

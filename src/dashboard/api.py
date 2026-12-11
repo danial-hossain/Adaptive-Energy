@@ -96,6 +96,7 @@ def _synthetic_dashboard_day():
                 for output in dispatch.renewable_outputs
                 if output.generation_type == "solar"
             ),
+            "grid_import_kw": dispatch.grid.import_power_kw,
             "battery_soc": dispatch.battery.state_after.battery_soc,
         })
     return records, scenario["campus_timezone"]
@@ -235,6 +236,117 @@ def _opsd_dashboard_data():
     }
 
 
+def _noaa_dashboard_data():
+    """Return validated station weather as descriptive, non-campus observations."""
+    from src.data.noaa import NOAADataError, load_noaa
+
+    try:
+        dataset = load_noaa()
+    except NOAADataError as exc:
+        raise DatasetError(str(exc), 503) from exc
+    records = [
+        {
+            "timestamp": row["timestamp_utc"],
+            "air_temperature_c": row.get("air_temperature_c"),
+            "dew_point_c": row.get("dew_point_c"),
+            "wind_speed_m_s": row.get("wind_speed_m_s"),
+            "sky_cover_code": row.get("sky_cover_code"),
+        }
+        for row in dataset["canonical_records"]
+    ]
+    return {
+        "meta": {
+            "id": "noaa-Dhaka",
+            "name": "NOAA Hazrat Shahjalal International weather",
+            "status": "ready",
+            "origin": "measured",
+            "source_kind": "weather",
+            "synthetic": False,
+            "local_timezone": "Asia/Dhaka",
+            "record_count": len(records),
+            "provenance": dataset["provenance"],
+        },
+        "analysis": {
+            "records": records,
+            "summary": {
+                "record_count": len(records),
+                "start": records[0]["timestamp"],
+                "end": records[-1]["timestamp"],
+                "quality": "validated hourly station observations",
+                "measurements": ["air_temperature_c", "dew_point_c", "wind_speed_m_s", "sky_cover_code"],
+            },
+            "provenance": dataset["provenance"],
+        },
+    }
+
+
+def _nrel_dashboard_data():
+    """Return NSRDB data only when a validated sample/cache is available."""
+    from src.data.nrel import NRELDataError, load_nrel
+
+    try:
+        dataset = load_nrel()
+    except NRELDataError as exc:
+        raise DatasetError(
+            "NSRDB Dhaka data is unavailable in this deployment; an API fetch has not been verified.",
+            503,
+        ) from exc
+    records = [
+        {
+            "timestamp": row["timestamp_utc"],
+            "irradiance_w_m2": row.get("irradiance_w_m2"),
+            "air_temperature_c": row.get("air_temperature_c"),
+            "wind_speed_m_s": row.get("wind_speed_m_s"),
+        }
+        for row in dataset["canonical"]["records"]
+    ]
+    return {
+        "meta": {
+            "id": "nrel-Dhaka",
+            "name": "NREL NSRDB Dhaka irradiance",
+            "status": "ready",
+            "origin": "measured",
+            "source_kind": "weather",
+            "synthetic": False,
+            "local_timezone": "Asia/Dhaka",
+            "record_count": len(records),
+            "provenance": dataset["provenance"],
+        },
+        "analysis": {
+            "records": records,
+            "summary": {
+                "record_count": len(records),
+                "start": records[0]["timestamp"],
+                "end": records[-1]["timestamp"],
+                "quality": "validated NSRDB observations",
+                "measurements": ["irradiance_w_m2", "air_temperature_c", "wind_speed_m_s"],
+            },
+            "provenance": dataset["provenance"],
+        },
+    }
+
+
+def _estimate_grid_emissions(import_kwh: float, scope: str):
+    from src.data.owid_energy import estimate_grid_import_emissions
+
+    return {**estimate_grid_import_emissions(import_kwh), "scope": scope}
+
+
+def _grid_import_kwh(records):
+    total = 0.0
+    for row in records:
+        energy = row.get("grid_import_energy_kwh")
+        if energy is None:
+            power = row.get("grid_import_kw", row.get("grid_import_power_kw"))
+            if power is None:
+                continue
+            energy = power * row.get("interval_hours", 1)
+        if isinstance(energy, bool) or not isinstance(energy, (int, float)) or not math.isfinite(energy) or energy < 0:
+            raise ValueError("Simulation grid-import energy must be finite and nonnegative.")
+        total += energy
+    return total
+
+
 class APIRequestHandler(BaseHTTPRequestHandler):
     """Handles read-only REST API requests with CORS and query parameters."""
 
@@ -349,6 +461,14 @@ class APIRequestHandler(BaseHTTPRequestHandler):
                     self.send_json(_opsd_dashboard_data()["meta"])
                 elif len(parts) == 5 and parts[3] == "opsd-DE" and parts[4] == "analysis":
                     self.send_json(_opsd_dashboard_data()["analysis"])
+                elif len(parts) == 4 and parts[3] == "noaa-Dhaka":
+                    self.send_json(_noaa_dashboard_data()["meta"])
+                elif len(parts) == 5 and parts[3] == "noaa-Dhaka" and parts[4] == "analysis":
+                    self.send_json(_noaa_dashboard_data()["analysis"])
+                elif len(parts) == 4 and parts[3] == "nrel-Dhaka":
+                    self.send_json(_nrel_dashboard_data()["meta"])
+                elif len(parts) == 5 and parts[3] == "nrel-Dhaka" and parts[4] == "analysis":
+                    self.send_json(_nrel_dashboard_data()["analysis"])
                 elif len(parts) == 4:
                     self.send_json(USER_DATASETS.get(parts[3]))
                 elif len(parts) == 5 and parts[4] == "analysis":
@@ -686,6 +806,10 @@ class APIRequestHandler(BaseHTTPRequestHandler):
                 "source": "src/data/synthetic.py through MicrogridEnvironment",
                 "synthetic": True,
                 "local_timezone": local_timezone,
+                "grid_emissions": _estimate_grid_emissions(
+                    _grid_import_kwh(selected),
+                    "illustrative synthetic simulator trajectory shown in this response",
+                ),
                 "data": selected,
             })
             return
@@ -708,6 +832,7 @@ class APIRequestHandler(BaseHTTPRequestHandler):
                 "grid_export_kw": round(r.get("grid_export_kw", 0.0), 2),
                 "battery_power_kw": round(r.get("battery_actual_kw", 0.0), 2),
                 "battery_soc": round(r.get("battery_soc_after", 0.5), 4),
+                "grid_import_kw": round(r.get("grid_import_kw", 0.0), 2),
                 "cost_usd": round(r.get("net_operating_cost", 0.0), 3),
             })
 
@@ -718,6 +843,10 @@ class APIRequestHandler(BaseHTTPRequestHandler):
             "original_length": len(records),
             "downsample_factor": downsample_factor,
             "local_timezone": local_timezone,
+            "grid_emissions": _estimate_grid_emissions(
+                _grid_import_kwh(selected),
+                f"{controller_id} {partition} simulation records in this response",
+            ),
             "data": formatted,
         })
 
@@ -977,9 +1106,15 @@ class APIRequestHandler(BaseHTTPRequestHandler):
         frontier = DATA_SOURCE.get_cvar_tradeoff()
         dro_matrix = DATA_SOURCE.get_dro_results()
         dro_sweep = DATA_SOURCE.get_dro_ambiguity_sweep()
+        reference_records, _ = _synthetic_dashboard_day()
+        grid_emissions = _estimate_grid_emissions(
+            _grid_import_kwh(reference_records),
+            "separate illustrative synthetic 24-hour dashboard trajectory; not a CVaR/DRO scenario result",
+        )
 
         self.send_json({
             "status": "available",
+            "grid_emissions_reference": grid_emissions,
             "frameworks": {
                 "cvar": {
                     "name": "Conditional Value at Risk (CVaR)",

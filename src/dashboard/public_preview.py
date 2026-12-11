@@ -28,7 +28,7 @@ PAGE_ROUTES = {
     "/comparison", "/risk", "/explorer", "/research", "/about",
     "/assistant", "/docs",
 }
-DATASET_ROUTE = re.compile(r"/api/datasets/(?:[a-f0-9]{32}|opsd-DE)(?:/(?:analysis|mapping))?\Z")
+DATASET_ROUTE = re.compile(r"/api/datasets/(?:[a-f0-9]{32}|opsd-DE|noaa-Dhaka|nrel-Dhaka)(?:/(?:analysis|mapping))?\Z")
 DATASET_MAPPING_ROUTE = re.compile(r"/api/datasets/[a-f0-9]{32}/mapping\Z")
 MODEL_ACCESS_ROUTES = frozenset({
     "/api/assistant/chat", "/api/agent/chat", "/api/agent/approve",

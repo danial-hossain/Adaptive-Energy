@@ -61,7 +61,7 @@ def _dataset_api_routes():
             suffix = next((value for value in match.groups() if value is not None), "")
             method_tail = source[match.end():match.end() + 100]
             method = "POST" if re.match(r"\s*,\s*\{\s*method:\s*['\"]POST['\"]", method_tail) else "GET"
-            for source_id in ("opsd-DE", UPLOAD_ID):
+            for source_id in ("opsd-DE", "noaa-Dhaka", "nrel-Dhaka", UPLOAD_ID):
                 endpoint = suffix.replace("${source}", source_id)
                 endpoint = endpoint.replace("${id}", UPLOAD_ID).replace("${dataset.id}", UPLOAD_ID)
                 routes.add((method, "/api/datasets" + endpoint))

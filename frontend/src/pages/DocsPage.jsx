@@ -134,8 +134,23 @@ export default function DocsPage() {
         <div className="docs-columns">
           <article><h3>Synthetic research data</h3><p>Built-in demonstration and study values are synthetic or simulated and are labelled as such. The reported research studies use different horizons; their costs are not a single combined controller ranking.</p></article>
           <article><h3>User uploads</h3><p>CSV, XLSX, and JSON uploads pass through the existing validation and analysis path. Uploaded origin is not independently verified, and uploaded data does not silently replace published research results.</p></article>
-          <article><h3>OPSD public data</h3><p>OPSD country-level data ingestion is planned for the next implementation phase; it is not presented here as an active data source until the loader, provenance record, offline sample, and tests are in place.</p></article>
+          <article><h3>Country-level and station data</h3><p>OPSD Germany is country-level grid data, not campus data. NOAA ISD provides weather observations from Dhaka&apos;s Hazrat Shahjalal International station. These sources remain clearly separated from synthetic campus scenarios.</p></article>
         </div>
+        <h3 className="docs-subheading">Data sources</h3>
+        <div className="docs-table-wrap">
+          <table className="docs-results-table">
+            <thead><tr><th>Source</th><th>What we use</th><th>License / attribution</th><th>Sample</th><th>Live fetch</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Synthetic scenario</th><td>Generated demand, solar, wind, and prices</td><td>Project-generated; not measured</td><td><code>configs/synthetic_scenario.yaml</code></td><td>Local generation</td></tr>
+              <tr><th scope="row">OPSD Germany</th><td>Country-level hourly load and renewable output</td><td><a href="https://open-power-system-data.org/terms" target="_blank" rel="noreferrer">Source-specific terms</a></td><td><code>data/samples/opsd/opsd_format_synthetic_fixture.csv</code> (synthetic fixture)</td><td>Prior real cached retrieval verified</td></tr>
+              <tr><th scope="row">NOAA ISD Dhaka</th><td>Temperature, dew point, wind, source-native sky-cover code</td><td><a href="https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database" target="_blank" rel="noreferrer">NOAA NCEI public data</a></td><td><code>data/samples/noaa/noaa_dhaka_2024.csv</code></td><td>2024 sample acquired and validated</td></tr>
+              <tr><th scope="row">NREL NSRDB Dhaka</th><td>GHI/DNI/DHI and weather, when API access is available</td><td><a href="https://nsrdb.nrel.gov/data-sets" target="_blank" rel="noreferrer">NREL NSRDB</a></td><td>No sample; API was unreachable, no values fabricated</td><td>Fetcher implemented; retrieval unverified</td></tr>
+              <tr><th scope="row">OWID / Ember</th><td>Bangladesh annual electricity carbon intensity and generation mix</td><td><a href="https://ourworldindata.org/how-to-use-our-world-in-data" target="_blank" rel="noreferrer">OWID CC BY 4.0; Ember attributed</a></td><td><code>data/samples/owid/bangladesh_electricity.csv</code></td><td>Fetched because raw cache was absent; checksummed</td></tr>
+              <tr><th scope="row">User uploads</th><td>CSV, XLSX, or JSON measurements</td><td>User-provided; rights not independently verified</td><td>Not applicable</td><td>Local parsing and validation</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="docs-note">Weather-derived solar generation is a simple irradiance-ratio proxy with an explicitly supplied capacity, not a calibrated PV model. Grid-import emissions use a yearly national average, not real-time or site-specific intensity.</p>
       </section>
 
       <section className="docs-section surface">
@@ -187,7 +202,7 @@ export default function DocsPage() {
         <ul className="docs-limitations">
           <li>Study values are synthetic reports; full Colab split, checkpoint, and benchmark artifacts are absent from this checkout.</li>
           <li>Forecast and controller outcomes are not guarantees for a user's site or evidence of real equipment control.</li>
-          <li>OPSD integration is pending; public grid data must remain clearly distinguished from campus measurements.</li>
+          <li>NREL retrieval remains unverified because the public API host was unreachable in this environment; NOAA weather and OWID annual data have committed samples and provenance.</li>
           <li>Gemini requires a server-side key; cloud calls are optional. Real embedding-model ingestion and hosted deployment are not claimed here.</li>
           <li>PPO, real-time deployment, and safety-critical grid integration remain research or future work.</li>
         </ul>

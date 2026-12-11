@@ -124,6 +124,18 @@ export default function RiskAnalytics() {
         badge="Simulation study"
       />
 
+      {riskData.grid_emissions_reference && (
+        <section className="surface p-5" aria-label="Estimated grid-import emissions">
+          <h2>Estimated grid-import emissions</h2>
+          <p>
+            {Number(riskData.grid_emissions_reference.estimated_emissions_kg_co2e).toFixed(2)} kg CO₂e for {Number(riskData.grid_emissions_reference.grid_import_kwh).toFixed(1)} kWh imported in a separate synthetic 24-hour reference simulation.
+          </p>
+          <p className="caption">
+            Uses Bangladesh&apos;s {riskData.grid_emissions_reference.year} yearly national average of {riskData.grid_emissions_reference.factor_gco2e_per_kwh} g CO₂e/kWh, not real-time or site-specific grid intensity. This is not a result from the CVaR/DRO stress matrices.
+          </p>
+        </section>
+      )}
+
       {/* Formulation Selection Tabs */}
       <div className="flex border-b border-slate-200 dark:border-slate-800 gap-4">
         <button

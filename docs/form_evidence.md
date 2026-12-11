@@ -2,11 +2,11 @@
 
 | Form item | Exact evidence |
 |---|---|
-| Data sources | `docs/opsd.md`; `src/data/opsd.py`; `configs/data_sources.yaml`; `data/samples/opsd/` |
-| Acquisition methods | `src/data/acquisition.py`; real OPSD SHA-256 cache under ignored `data/raw/opsd/`; provenance sidecar |
+| Data sources | `docs/opsd.md`; `src/data/opsd.py`; `src/data/noaa.py`; `src/data/nrel.py`; `src/data/owid_energy.py`; `docs/data_requirements.md`; samples in `data/samples/{opsd,noaa,owid}/` |
+| Acquisition methods | `src/data/acquisition.py`; NOAA 2024 raw cache plus station provenance; OWID raw SHA-256 and retrieval/source/license details; NREL fetcher implemented but API host was unreachable, so no sample is claimed |
 | Formats/parsers | `src/data/user_datasets.py`; `tests/test_user_dataset_formats.py`; `tests/test_opsd.py` |
 | Storage | `src/storage/warehouse.py`; Prefect one-shot result in `data/warehouse/` |
-| Visualization | `frontend/src/pages/OverviewDashboard.jsx`; `frontend/src/index.css`; `docs/screenshots/dashboard.png`; `docs/screenshots/render_gateway_dashboard.png` |
+| Visualization | `frontend/src/pages/OverviewDashboard.jsx`; `frontend/src/components/WeatherDatasetAnalytics.jsx`; `frontend/src/index.css`; dashboard reports CO2e estimated from hourly grid imports using OWID's annual national-average factor |
 | ML methods | GNN: `src/forecasting/models/`; RandomForest/XGBoost: `src/forecasting/baselines.py`; OPSD: `src/forecasting/opsd.py` |
 | Orchestration | `flows/energy_pipeline.py`; `docker-compose.n8n.yml`; `n8n/workflows/`; latest n8n callback/synthetic run `020746b529d746a38a14b147dc224e04` (24/24 hours, zero violations); production webhook ingress limitation recorded in `docs/n8n_live_run.md` |
 | APIs/exports | `src/dashboard/api.py`; `src/api_fastapi/app.py`; `tests/test_api_fastapi.py` |
@@ -25,7 +25,7 @@
 | Workflow automation | Previous live local n8n webhook run (`7551108d469c43ada4299770930a8fcc`) and latest n8n one-shot callback/synthetic run (`020746b529d746a38a14b147dc224e04`) are recorded in `docs/n8n_live_run.md`. The latest run completed 24 synthetic hours; ingress returned 404 for CLI-imported workflows, uploaded records were not consumed, and SMTP was omitted. |
 | Local runtimes/models | Ollama live checks with both installed `qwen2.5:3b` and `llama3.2:3b`, using the same battery-SOC question |
 | AI-DLC | `AGENTS.md`; phase commits; `docs/development_handoff.md`; `specs/` |
-| /docs page | `frontend/src/pages/DocsPage.jsx`; `docs/screenshots/docs_page.png`; `docs/screenshots/gateway/docs_1440.png` and `docs/screenshots/gateway/docs_1920.png` (local port 8787) |
+| /docs page | `frontend/src/pages/DocsPage.jsx` includes source, use, license, sample-path, and live-fetch-status table; `docs/screenshots/docs_page.png`; `docs/screenshots/gateway/docs_1440.png` and `docs/screenshots/gateway/docs_1920.png` (local port 8787) |
 | Render gateway | `src/dashboard/public_preview.py`; route/static/dependency-isolation tests; all 12 routes and the chart verified against the deployed URL with no browser/HTTP errors. After `ba1936c`, the exact Gemini planning prompt returned two successful benchmark-tool responses and one partial response preserving results after a `ModelUnavailableError`; no simulation was attempted. Live screenshots and response summaries are recorded in `docs/screenshots/live/` and `docs/live_agent_check.md`. |
 | Glass UI theme | `frontend/src/index.css`; `frontend/src/components/GridBackdrop.jsx`; dashboard, all-pages contact sheet, and dusk screenshots under `docs/screenshots/gateway/` |
 | Hosting | `render.yaml`; `requirements-render.txt`; no live Render deployment claim |

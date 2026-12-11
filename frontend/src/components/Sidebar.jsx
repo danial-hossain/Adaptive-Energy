@@ -113,6 +113,8 @@ export default function Sidebar({
               <select aria-label="Active data source" value={source} onChange={event => setSource(event.target.value)}>
                 <option value="none">Published synthetic study</option>
                 <option value="opsd-DE">OPSD Germany · country-level</option>
+                <option value="noaa-Dhaka">NOAA Dhaka · weather station</option>
+                <option value="nrel-Dhaka">NREL NSRDB · Dhaka irradiance</option>
                 {readyDatasets.map(dataset => <option key={dataset.id} value={dataset.id}>{dataset.name}</option>)}
               </select>
             </label>

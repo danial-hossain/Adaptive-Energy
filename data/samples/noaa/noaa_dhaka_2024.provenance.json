@@ -1,0 +1,22 @@
+{
+  "source": "NOAA NCEI Global Hourly (Integrated Surface Database)",
+  "source_url": "https://www.ncei.noaa.gov/data/global-hourly/access/2024/41922099999.csv",
+  "download_url": "https://noaa-global-hourly-pds.s3.amazonaws.com/2024/41922099999.csv",
+  "license_url": "https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database",
+  "license": "U.S. Government public data; no copyright asserted by NOAA for this dataset.",
+  "station": {
+    "id": "41922099999",
+    "name": "HAZRAT SHAHJALAL INTL",
+    "latitude": 23.843333,
+    "longitude": 90.397781
+  },
+  "year": 2024,
+  "retrieved_at_utc": "2026-12-11T17:21:26.150317+00:00",
+  "sha256": "b98f60060627eede822ca176a7e6891995d75d2e26c7fd080f2c4df5e8030ab1",
+  "bytes": 6743563,
+  "raw_path": "data/raw/noaa/41922099999_2024.csv",
+  "sample_path": "data/samples/noaa/noaa_dhaka_2024.csv",
+  "sample_sha256": "c8566ae9eab08fb8ab42e471511ef35e0434d92428315461c30cdc2a2389ea87",
+  "sample_bytes": 6395,
+  "row_count": 168
+}

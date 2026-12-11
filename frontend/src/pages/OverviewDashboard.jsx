@@ -30,7 +30,7 @@ function savingsDescription(kpis) {
 
 export default function OverviewDashboard() {
   const navigate = useNavigate();
-  const { source, analysis, activeMeta, loading } = useDataSource();
+  const { source, analysis, activeMeta, loading, error: sourceError, refresh } = useDataSource();
   const [overview, setOverview] = useState(null);
   const [series, setSeries] = useState(null);
   const [seriesLoaded, setSeriesLoaded] = useState(false);
@@ -61,17 +61,39 @@ export default function OverviewDashboard() {
     ? activeMeta?.local_timezone || activeMeta?.provenance?.local_timezone || activeMeta?.timezone || activeMeta?.provenance?.timezone
     : series?.local_timezone;
   const records = uploaded ? analysis?.records : series?.data;
+  const isWeatherSource = activeMeta?.source_kind === 'weather';
   const chartData = useMemo(
     () => buildLocalDayChart(Array.isArray(records) ? records : [], localTimezone),
     [records, localTimezone],
   );
+  const weatherChartData = useMemo(() => {
+    if (!isWeatherSource || !Array.isArray(records)) return [];
+    return records.map(row => {
+      const localTime = new Date(row.timestamp).toLocaleTimeString('en-GB', {
+        timeZone: localTimezone || 'UTC',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+      });
+      const [hour, minute] = localTime.split(':').map(Number);
+      return {
+        hour: hour + minute / 60,
+        air_temperature_c: row.air_temperature_c ?? null,
+        dew_point_c: row.dew_point_c ?? null,
+        wind_speed_m_s: row.wind_speed_m_s ?? null,
+      };
+    }).sort((left, right) => left.hour - right.hour).slice(0, 24);
+  }, [records, isWeatherSource, localTimezone]);
   const chartLoading = uploaded ? loading : !seriesLoaded;
+  const chartError = sourceError || seriesError;
 
   const kpis = overview?.dashboard_kpis || {};
   const selectedDataLabel = source === 'opsd-DE'
     ? activeMeta?.provenance?.synthetic
       ? 'Synthetic OPSD-format fixture · Germany-shaped columns'
       : 'OPSD Germany · country-level grid observations'
+    : isWeatherSource
+    ? `${activeMeta?.name || 'Public weather observations'} · not campus energy data`
     : uploaded
     ? `Uploaded data · origin unverified (${activeMeta?.name || 'user dataset'})`
     : series?.synthetic || series?._data_source === 'saved_or_illustrative'
@@ -138,26 +160,56 @@ export default function OverviewDashboard() {
       <section className="dashboard-main-grid">
         <article className="surface dashboard-chart-panel">
           <div className="dashboard-panel-heading">
-            <h2>Solar, demand and battery over a day</h2>
+            <h2>{isWeatherSource ? 'Weather observations over a day' : 'Solar, demand and battery over a day'}</h2>
             <span className="dashboard-source-label">{selectedDataNote}</span>
           </div>
           <div className="dashboard-chart-legend" aria-label="Chart series">
-            <span><i className="legend-solar" />Solar (kW)</span>
-            <span><i className="legend-demand" />Demand (kW)</span>
-            <span><i className="legend-soc" />Battery SOC % (right)</span>
+            {isWeatherSource ? (
+              <>
+                <span>Air temperature (°C)</span><span>Dew point (°C)</span><span>Wind (m/s)</span>
+              </>
+            ) : (
+              <>
+                <span><i className="legend-solar" />Solar (kW)</span>
+                <span><i className="legend-demand" />Demand (kW)</span>
+                <span><i className="legend-soc" />Battery SOC % (right)</span>
+              </>
+            )}
           </div>
-          <div className="dashboard-chart" role="img" aria-label={`Solar generation, electricity demand and battery state of charge. ${selectedDataLabel}.`}>
+          <div className="dashboard-chart" role="img" aria-label={`${isWeatherSource ? 'Weather observations' : 'Solar generation, electricity demand and battery state of charge'}. ${selectedDataLabel}.`}>
             {chartLoading ? (
               <div className="dashboard-chart-skeleton" role="status" aria-label="Loading chart data">
                 <span /><span /><span />
               </div>
-            ) : seriesError ? (
+            ) : chartError ? (
               <div className="dashboard-chart-error" role="alert">
-                <p>{seriesError}</p>
-                <button type="button" className="button-secondary" onClick={() => setSeriesRequest(value => value + 1)}>
-                  Retry chart data
-                </button>
+                <p>{chartError}</p>
+                {sourceError ? (
+                  <button type="button" className="button-secondary" onClick={() => refresh()}>
+                    Retry data source
+                  </button>
+                ) : (
+                  <button type="button" className="button-secondary" onClick={() => setSeriesRequest(value => value + 1)}>
+                    Retry chart data
+                  </button>
+                )}
               </div>
+            ) : isWeatherSource && weatherChartData.length ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <ComposedChart data={weatherChartData} margin={{ top: 26, right: 4, left: -18, bottom: 0 }}>
+                  <CartesianGrid stroke="rgba(255,255,255,.12)" vertical={false} />
+                  <XAxis dataKey="hour" type="number" domain={[0, 24]} ticks={CHART_TICKS} tickFormatter={formatDashboardHour} tick={{ fontSize: 11, fill: '#a9b8e6' }} tickLine={false} axisLine={false} />
+                  <YAxis yAxisId="weather" stroke="#a9b8e6" tick={{ fontSize: 11, fill: '#a9b8e6' }} tickLine={false} axisLine={false} unit="°C" />
+                  <YAxis yAxisId="wind" orientation="right" stroke="#7fefff" tick={{ fontSize: 11, fill: '#7fefff' }} tickLine={false} axisLine={false} unit=" m/s" />
+                  <Tooltip
+                    contentStyle={{ background: 'rgba(8,18,52,.94)', border: '1px solid rgba(160,200,255,.22)', borderRadius: 10, color: '#f0f5ff' }}
+                    labelFormatter={value => `${formatDashboardHour(value)} · ${localTimezone || 'local time'}`}
+                  />
+                  <Line yAxisId="weather" type="monotone" dataKey="air_temperature_c" name="Air temperature (°C)" stroke="#fb7185" strokeWidth={2.6} dot={false} connectNulls />
+                  <Line yAxisId="weather" type="monotone" dataKey="dew_point_c" name="Dew point (°C)" stroke="#fbbf24" strokeWidth={2.2} dot={false} connectNulls />
+                  <Line yAxisId="wind" type="monotone" dataKey="wind_speed_m_s" name="Wind (m/s)" stroke="#3ee8ff" strokeWidth={2.2} dot={false} connectNulls />
+                </ComposedChart>
+              </ResponsiveContainer>
             ) : chartData.data.length ? (
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={chartData.data} margin={{ top: 26, right: 4, left: -18, bottom: 0 }}>
@@ -192,6 +244,11 @@ export default function OverviewDashboard() {
               </ResponsiveContainer>
             ) : <p className="dashboard-unavailable">Chart data is unavailable for this source.</p>}
           </div>
+          {series?.grid_emissions && (
+            <p className="dashboard-source-label">
+              Estimated grid-import emissions: {Number(series.grid_emissions.estimated_emissions_kg_co2e).toFixed(2)} kg CO₂e · Bangladesh {series.grid_emissions.year} yearly national average, not real-time · {series.grid_emissions.scope}
+            </p>
+          )}
         </article>
         <DashboardAgentPanel status={assistantStatus} />
       </section>

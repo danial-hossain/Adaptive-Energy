@@ -77,11 +77,19 @@ columns:
     unit: degC
     min: -273.15
     description: Ambient temperature; no invented site-specific upper/lower bound.
+  dew_point_c:
+    type: number
+    unit: degC
+    min: -273.15
+    description: Dew-point temperature from the documented weather station.
   wind_speed_m_s:
     type: number
     unit: m/s
     min: 0
     description: Wind speed; specify measurement height in source_metadata.
+  sky_cover_code:
+    type: string
+    description: Source-native sky-cover code; do not convert to a fraction without its code table.
   relative_humidity_fraction:
     type: number
     unit: "1"
@@ -167,8 +175,8 @@ record_types:
     description: One shared solar/wind asset per interval, without per-building duplication.
   weather:
     required: [timestamp_utc, interval_hours, site_id]
-    optional: [irradiance_w_m2, air_temperature_c, wind_speed_m_s, relative_humidity_fraction]
-    at_least_one: [irradiance_w_m2, air_temperature_c, wind_speed_m_s, relative_humidity_fraction]
+    optional: [irradiance_w_m2, air_temperature_c, dew_point_c, wind_speed_m_s, sky_cover_code, relative_humidity_fraction]
+    at_least_one: [irradiance_w_m2, air_temperature_c, dew_point_c, wind_speed_m_s, sky_cover_code, relative_humidity_fraction]
     key: [timestamp_utc, site_id]
     description: At least one non-null weather observation per site interval.
   forecast:
