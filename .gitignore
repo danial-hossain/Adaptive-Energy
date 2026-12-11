@@ -27,6 +27,8 @@ htmlcov/
 !/data/rag_index/.gitkeep
 !/models/.gitkeep
 !/results/.gitkeep
+!/results/forecasting/
+!/results/forecasting/tree_baselines.json
 
 # Trained checkpoints, including those saved outside models/
 *.ckpt

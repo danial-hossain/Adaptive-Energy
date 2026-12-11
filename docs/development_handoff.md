@@ -152,7 +152,7 @@ Phase 13.5 (Complete UI/UX Redesign: Modern Energy Intelligence Platform) is COM
   - Composed 48-hour area chart and leading strategy snapshot (GNN-MPC capturing 26.3% of theoretical Oracle gap).
 - **Subpage Redesigns:**
   - `EnergyMonitoring.jsx`: Clear kW vs. kWh educational distinction, high-resolution telemetry, physical limit callouts.
-  - `ForecastingPage.jsx`: Plain-English MAE/RMSE explainer, 24h lookahead, GNN spatial topology + Transformer attention, and transparent *Forecasting vs. Economic Gap* documentation ($5.18 advantage due to 500 kWh battery saturation).
+  - `ForecastingPage.jsx`: Shows the verified aggregate held-out test metrics, where seasonal persistence has lower MAE and RMSE; validation-horizon results remain separate.
   - `BatteryManagement.jsx`: State of charge gauge with 10%–90% operating window, 150 kW inverter limits, cycle degradation ($0.02/kWh), and arbitrage threshold principle.
   - `ControllerComparison.jsx`: "Which Energy Strategy Works Best?", friendly names with technical subtitles, noncausal oracle ceiling callout, and CSV export.
   - `RiskAnalytics.jsx`: "Energy Risk & Reliability", plain-English CVaR and DRO, peak hourly surge reduction (-30.5% from $164.95 to $114.71/h).
@@ -214,7 +214,7 @@ Next task: Phase 13 is COMPLETE. All development milestones are finished ahead o
   - Implemented 8 dedicated pages:
     1. Overview Dashboard (`/`): Executive KPIs, 48h microgrid power balance, live battery state gauge, savings vs zero-action.
     2. Energy Monitoring (`/energy`): Labeled **Historical Simulation Data**, high-resolution multi-scale telemetry (24h, 7d, 14d, all 1,313h), building demand, solar, wind, imports, exports, and battery dispatch.
-    3. AI Energy Forecasting (`/forecasting`): GNN-Transformer model architecture, 24h horizon predictions vs ground truth, masked target loss documentation, and MAE/RMSE breakdown by horizon.
+    3. AI Energy Forecasting (`/forecasting`): GNN-Transformer model architecture, clearly labelled illustrative chart, verified held-out aggregate metrics, and saved RandomForest/XGBoost baseline ranking when available.
     4. Battery Management (`/battery`): Physical specs (500 kWh, 250 kW, $\eta=95\%$, 10%–90% bounds), degradation rate ($0.02/kWh), FCE, and SOC dispatch curves across any of the 7 controllers.
     5. Controller Benchmark (`/comparison`): 7-controller comparative table with partition switcher (Held-Out Test vs Validation), causality badges, and one-click CSV export.
     6. Simulation Explorer (`/explorer`): Trajectory browser, step-by-step cost breakdown, and raw hourly dispatch downloads (CSV and JSON).
@@ -1248,3 +1248,23 @@ Known limits: model-written general explanations can be wrong; only direct recog
   Both n8n workflow files parsed as JSON; Python compilation passed.
 - **Next bounded task:** Phase 7, add comparable tree-forecast baselines and
   XLSX/JSON uploads without crossing temporal splits or changing the simulator.
+
+## Current requested work — Phase 7: Tree baselines and dataset formats
+
+- Added RandomForest and XGBoost masked-target baselines using the canonical
+  chronological splits. Hyperparameters are selected on validation; the held-out
+  test partition is materialized only for final evaluation. Missing Colab split
+  artifacts use a newly generated, explicitly labelled synthetic dataset.
+- Saved and tracked `results/forecasting/tree_baselines.json` with the synthetic
+  run's source/configuration/split hashes and validation-selected settings.
+  Synthetic test RMSE was 11.7588 kW (RandomForest) and 22.4489 kW (XGBoost);
+  these are not directly comparable to the separate GNN-Transformer study.
+- Added XLSX and JSON to the existing bounded upload/validation/storage path;
+  original formats are preserved. Pinned `xgboost==3.1.3` and
+  `openpyxl==3.1.5`.
+- Exact focused verification:
+  `.\.venv\Scripts\python.exe -m pytest tests\test_forecasting_tree_baselines.py tests\test_user_dataset_formats.py tests\test_user_datasets.py tests\test_forecast_metrics_api.py tests\test_dashboard_overview.py tests\test_mcp_server.py -q -p no:cacheprovider -k "not test_mcp_controller_comparison_test_partition"`
+  passed **88 tests**, with one intentionally deselected failure already recorded
+  in `docs/test_baseline_failures.txt`.
+- **Next bounded task:** finish the dusk-grid dashboard/agent UI and browser
+  screenshots, then document the implementation and run final regression checks.

@@ -2,25 +2,18 @@ import React, { useState, useEffect } from 'react';
 import {
   TrendingUp,
   Network,
-  Cpu,
   Layers,
   CheckCircle2,
   AlertCircle,
-  BarChart3,
-  HelpCircle,
   Sparkles,
-  Info,
 } from 'lucide-react';
 import { api } from '../api/client';
-import SectionHeader from '../components/SectionHeader';
 import MetricCard from '../components/MetricCard';
 import { formatNumber } from '../utils/formatters';
 import {
   ResponsiveContainer,
   LineChart,
   Line,
-  BarChart,
-  Bar,
   XAxis,
   YAxis,
   Tooltip,
@@ -54,6 +47,11 @@ export default function ForecastingPage() {
       </div>
     );
   }
+
+  const test = metrics.held_out_test_performance || {};
+  const gnn = test.gnn_transformer || {};
+  const seasonal = test.seasonal_persistence || {};
+  const displayMetric = (value) => Number.isFinite(value) ? `${formatNumber(value, 2)} kW` : 'Unavailable';
 
   // Sample 48-hour trajectory: 24h history + 24h forecast
   const sampleForecast = [];
@@ -104,75 +102,73 @@ export default function ForecastingPage() {
           </div>
         </div>
         <div className="shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-blue-500/30 text-[11px] font-semibold text-blue-700 dark:text-blue-300">
-          <span>Average error: {formatNumber(metrics.validation_performance.overall_mae_kw, 1)} kW</span>
+          <span>Evaluation: {metrics.evaluation_partition || 'Unavailable'}</span>
         </div>
       </div>
 
       {/* 2. Four Two-Layer Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
-          title="Prediction Error"
-          technicalTitle="Mean Absolute Error (MAE)"
-          value={`${formatNumber(metrics.validation_performance.overall_mae_kw, 1)} kW`}
+          title="GNN-Transformer RMSE"
+          technicalTitle="Held-out test RMSE"
+          value={displayMetric(gnn.rmse)}
           unit=""
-          subtext="21.4% improvement vs seasonal persistence"
+          subtext="Aggregate held-out test"
           icon={TrendingUp}
-          color="emerald"
-          trend="-21.4% Error"
-          trendPositive={true}
-          tooltipData={{
-            what: 'The average difference between the AI model\'s predicted generation/demand and actual measured outcomes across all 7 campus assets.',
-            why: 'Lower forecasting error enables the battery scheduler to store just the right amount of energy before peak tariffs hit.',
-            how: 'At 11.2 kW MAE, the model achieves state-of-the-art accuracy across complex seasonal winter patterns.',
-            technical: 'MAE = (1/N) * sum |y_true - y_pred| over 7 microgrid nodes and 24 lookahead hours',
-          }}
-        />
-
-        <MetricCard
-          title="Lookahead Horizon"
-          technicalTitle="Multi-Step Prediction Head"
-          value={`${metrics.forecast_horizon_hours} Hours`}
-          unit=""
-          subtext="Simultaneous 24-step trajectory"
-          icon={Cpu}
           color="blue"
           tooltipData={{
-            what: 'How far into the future the AI looks when optimizing the battery schedule.',
-            why: 'A full 24-hour horizon covers complete daily diurnal cycles (solar peak at noon, tariff peak at 6 PM).',
-            how: 'Direct multi-horizon projection eliminates autoregressive drift where errors compound over time.',
-            technical: 'Outputs h in {1, ..., 24} simultaneously via a linear projection head',
+            what: 'Root mean squared error reported for the GNN-Transformer on the held-out test partition.',
+            why: 'This aggregate test score is reported separately from validation-based model selection.',
+            how: 'Lower values indicate smaller squared forecast errors.',
+            technical: 'RMSE is measured in kW using the documented masked-target evaluation.',
           }}
         />
 
         <MetricCard
-          title="Reference topology"
-          technicalTitle="Graph Message Passing Nodes"
-          value={`${metrics.total_nodes} Nodes`}
+          title="Seasonal persistence RMSE"
+          technicalTitle="Held-out test baseline"
+          value={displayMetric(seasonal.rmse)}
           unit=""
-          subtext="7 Target Assets + 1 Masked Slack Bus"
+          subtext="Lower RMSE is better"
+          icon={TrendingUp}
+          color="cyan"
+          tooltipData={{
+            what: 'Root mean squared error for seasonal persistence on the same held-out test partition.',
+            why: 'It is the reference baseline for the reported GNN forecast metrics.',
+            how: 'The same masked-target metric is used for both methods.',
+            technical: 'RMSE is measured in kW.',
+          }}
+        />
+
+        <MetricCard
+          title="GNN-Transformer MAE"
+          technicalTitle="Held-out test MAE"
+          value={displayMetric(gnn.mae)}
+          unit=""
+          subtext="Aggregate held-out test"
           icon={Network}
           color="cyan"
           tooltipData={{
-            what: 'The microgrid electrical layout: 5 campus buildings, 1 solar farm, 1 wind turbine, and the substation bus.',
-            why: 'Graph convolution lets nearby buildings share contextual information about power draw.',
-            how: 'The slack bus is excluded from loss calculations via boolean masking so unmonitored bus nodes do not bias training.',
-            technical: 'GNN layers propagate messages along adjacency matrix A with masked target loss',
+            what: 'Mean absolute error for the GNN-Transformer on the held-out test partition.',
+            why: 'This is a test result, not a validation or model-selection score.',
+            how: 'Lower values indicate smaller absolute forecast errors.',
+            technical: 'MAE is measured in kW using the documented masked-target evaluation.',
           }}
         />
 
         <MetricCard
-          title="Historical Lookback"
-          technicalTitle="Sliding Causal Context Window"
-          value={`${metrics.input_lookback_hours} Hours`}
+          title="Seasonal persistence MAE"
+          technicalTitle="Held-out test baseline"
+          value={displayMetric(seasonal.mae)}
           unit=""
-          subtext="Strictly causal past observations"
+          subtext="Lower MAE is better"
           icon={Layers}
           color="amber"
           tooltipData={{
-            what: 'The volume of past telemetry fed into the Transformer attention mechanism at decision time t0.',
-            why: 'Strict causal bounding prevents future-data leakage; the model never peeks ahead.',
-            how: 'Captures daily autocorrelation and temperature momentum without noncausal cheating.',
-            technical: 'Inputs strictly x_{t-23} through x_t; no information from t+1 is accessed',
+            what: 'Mean absolute error for seasonal persistence on the same held-out test partition.',
+            why: 'It is the reference baseline for the reported GNN forecast metrics.',
+            how: 'The same masked-target metric is used for both methods.',
+            technical: 'MAE is measured in kW.',
           }}
         />
       </div>
@@ -185,7 +181,7 @@ export default function ForecastingPage() {
               24-Hour Lookback Context & 24-Hour Lookahead Trajectory
             </h3>
             <p className="text-xs text-slate-400 mt-0.5">
-              Comparing 24-hour causal history (t-24h to t0) with GNN neural forecast (t+1h to t+24h) against ground truth
+              Illustrative synthetic example only; not a saved forecast or measured ground truth.
             </p>
           </div>
 
@@ -214,8 +210,8 @@ export default function ForecastingPage() {
               <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} unit=" kW" />
               <Tooltip formatter={(val, name) => [`${val} kW`, name]} />
               <Legend iconType="circle" wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
-              <Line type="monotone" dataKey="actual" name="Ground Truth Realization (kW)" stroke="#3b82f6" strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="predicted" name="GNN-Transformer Forecast (kW)" stroke="#1051b9" strokeWidth={2.5} strokeDasharray="4 4" dot={false} />
+              <Line type="monotone" dataKey="actual" name="Synthetic illustrative profile (kW)" stroke="#3b82f6" strokeWidth={2} dot={false} />
+              <Line type="monotone" dataKey="predicted" name="Illustrative curve (kW)" stroke="#1051b9" strokeWidth={2.5} strokeDasharray="4 4" dot={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -227,29 +223,29 @@ export default function ForecastingPage() {
         </div>
       </div>
 
-      {/* 4. Horizon-by-Horizon Error Breakdown & Scientific Gap Analysis */}
+      {/* 4. Tree-baseline ranking and model transparency */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm space-y-3">
           <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
-            MAE Error by Forecast Horizon (GNN vs Baselines)
+            RandomForest and XGBoost baseline ranking
           </h3>
-          <p className="text-xs text-slate-400">
-            Comparison of Mean Absolute Error (kW) across 1h, 3h, 6h, 12h, 18h, and 24h lead times
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            {metrics.tree_baselines?.synthetic
+              ? 'Synthetic experiment; scores are not comparable to the separate GNN-Transformer held-out test.'
+              : metrics.tree_baselines
+                ? 'Ranked on the saved tree-baseline test results; selection used validation only.'
+                : 'No saved tree-baseline experiment is available.'}
           </p>
-
-          <div className="h-60 w-full pt-2">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={metrics.horizon_breakdown} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                <XAxis dataKey="horizon_h" stroke="#94a3b8" fontSize={11} tickFormatter={(v) => `+${v}h`} tickLine={false} />
-                <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} unit=" kW" />
-                <Tooltip formatter={(val, name) => [`${val} kW`, name]} />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: 11, paddingTop: 6 }} />
-                <Bar dataKey="gnn_mae_kw" name="GNN-Transformer" fill="#1051b9" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="seasonal_mae_kw" name="24h Seasonal Lag" fill="#8b5cf6" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="persistence_mae_kw" name="Persistence" fill="#94a3b8" radius={[3, 3, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          {metrics.tree_baselines?.ranking?.length > 0 && <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead><tr><th className="py-2">Rank</th><th>Model</th><th>Test RMSE</th><th>Test MAE</th></tr></thead>
+              <tbody>{metrics.tree_baselines.ranking.map((item) => <tr key={item.model} className="border-t border-slate-200 dark:border-slate-700">
+                <td className="py-2">{item.rank}</td><td>{item.model}</td>
+                <td>{displayMetric(item.test_rmse_kw)}</td><td>{displayMetric(item.test_mae_kw)}</td>
+              </tr>)}</tbody>
+            </table>
+            <p className="caption mt-3">Train fit → validation selection → one held-out test evaluation. {metrics.tree_baselines.test_used_for_selection ? 'WARNING: test data was used for selection.' : 'Test data was not used for selection.'}</p>
+          </div>}
         </div>
 
         {/* Scientific Disclosure & Architecture Insights */}
@@ -285,7 +281,7 @@ export default function ForecastingPage() {
                 <span>Forecast accuracy and energy savings</span>
               </div>
               <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                While GNN achieved a 21.4% MAE reduction over seasonal persistence, in winter MPC dispatch this yielded a $5.18 operating savings advantage. Limited battery capacity (500 kWh) and low solar surplus restrict how much neural accuracy translates into monetary value.
+                On the aggregate held-out test, seasonal persistence has lower MAE and RMSE than the GNN-Transformer. Short-horizon validation results in other reports are separate and do not change this test finding.
               </p>
             </div>
           </div>

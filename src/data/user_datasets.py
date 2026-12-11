@@ -16,6 +16,7 @@ import statistics
 import tempfile
 import threading
 import uuid
+import zipfile
 
 MAX_BYTES = 10 * 1024 * 1024
 MAX_ROWS = 100_000
@@ -40,13 +41,40 @@ class DatasetError(ValueError):
         self.details = details or {}
 
 
+def _validate_table(columns, source_rows, format_name):
+    if (
+        not 2 <= len(columns) <= 64
+        or any(not isinstance(column, str) or not column.strip() or len(column) > 100 for column in columns)
+        or len(set(columns)) != len(columns)
+    ):
+        raise DatasetError("Use 2–64 unique, non-empty column headings (100 characters maximum).")
+    rows = []
+    for line, row in enumerate(source_rows, 2):
+        if len(row) != len(columns):
+            raise DatasetError(f"{format_name} row {line} has the wrong number of columns.")
+        if any(len(cell) > 2000 for cell in row):
+            raise DatasetError(f"{format_name} row {line} contains an oversized value.")
+        rows.append(dict(zip(columns, row)))
+        if len(rows) > MAX_ROWS:
+            raise DatasetError(f"The {format_name} exceeds 100,000 records.", 413)
+    if not rows:
+        raise DatasetError(f"The {format_name} has headings but no records.")
+    return columns, rows
+
+
+def _validate_upload_bytes(raw, format_name):
+    if not isinstance(raw, bytes):
+        raise DatasetError(f"The {format_name} upload must be binary file data.")
+    if not raw or not raw.strip():
+        raise DatasetError(f"The {format_name} is empty.")
+    if len(raw) > MAX_BYTES:
+        raise DatasetError("The file exceeds the 10 MiB limit.", 413)
+
+
 def parse_csv(raw, filename):
     if not isinstance(filename, str) or not filename.lower().endswith(".csv"):
         raise DatasetError("Choose a CSV file.")
-    if not raw or not raw.strip():
-        raise DatasetError("The CSV is empty.")
-    if len(raw) > MAX_BYTES:
-        raise DatasetError("The file exceeds the 10 MiB limit.", 413)
+    _validate_upload_bytes(raw, "CSV")
     try:
         content = raw.decode("utf-8-sig")
     except UnicodeDecodeError as exc:
@@ -56,22 +84,111 @@ def parse_csv(raw, filename):
     try:
         reader = csv.reader(io.StringIO(content, newline=""), strict=True)
         columns = next(reader)
-        if not 2 <= len(columns) <= 64 or any(not c.strip() or len(c) > 100 for c in columns) or len(set(columns)) != len(columns):
-            raise DatasetError("Use 2–64 unique, non-empty column headings (100 characters maximum).")
-        rows = []
-        for line, row in enumerate(reader, 2):
-            if len(row) != len(columns):
-                raise DatasetError(f"CSV row {line} has the wrong number of columns.")
-            if any(len(cell) > 2000 for cell in row):
-                raise DatasetError(f"CSV row {line} contains an oversized value.")
-            rows.append(dict(zip(columns, row)))
-            if len(rows) > MAX_ROWS:
-                raise DatasetError("The CSV exceeds 100,000 records.", 413)
-        if not rows:
-            raise DatasetError("The CSV has headings but no records.")
-        return columns, rows
+        return _validate_table(columns, reader, "CSV")
     except (csv.Error, StopIteration) as exc:
         raise DatasetError("The CSV is malformed. Check its commas and quotation marks.") from exc
+
+
+def parse_xlsx(raw, filename):
+    if not isinstance(filename, str) or not filename.lower().endswith(".xlsx"):
+        raise DatasetError("Choose an XLSX spreadsheet.")
+    _validate_upload_bytes(raw, "XLSX")
+    from openpyxl import load_workbook
+    from openpyxl.utils.exceptions import InvalidFileException
+
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            members = archive.infolist()
+            if (
+                len(members) > 1000
+                or sum(member.file_size for member in members) > MAX_BYTES * 20
+                or "[Content_Types].xml" not in archive.namelist()
+            ):
+                raise DatasetError("The XLSX archive is malformed or exceeds the expanded-size limit.")
+        workbook = load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
+    except DatasetError:
+        raise
+    except (zipfile.BadZipFile, zipfile.LargeZipFile, OSError, ValueError, KeyError, InvalidFileException) as exc:
+        raise DatasetError("The XLSX file is malformed or unreadable.") from exc
+
+    try:
+        worksheet = workbook.active
+        source_rows = worksheet.iter_rows(values_only=True)
+        header = next(source_rows, None)
+        if header is None:
+            raise DatasetError("The XLSX has no worksheet rows.")
+        columns = ["" if value is None else str(value) for value in header]
+
+        def normalized_rows():
+            for row in source_rows:
+                yield [
+                    ""
+                    if value is None
+                    else value.isoformat()
+                    if hasattr(value, "isoformat") and not isinstance(value, str)
+                    else str(value)
+                    for value in row
+                ]
+
+        return _validate_table(columns, normalized_rows(), "XLSX")
+    finally:
+        workbook.close()
+
+
+def parse_json(raw, filename):
+    if not isinstance(filename, str) or not filename.lower().endswith(".json"):
+        raise DatasetError("Choose a JSON file.")
+    _validate_upload_bytes(raw, "JSON")
+
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"Duplicate JSON key {key!r}.")
+            result[key] = value
+        return result
+
+    def reject_constant(value):
+        raise ValueError(f"Invalid JSON number {value}.")
+
+    try:
+        payload = json.loads(
+            raw.decode("utf-8-sig"),
+            object_pairs_hook=unique_object,
+            parse_constant=reject_constant,
+        )
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+        raise DatasetError("The JSON is malformed or contains duplicate keys.") from exc
+    records = payload.get("records") if isinstance(payload, dict) and set(payload) == {"records"} else payload
+    if not isinstance(records, list) or not records or not all(isinstance(row, dict) for row in records):
+        raise DatasetError("Provide a JSON array of records or an object containing only a records array.")
+    columns = list(records[0])
+    if any(not isinstance(column, str) for column in columns):
+        raise DatasetError("JSON record keys must be text.")
+    rows = []
+    for index, record in enumerate(records, 1):
+        if set(record) != set(columns):
+            raise DatasetError(f"JSON record {index} has different fields from the first record.")
+        row = []
+        for value in record.values():
+            if isinstance(value, (dict, list)):
+                raise DatasetError(f"JSON record {index} contains a nested value.")
+            if isinstance(value, float) and not math.isfinite(value):
+                raise DatasetError(f"JSON record {index} contains a non-finite number.")
+            row.append("" if value is None else str(value))
+        rows.append(row)
+    return _validate_table(columns, rows, "JSON")
+
+
+def parse_dataset(raw, filename):
+    if not isinstance(filename, str):
+        raise DatasetError("Choose a CSV, XLSX, or JSON file.")
+    extension = Path(filename).suffix.lower()
+    parsers = {".csv": parse_csv, ".xlsx": parse_xlsx, ".json": parse_json}
+    parser = parsers.get(extension)
+    if parser is None:
+        raise DatasetError("Choose a CSV, XLSX, or JSON file.")
+    return parser(raw, filename)
 
 
 def analyze(rows, mapping, assume_utc=False, confirm_conversions=False):
@@ -195,7 +312,7 @@ class DatasetStore:
         self.lock = threading.RLock()
 
     def info(self):
-        return {"mode": "configured_volume" if self.persistent else "temporary", "message": "Stored on the configured volume. Durability depends on your deployment's volume and backup policy." if self.persistent else "Temporary uploads: unavailable after server restart. Keep your original CSV.", "max_bytes": MAX_BYTES, "max_rows": MAX_ROWS, "max_datasets": MAX_DATASETS, "fields": FIELDS}
+        return {"mode": "configured_volume" if self.persistent else "temporary", "message": "Stored on the configured volume. Durability depends on your deployment's volume and backup policy." if self.persistent else "Temporary uploads: unavailable after server restart. Keep your original file.", "max_bytes": MAX_BYTES, "max_rows": MAX_ROWS, "max_datasets": MAX_DATASETS, "formats": [".csv", ".xlsx", ".json"], "fields": FIELDS}
 
     def _dir(self, dataset_id):
         if not isinstance(dataset_id, str) or not re.fullmatch(r"[a-f0-9]{32}", dataset_id):
@@ -211,7 +328,7 @@ class DatasetStore:
         temp.replace(path)
 
     def upload(self, raw, filename):
-        columns, rows = parse_csv(raw, filename)
+        columns, rows = parse_dataset(raw, filename)
         # Only exact names indicating units get a unit suggestion. Ambiguous
         # aliases require the user to select their actual source unit.
         mapping = {}
@@ -225,7 +342,7 @@ class DatasetStore:
                 raise DatasetError("This storage area has reached its 20-dataset limit.", 409)
             directory = self.root / meta["id"]
             directory.mkdir()
-            (directory / "original.csv").write_bytes(raw)
+            (directory / f"original{Path(name).suffix.lower()}").write_bytes(raw)
             self._write(directory / "metadata.json", meta)
         return meta
 
@@ -248,7 +365,8 @@ class DatasetStore:
         with self.lock:
             directory = self._dir(dataset_id)
             meta = self.get(dataset_id)
-            _, rows = parse_csv((directory / "original.csv").read_bytes(), meta["name"])
+            original = directory / f"original{Path(meta['name']).suffix.lower()}"
+            _, rows = parse_dataset(original.read_bytes(), meta["name"])
             result = analyze(rows, payload.get("mapping"), payload.get("assume_utc") is True, payload.get("confirm_conversions") is True)
             meta.update({"mapping": payload["mapping"], "assume_utc": payload.get("assume_utc") is True, "conversions_confirmed": payload.get("confirm_conversions") is True, "status": "ready", "summary": result["summary"], "compatibility": result["compatibility"]})
             self._write(directory / "analysis.json", result)

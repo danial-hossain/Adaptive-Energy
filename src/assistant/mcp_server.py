@@ -410,6 +410,28 @@ def get_forecast(horizon_hours: int = 24) -> Dict[str, Any]:
     evaluation_path = ROOT / "results" / "forecasting" / "evaluation.json"
     predictions_path = ROOT / "results" / "forecasting" / "predictions.npz"
     documented_metrics = get_forecast_metrics()
+    from src.forecasting.baselines import load_tree_baseline_results
+
+    tree_results = load_tree_baseline_results(
+        ROOT / "results" / "forecasting" / "tree_baselines.json"
+    )
+    tree_baselines = None
+    if tree_results is not None:
+        tree_baselines = {
+            "synthetic": tree_results["synthetic"],
+            "selection_partition": tree_results["selection_partition"],
+            "test_used_for_selection": tree_results["test_used_for_selection"],
+            "ranking_metric": tree_results["ranking_metric"],
+            "ranking": tree_results["ranking"],
+            "models": {
+                name: {
+                    "selected_parameters": values["selected_parameters"],
+                    "validation_metrics": values["validation_metrics"],
+                    "test_metrics": values["test_metrics"],
+                }
+                for name, values in tree_results["models"].items()
+            },
+        }
     if not evaluation_path.is_file() or not predictions_path.is_file():
         return _tool_result(
             "partial",
@@ -417,10 +439,11 @@ def get_forecast(horizon_hours: int = 24) -> Dict[str, Any]:
                 "horizon_hours": horizon_hours,
                 "forecasts": None,
                 "metrics": documented_metrics,
-                "message": "Saved hourly forecast artifacts are missing; only the documented aggregate test metrics are available.",
+                "tree_baselines": tree_baselines,
+                "message": "Saved hourly forecast artifacts are missing; returning documented aggregate test metrics and any saved tree-baseline evaluation.",
             },
             "docs/part5_completion_report.md and results/forecasting/",
-            True,
+            bool(tree_baselines is None or tree_baselines["synthetic"]),
         )
 
     try:
@@ -478,6 +501,7 @@ def get_forecast(horizon_hours: int = 24) -> Dict[str, Any]:
                     "forecasts": forecasts,
                     "target_timestamps_utc": timestamps[:returned_horizon].tolist(),
                     "metrics": evaluation_info.get("metrics"),
+                    "tree_baselines": tree_baselines,
                 },
                 "results/forecasting/evaluation.json and predictions.npz",
                 synthetic,
@@ -485,7 +509,12 @@ def get_forecast(horizon_hours: int = 24) -> Dict[str, Any]:
     except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError, ImportError) as exc:
         return _tool_result(
             "unavailable",
-            {"horizon_hours": horizon_hours, "forecasts": None, "metrics": documented_metrics},
+            {
+                "horizon_hours": horizon_hours,
+                "forecasts": None,
+                "metrics": documented_metrics,
+                "tree_baselines": tree_baselines,
+            },
             "results/forecasting/",
             True,
             f"Saved forecast artifacts could not be read: {exc}",

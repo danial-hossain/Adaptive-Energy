@@ -41,7 +41,16 @@ export const FALLBACK_OVERVIEW = {
     physical_violations: 0,
     unserved_demand_kwh: 0.0,
     solver_failures: 0,
-  }
+  },
+  dashboard_kpis: {
+    lowest_deployable_net_cost_usd: null,
+    lowest_deployable_controller: null,
+    battery_capacity_kwh: null,
+    battery_charge_limit_kw: null,
+    battery_discharge_limit_kw: null,
+    cvar_peak_purchase_reduction_pct: null,
+    adaptive_selector_constraint_violations: null,
+  },
 };
 
 export const FALLBACK_CONTROLLERS_COMPARISON = {
@@ -263,22 +272,13 @@ export const FALLBACK_FORECAST_METRICS = {
   total_nodes: 8,
   target_nodes: ["PV01", "WT01", "B01", "B02", "B03", "B04", "B05"],
   masked_node: "BUS01 (Slack bus, no local asset)",
-  validation_performance: {
-    overall_mae_kw: 22.4,
-    overall_rmse_kw: 34.6,
-    baseline_persistence_mae_kw: 31.8,
-    baseline_seasonal_persistence_mae_kw: 28.5,
-    relative_mae_reduction_pct: 21.4,
+  evaluation_partition: "held-out test",
+  held_out_test_performance: {
+    gnn_transformer: { mae: 12.6947, rmse: 17.2082 },
+    seasonal_persistence: { mae: 9.3719, rmse: 16.2025 },
   },
-  horizon_breakdown: [
-    { horizon_h: 1, gnn_mae_kw: 12.4, seasonal_mae_kw: 18.2, persistence_mae_kw: 14.1 },
-    { horizon_h: 3, gnn_mae_kw: 16.8, seasonal_mae_kw: 22.5, persistence_mae_kw: 24.3 },
-    { horizon_h: 6, gnn_mae_kw: 20.1, seasonal_mae_kw: 26.4, persistence_mae_kw: 31.7 },
-    { horizon_h: 12, gnn_mae_kw: 23.5, seasonal_mae_kw: 29.8, persistence_mae_kw: 38.2 },
-    { horizon_h: 18, gnn_mae_kw: 25.2, seasonal_mae_kw: 30.7, persistence_mae_kw: 39.5 },
-    { horizon_h: 24, gnn_mae_kw: 26.1, seasonal_mae_kw: 31.2, persistence_mae_kw: 40.1 },
-  ],
-  checkpoint_path: "checkpoints/part5_9-colab-20261111T172326Z/best.pt",
+  key_finding: "Seasonal persistence had lower aggregate MAE and RMSE than the GNN-Transformer on the held-out test partition.",
+  tree_baselines: null,
   model_notes: "Masked target loss prevents unmonitored bus nodes from biasing spatial aggregation. Direct linear head emits 24h predictions simultaneously."
 };
 

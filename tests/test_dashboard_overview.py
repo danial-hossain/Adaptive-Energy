@@ -1,0 +1,70 @@
+from src.dashboard import api
+from src.simulation.config import load_simulation_config
+
+
+class EmptyArtifacts:
+    def get_test_benchmark(self):
+        return {}
+
+    def get_registry(self):
+        return {}
+
+    def get_cvar_results(self):
+        return {}
+
+    def get_adaptive_trajectory(self):
+        return []
+
+
+def test_dashboard_overview_reports_missing_results_as_unavailable(monkeypatch):
+    monkeypatch.setattr(api, "DATA_SOURCE", EmptyArtifacts())
+    handler = api.APIRequestHandler.__new__(api.APIRequestHandler)
+    responses = []
+    handler.send_json = responses.append
+
+    handler.handle_overview()
+
+    result = responses[0]
+    kpis = result["dashboard_kpis"]
+    battery = load_simulation_config().battery
+    assert kpis["lowest_deployable_net_cost_usd"] is None
+    assert kpis["cvar_peak_purchase_reduction_pct"] is None
+    assert kpis["adaptive_selector_constraint_violations"] is None
+    assert kpis["battery_capacity_kwh"] == battery.capacity_kwh
+    assert kpis["battery_charge_limit_kw"] == battery.charge_limit_kw
+    assert kpis["battery_discharge_limit_kw"] == battery.discharge_limit_kw
+
+
+def test_dashboard_overview_uses_saved_deployable_cost_not_oracle(monkeypatch):
+    class Artifacts(EmptyArtifacts):
+        def get_test_benchmark(self):
+            return {
+                "results": {
+                    "controller": {"metrics": {"inventory_adjusted_cost_usd": 123.45}},
+                    "oracle": {"metrics": {"inventory_adjusted_cost_usd": 1.0}},
+                }
+            }
+
+        def get_registry(self):
+            return {
+                "controller": {
+                    "causality": "strictly_causal",
+                    "benchmark_status": "primary_benchmark",
+                    "display_name": "Causal controller",
+                },
+                "oracle": {
+                    "causality": "noncausal_lookahead",
+                    "benchmark_status": "primary_benchmark",
+                    "display_name": "Oracle",
+                },
+            }
+
+    monkeypatch.setattr(api, "DATA_SOURCE", Artifacts())
+    handler = api.APIRequestHandler.__new__(api.APIRequestHandler)
+    responses = []
+    handler.send_json = responses.append
+
+    handler.handle_overview()
+
+    assert responses[0]["dashboard_kpis"]["lowest_deployable_net_cost_usd"] == 123.45
+    assert responses[0]["dashboard_kpis"]["lowest_deployable_controller"] == "Causal controller"

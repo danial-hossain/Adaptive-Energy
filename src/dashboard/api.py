@@ -9,6 +9,7 @@ import asyncio
 import csv
 import json
 import logging
+import math
 import os
 from email.parser import BytesParser
 from email.policy import default as email_policy
@@ -385,14 +386,53 @@ class APIRequestHandler(BaseHTTPRequestHandler):
         })
 
     def handle_overview(self):
-        test_data = DATA_SOURCE.get_test_benchmark().get("results", {})
-        zero_metrics = test_data.get("zero_action", {}).get("metrics", {})
-        gnn_metrics = test_data.get("mpc_gnn_transformer", {}).get("metrics", {})
-        oracle_metrics = test_data.get("mpc_oracle_rolling_24h", {}).get("metrics", {})
+        benchmark = DATA_SOURCE.get_test_benchmark()
+        test_data = benchmark.get("results", {}) if isinstance(benchmark, dict) else {}
+        registry = DATA_SOURCE.get_registry()
+        eligible_costs = []
+        if isinstance(test_data, dict) and isinstance(registry, dict):
+            for controller_id, payload in test_data.items():
+                details = registry.get(controller_id, {})
+                metrics = payload.get("metrics", {}) if isinstance(payload, dict) else {}
+                if not isinstance(details, dict):
+                    details = {}
+                if not isinstance(metrics, dict):
+                    metrics = {}
+                cost = metrics.get("inventory_adjusted_cost_usd")
+                if (
+                    details.get("causality") == "strictly_causal"
+                    and details.get("benchmark_status") in {"primary_benchmark", "secondary_baseline"}
+                    and isinstance(cost, (int, float))
+                    and not isinstance(cost, bool)
+                    and math.isfinite(cost)
+                ):
+                    eligible_costs.append((float(cost), controller_id, details.get("display_name", controller_id)))
+        best_cost = min(eligible_costs, default=None)
 
-        zero_adj = zero_metrics.get("inventory_adjusted_cost_usd", 36610.65)
-        gnn_adj = gnn_metrics.get("inventory_adjusted_cost_usd", 36532.73)
-        savings = zero_adj - gnn_adj
+        from src.simulation.config import load_simulation_config
+
+        simulation_config = load_simulation_config()
+        battery = simulation_config.battery
+        cvar_data = DATA_SOURCE.get_cvar_results()
+        cvar_reduction = None
+        conditions = cvar_data.get("conditions", {}) if isinstance(cvar_data, dict) else {}
+        for condition_name in ("compound_stress", "compound_adverse"):
+            condition = conditions.get(condition_name, {}) if isinstance(conditions, dict) else {}
+            controller = condition.get("mpc_cvar_balanced", {}) if isinstance(condition, dict) else {}
+            metrics = controller.get("metrics", controller) if isinstance(controller, dict) else {}
+            value = metrics.get("peak_purchase_reduction_pct") if isinstance(metrics, dict) else None
+            if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value):
+                cvar_reduction = float(value)
+                break
+
+        adaptive_trajectory = DATA_SOURCE.get_adaptive_trajectory()
+        adaptive_violations = None
+        if adaptive_trajectory and all(
+            isinstance(row, dict) and isinstance(row.get("physical_violations"), int)
+            and not isinstance(row.get("physical_violations"), bool)
+            for row in adaptive_trajectory
+        ):
+            adaptive_violations = sum(row["physical_violations"] for row in adaptive_trajectory)
 
         self.send_json({
             "title": "Adaptive Energy Brain Overview",
@@ -400,40 +440,31 @@ class APIRequestHandler(BaseHTTPRequestHandler):
                 "name": "Hypothetical Campus Demonstration Case Study (v1)",
                 "system_type": "Multi-Asset Microgrid & Energy Management System",
                 "application_scope": "Renewable communities, microgrids, smart buildings, university campuses, and commercial facilities",
-                "data_provenance": "Synthetic historical simulation dataset (not live physical utility measurements)",
-                "battery_capacity_kwh": 500.0,
-                "battery_max_power_kw": 150.0,
-                "pv_capacity_kw": 300.0,
-                "wind_capacity_kw": 150.0,
-                "grid_import_limit_kw": 2000.0,
-                "nodes_count": 8,
-            },
-            "test_partition": {
-                "period": "Winter (2026-11-07 07:00 to 2026-12-31 23:00 UTC)",
-                "total_hours": 1313,
-                "campus_demand_mwh": round(zero_metrics.get("campus_demand_energy_kwh", 364407.7) / 1000.0, 2),
-                "solar_available_mwh": round(zero_metrics.get("solar_available_energy_kwh", 76340.4) / 1000.0, 2),
-                "wind_available_mwh": round(zero_metrics.get("wind_available_energy_kwh", 16519.2) / 1000.0, 2),
-                "grid_import_mwh": round(gnn_metrics.get("grid_import_energy_kwh", 273352.9) / 1000.0, 2),
-                "grid_export_mwh": round(gnn_metrics.get("grid_export_energy_kwh", 103.5) / 1000.0, 2),
+                "data_provenance": (
+                    "Synthetic historical simulation dataset (not live physical utility measurements)"
+                    if test_data else "Research benchmark artifacts unavailable"
+                ),
+                "battery_capacity_kwh": battery.capacity_kwh,
+                "battery_max_power_kw": max(battery.charge_limit_kw, battery.discharge_limit_kw),
+                "pv_capacity_kw": None,
+                "wind_capacity_kw": None,
+                "grid_import_limit_kw": simulation_config.grid.import_limit_kw,
+                "nodes_count": None,
             },
             "economic_kpis": {
-                "baseline_operating_cost_usd": zero_adj,
-                "best_causal_controller": "mpc_gnn_transformer",
-                "best_causal_display_name": "GNN-Transformer MPC",
-                "best_causal_adjusted_cost_usd": gnn_adj,
-                "net_savings_usd": round(savings, 2),
-                "savings_percentage": round(savings / zero_adj * 100.0, 3),
-                "oracle_adjusted_cost_usd": oracle_metrics.get("inventory_adjusted_cost_usd", 36314.90),
-                "oracle_savings_usd": round(zero_adj - oracle_metrics.get("inventory_adjusted_cost_usd", 36314.90), 2),
-                "oracle_gap_captured_pct": 26.35,
+                "lowest_deployable_net_cost_usd": best_cost[0] if best_cost else None,
+                "lowest_deployable_controller": best_cost[2] if best_cost else None,
             },
             "controllers_count": len(test_data),
-            "safety_record": {
-                "physical_violations": 0,
-                "unserved_demand_kwh": 0.0,
-                "solver_failures": 0,
-            }
+            "dashboard_kpis": {
+                "lowest_deployable_net_cost_usd": best_cost[0] if best_cost else None,
+                "lowest_deployable_controller": best_cost[2] if best_cost else None,
+                "battery_capacity_kwh": battery.capacity_kwh,
+                "battery_charge_limit_kw": battery.charge_limit_kw,
+                "battery_discharge_limit_kw": battery.discharge_limit_kw,
+                "cvar_peak_purchase_reduction_pct": cvar_reduction,
+                "adaptive_selector_constraint_violations": adaptive_violations,
+            },
         })
 
     def handle_energy_timeseries(self, params):
@@ -476,10 +507,30 @@ class APIRequestHandler(BaseHTTPRequestHandler):
         })
 
     def handle_forecast_metrics(self):
-        gnn_summary = load_json(GNN_VAL_PATH) or {}
-        metrics = gnn_summary.get("gnn_forecasting_metrics", {})
-        
-        # Structure by channel & horizon
+        from src.assistant.mcp_server import get_forecast_metrics
+        from src.forecasting.baselines import load_tree_baseline_results
+
+        forecast_metrics = get_forecast_metrics()
+        tree_results = load_tree_baseline_results(
+            ROOT / "results" / "forecasting" / "tree_baselines.json"
+        )
+        tree_baselines = None
+        if tree_results is not None:
+            tree_baselines = {
+                "synthetic": tree_results["synthetic"],
+                "selection_partition": tree_results["selection_partition"],
+                "test_used_for_selection": tree_results["test_used_for_selection"],
+                "ranking_metric": tree_results["ranking_metric"],
+                "ranking": tree_results["ranking"],
+                "models": {
+                    name: {
+                        "selected_parameters": values["selected_parameters"],
+                        "validation_metrics": values["validation_metrics"],
+                        "test_metrics": values["test_metrics"],
+                    }
+                    for name, values in tree_results["models"].items()
+                },
+            }
         self.send_json({
             "model_architecture": "Spatial-Temporal GNN-Transformer",
             "spatial_encoder": "2-Layer Graph Message Passing (Directed In-Neighbors + Self-Projection)",
@@ -489,23 +540,19 @@ class APIRequestHandler(BaseHTTPRequestHandler):
             "total_nodes": 8,
             "target_nodes": ["PV01", "WT01", "B01", "B02", "B03", "B04", "B05"],
             "masked_node": "BUS01 (Slack bus, no local asset)",
-            "validation_performance": {
-                "overall_mae_kw": metrics.get("mae", 22.4),
-                "overall_rmse_kw": metrics.get("rmse", 34.6),
-                "baseline_persistence_mae_kw": 31.8,
-                "baseline_seasonal_persistence_mae_kw": 28.5,
-                "relative_mae_reduction_pct": 21.4,
-            },
-            "horizon_breakdown": [
-                {"horizon_h": 1, "gnn_mae_kw": 12.4, "seasonal_mae_kw": 18.2, "persistence_mae_kw": 14.1},
-                {"horizon_h": 3, "gnn_mae_kw": 16.8, "seasonal_mae_kw": 22.5, "persistence_mae_kw": 24.3},
-                {"horizon_h": 6, "gnn_mae_kw": 20.1, "seasonal_mae_kw": 26.4, "persistence_mae_kw": 31.7},
-                {"horizon_h": 12, "gnn_mae_kw": 23.5, "seasonal_mae_kw": 29.8, "persistence_mae_kw": 38.2},
-                {"horizon_h": 18, "gnn_mae_kw": 25.2, "seasonal_mae_kw": 30.7, "persistence_mae_kw": 39.5},
-                {"horizon_h": 24, "gnn_mae_kw": 26.1, "seasonal_mae_kw": 31.2, "persistence_mae_kw": 40.1},
-            ],
-            "checkpoint_path": "checkpoints/part5_9-colab-20261111T172326Z/best.pt",
-            "model_notes": "Masked target loss prevents unmonitored bus nodes from biasing spatial aggregation. direct linear head emits 24h predictions simultaneously."
+            "evaluation_partition": forecast_metrics["evaluation_partition"],
+            "held_out_test_performance": forecast_metrics["aggregate_metrics_kw"],
+            "key_finding": forecast_metrics["key_finding"],
+            "tree_baselines": tree_baselines,
+            "tree_baseline_note": (
+                "Tree baseline scores are ranked only against one another; synthetic results "
+                "must not be compared with the separate GNN-Transformer held-out test."
+                if tree_baselines and tree_baselines["synthetic"]
+                else "Tree results are unavailable until a saved experiment artifact exists."
+                if tree_baselines is None
+                else "Tree baseline scores are ranked only against one another on the same saved split."
+            ),
+            "model_notes": "The aggregate held-out results are not validation results. The forecast chart is illustrative unless saved prediction artifacts are available."
         })
 
     def handle_battery_dispatch(self, params):

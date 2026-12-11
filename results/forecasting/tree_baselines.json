@@ -1,0 +1,238 @@
+{
+  "schema_version": 1,
+  "created_at_utc": "2026-12-11T09:01:13.059799+00:00",
+  "source": "src.data.synthetic with chronological Part 2 splitting",
+  "synthetic": true,
+  "seed": 42,
+  "training_config": {
+    "version": 1,
+    "seed": 42,
+    "models": {
+      "random_forest": [
+        {
+          "n_estimators": 16,
+          "max_depth": 12,
+          "max_features": 1.0,
+          "min_samples_leaf": 2
+        },
+        {
+          "n_estimators": 32,
+          "max_depth": 16,
+          "max_features": 0.8,
+          "min_samples_leaf": 2
+        }
+      ],
+      "xgboost": [
+        {
+          "n_estimators": 8,
+          "max_depth": 4,
+          "learning_rate": 0.05
+        },
+        {
+          "n_estimators": 16,
+          "max_depth": 4,
+          "learning_rate": 0.05
+        }
+      ]
+    },
+    "selection": {
+      "partition": "validation",
+      "metric": "masked_rmse_kw"
+    },
+    "evaluation": {
+      "partition": "test",
+      "use_once_after_selection": true,
+      "report_metric": "masked_rmse_kw"
+    }
+  },
+  "configuration_sha256": "4a1e35c54c709c1da7c2803c50bb9bd850d25dbd8d382ed1d50e3d44c76a6151",
+  "data_provenance": {
+    "synthetic": true,
+    "source": "src.data.synthetic with chronological Part 2 splitting",
+    "scenario_id": "hypothetical_campus_v1",
+    "seed": 42,
+    "scenario_config_sha256": "3252249ee215a3b6cd34f293c1a1770a044cfd5af0f67dbf6b462c49e690a79e",
+    "source_data_sha256": {
+      "synthetic_hypothetical_campus_v1_weather": "84c0863fcbd9022bc9197dcfd21b8bde3b8a476d77e1b1ceba53bf966c88ee57",
+      "synthetic_hypothetical_campus_v1_solar": "0e7e2fb27ca06d8dd8a8013b2cc3a19b2a2afc4fff78c57af7cb4de39ee804e7",
+      "synthetic_hypothetical_campus_v1_wind": "2f7dbba49dbee77f87d092ef751886e573e896f6ff82bb36004d7f843b7eb211",
+      "synthetic_hypothetical_campus_v1_demand": "daa7ee0ed64e0d2df61e0c1532115531ee08a6c18e9c7c7050677f07f5e6193c",
+      "synthetic_hypothetical_campus_v1_grid_prices": "71720daf1d5138a0020ac59b0e8e31f4ee643a449100ad401ebc19a2c028505f"
+    },
+    "preprocessing_sha256": "3b0283d16041d4bd10389a2e8d04433ebeabf2af7aef812daeee88bb5fd59ed2",
+    "split_sha256": {
+      "train": "e698fcedf51b2899327b1d5ba895b83794acba25ee69ce77695f95386e6bc9df",
+      "validation": "07c57ff4d2c366aed0b7f3f47dbe300a8dfa3dfc5ae948e830eb657e0087cb3b",
+      "test": "6949bb27e22daff235ddd1ca02699845bfbaf2b11bf97a7f215644498f58bd9e"
+    },
+    "split_fractions": {
+      "train": 0.7,
+      "validation": 0.15,
+      "test": 0.15
+    }
+  },
+  "split_boundaries_utc": {
+    "train": {
+      "start_utc": "2026-01-01T00:00:00Z",
+      "end_exclusive_utc": "2026-09-13T12:00:00Z",
+      "hours": 6132
+    },
+    "validation": {
+      "start_utc": "2026-09-13T12:00:00Z",
+      "end_exclusive_utc": "2026-11-07T06:00:00Z",
+      "hours": 1314
+    },
+    "test": {
+      "start_utc": "2026-11-07T06:00:00Z",
+      "end_exclusive_utc": "2027-01-01T00:00:00Z",
+      "hours": 1314
+    }
+  },
+  "window_counts": {
+    "train": 6085,
+    "validation": 1267,
+    "test": 1267
+  },
+  "target_nodes": [
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05",
+    "PV01",
+    "W01"
+  ],
+  "target_mask": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false
+  ],
+  "input_features": [
+    "all-node train-scaled historical power",
+    "train-scaled global weather history"
+  ],
+  "selection_partition": "validation",
+  "test_used_for_selection": false,
+  "test_evaluation_count_per_model": 1,
+  "ranking_metric": "test_rmse_kw",
+  "ranking": [
+    {
+      "model": "random_forest",
+      "test_rmse_kw": 11.75880291350921,
+      "test_mae_kw": 6.850603535857869,
+      "rank": 1
+    },
+    {
+      "model": "xgboost",
+      "test_rmse_kw": 22.448860980142406,
+      "test_mae_kw": 16.46518360035999,
+      "rank": 2
+    }
+  ],
+  "models": {
+    "random_forest": {
+      "selected_parameters": {
+        "n_estimators": 32,
+        "max_depth": 16,
+        "max_features": 0.8,
+        "min_samples_leaf": 2
+      },
+      "selection_partition": "validation",
+      "validation_metrics": {
+        "valid_observation_count": 212856,
+        "mae_kw": 8.312976437976216,
+        "rmse_kw": 13.23540351105466
+      },
+      "validation_candidates": [
+        {
+          "candidate_index": 0,
+          "parameters": {
+            "n_estimators": 16,
+            "max_depth": 12,
+            "max_features": 1.0,
+            "min_samples_leaf": 2
+          },
+          "metrics": {
+            "valid_observation_count": 212856,
+            "mae_kw": 8.521534486244759,
+            "rmse_kw": 13.449005427043856
+          }
+        },
+        {
+          "candidate_index": 1,
+          "parameters": {
+            "n_estimators": 32,
+            "max_depth": 16,
+            "max_features": 0.8,
+            "min_samples_leaf": 2
+          },
+          "metrics": {
+            "valid_observation_count": 212856,
+            "mae_kw": 8.312976437976216,
+            "rmse_kw": 13.23540351105466
+          }
+        }
+      ],
+      "test_metrics": {
+        "valid_observation_count": 212856,
+        "mae_kw": 6.850603535857869,
+        "rmse_kw": 11.75880291350921
+      }
+    },
+    "xgboost": {
+      "selected_parameters": {
+        "n_estimators": 16,
+        "max_depth": 4,
+        "learning_rate": 0.05
+      },
+      "selection_partition": "validation",
+      "validation_metrics": {
+        "valid_observation_count": 212856,
+        "mae_kw": 16.668952066769172,
+        "rmse_kw": 22.92365629999511
+      },
+      "validation_candidates": [
+        {
+          "candidate_index": 0,
+          "parameters": {
+            "n_estimators": 8,
+            "max_depth": 4,
+            "learning_rate": 0.05
+          },
+          "metrics": {
+            "valid_observation_count": 212856,
+            "mae_kw": 21.712026524893183,
+            "rmse_kw": 29.74761953385106
+          }
+        },
+        {
+          "candidate_index": 1,
+          "parameters": {
+            "n_estimators": 16,
+            "max_depth": 4,
+            "learning_rate": 0.05
+          },
+          "metrics": {
+            "valid_observation_count": 212856,
+            "mae_kw": 16.668952066769172,
+            "rmse_kw": 22.92365629999511
+          }
+        }
+      ],
+      "test_metrics": {
+        "valid_observation_count": 212856,
+        "mae_kw": 16.46518360035999,
+        "rmse_kw": 22.448860980142406
+      }
+    }
+  },
+  "software_versions": {
+    "scikit_learn": "1.10.0",
+    "xgboost": "3.1.3"
+  }
+}
