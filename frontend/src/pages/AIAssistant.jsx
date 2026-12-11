@@ -145,7 +145,7 @@ export default function AIAssistant() {
         status: res.status || 'success',
         tool_calls: res.tool_calls || [],
         action_id: res.action_id,
-        approval: res.status === 'approval_required' ? 'pending' : null,
+        approval: res.action_id ? 'pending' : null,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
 

@@ -349,6 +349,18 @@ def test_run_simulation_rejects_invalid_or_unavailable_arguments(arguments, expe
     result = execute_tool("run_simulation", arguments)
     assert result["status"] == expected_status
     assert result["error"]
+    if "controller" in arguments:
+        assert all(
+            name in result["error"]
+            for name in (
+                "battery_preserving",
+                "price_aware_continuous",
+                "price_aware_discrete",
+                "self_consumption",
+                "zero_action",
+            )
+        )
+        assert "Do not retry with other controller names" in result["error"]
 
 
 def test_test_partition_simulation_fails_clearly_without_artifacts(monkeypatch, tmp_path):

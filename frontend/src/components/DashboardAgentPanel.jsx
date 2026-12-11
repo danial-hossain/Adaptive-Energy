@@ -51,7 +51,7 @@ export default function DashboardAgentPanel({ status }) {
         toolCalls: response.tool_calls || [],
         status: response.status,
         actionId: response.action_id,
-        approval: response.status === 'approval_required' ? 'pending' : null,
+        approval: response.action_id ? 'pending' : null,
         provider: response.provider || provider,
         model: response.model || model,
       }]);

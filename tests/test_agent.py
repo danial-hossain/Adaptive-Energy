@@ -129,7 +129,44 @@ def test_expired_approval_cannot_run_simulation():
     execute.assert_not_called()
 
 
-def test_agent_enforces_eight_tool_call_limit():
+def test_invalid_simulation_controller_uses_published_comparison_tool():
+    responses = [
+        ("run_simulation", {
+            "controller": "dro_mpc",
+            "scenario": "synthetic",
+            "hours": 24,
+            "timeout_seconds": 30,
+        }),
+        ("get_controller_comparison", {"partition": "test"}),
+    ]
+    response_index = 0
+
+    def respond(messages, info):
+        nonlocal response_index
+        if response_index < len(responses):
+            name, arguments = responses[response_index]
+            response_index += 1
+            assert name in {tool.name for tool in info.function_tools}
+            return ModelResponse(parts=[ToolCallPart(name, arguments, tool_call_id=f"step-{response_index}")])
+        return ModelResponse(parts=[TextPart("I used the published controller comparison for this request.")])
+
+    response = _run(
+        "Compare GNN-MPC, CVaR-MPC, and DRO-MPC.",
+        FunctionModel(respond),
+    )
+
+    assert response["status"] == "success"
+    assert [call["name"] for call in response["tool_calls"]] == [
+        "run_simulation",
+        "get_controller_comparison",
+    ]
+    rejection = response["tool_calls"][0]["result"]["error"]
+    assert "dro_mpc" in rejection
+    assert "Do not retry with other controller names" in rejection
+    assert "published controller comparison" in response["answer"]
+
+
+def test_agent_returns_partial_results_when_tool_call_limit_is_exceeded():
     selected_tools = [
         ("get_system_overview", {}),
         ("get_energy_summary", {"hours": 1}),
@@ -141,8 +178,30 @@ def test_agent_enforces_eight_tool_call_limit():
         ("get_simulation_metadata", {}),
         ("get_research_limitations", {}),
     ]
-    with pytest.raises(UsageLimitExceeded):
-        _run("Summarize the system and research.", _function_model(selected_tools))
+    response_index = 0
+
+    def keep_calling_tools(messages, info):
+        nonlocal response_index
+        batch = selected_tools[:7] if response_index == 0 else selected_tools[7:]
+        response_index += 1
+        if not batch:
+            return ModelResponse(parts=[TextPart("The results are ready.")])
+        available = {tool.name for tool in info.function_tools}
+        assert all(name in available for name, _ in batch)
+        return ModelResponse(
+            parts=[
+                ToolCallPart(name, arguments, tool_call_id=f"limit-call-{response_index}-{index}")
+                for index, (name, arguments) in enumerate(batch)
+            ]
+        )
+
+    response = _run("Summarize the system and research.", FunctionModel(keep_calling_tools))
+
+    assert response["status"] == "partial"
+    assert response["debug"] == UsageLimitExceeded.__name__
+    assert len(response["tool_calls"]) == 7
+    assert "get_system_overview" in response["answer"]
+    assert "partial tool results are included below" in response["answer"]
 
 
 def test_test_model_can_select_a_configured_mcp_tool():

@@ -662,19 +662,34 @@ def run_simulation(
     hours: int = 24,
     timeout_seconds: float = 30,
 ) -> Dict[str, Any]:
-    """Run an approval-gated allow-listed controller on synthetic or test data only."""
+    """Run an approval-gated checkpoint-free controller on synthetic or test data only.
+
+    Allowed controller IDs: battery_preserving, price_aware_continuous,
+    price_aware_discrete, self_consumption, zero_action. Do not retry with
+    alternate controller names. GNN-MPC, CVaR-MPC, and DRO-MPC comparisons
+    are available through the published benchmark tools, not this simulation.
+    """
     if not isinstance(controller, str):
         return _invalid_result("controller must be a registered controller id.")
     if controller not in ALLOWED_SIMULATION_CONTROLLERS:
+        allowed = ", ".join(sorted(ALLOWED_SIMULATION_CONTROLLERS))
         try:
             from src.evaluation.controller_registry import CONTROLLER_REGISTRY
             entry = CONTROLLER_REGISTRY.get(controller)
         except ImportError:
             entry = None
         if entry and entry.checkpoint_reference:
-            message = f"Controller '{controller}' requires a trained checkpoint and cannot run in this checkout."
+            message = (
+                f"Controller '{controller}' requires a trained checkpoint and cannot run in this checkout. "
+                f"Allowed checkpoint-free controllers: {allowed}. Do not retry with other controller names; "
+                "use published benchmark tools for GNN-MPC, CVaR-MPC, or DRO-MPC comparisons."
+            )
         else:
-            message = "controller must be one of the allow-listed, checkpoint-free rule-based controllers."
+            message = (
+                f"controller must be one of the allow-listed, checkpoint-free rule-based controllers: {allowed}. "
+                "Do not retry with other controller names; use published benchmark tools for "
+                "GNN-MPC, CVaR-MPC, or DRO-MPC comparisons."
+            )
         return _invalid_result(message)
     if scenario not in ("synthetic", "test"):
         return _invalid_result("scenario must be 'synthetic' or 'test'.")

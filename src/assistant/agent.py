@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field
 import asyncio
 import json
+import logging
 import os
 from pathlib import Path
 import sys
@@ -20,6 +21,7 @@ from src.assistant.mcp_server import ALLOWED_SIMULATION_CONTROLLERS, execute_too
 from src.assistant.ollama_service import OLLAMA_SERVICE
 
 ROOT = Path(__file__).resolve().parents[2]
+LOGGER = logging.getLogger(__name__)
 AGENT_TIMEOUT_SECONDS = 90
 AGENT_TOOL_CALL_LIMIT = 8
 PENDING_ACTION_TTL_SECONDS = 15 * 60
@@ -33,7 +35,9 @@ _AGENT_RUNTIME_ERROR = None
 
 AGENT_INSTRUCTIONS = """You are Adaptive Energy Brain's research assistant. Answer clearly and distinguish documented research artifacts from user-provided data. Do not invent measurements, controller performance, or physical capabilities. All research results are synthetic case-study references, not live utility telemetry. Use MCP tools for factual project information.
 
-For planning questions, first use get_controller_comparison, get_forecast, get_risk_metrics, get_battery_status, and search_project_docs as needed. Do not translate GNN-MPC, CVaR-MPC or DRO-MPC into the approval-gated run_simulation controller argument unless the request explicitly chooses a permitted checkpoint-free run controller. The run_simulation allow-list is zero_action, price_aware_continuous, price_aware_discrete, self_consumption, and battery_preserving. GNN/CVaR/DRO planning is returned from research tools, not a live simulation.
+For planning questions, use published benchmark tools as appropriate: get_controller_comparison for GNN-MPC and CVaR-MPC, get_risk_results for CVaR metrics, get_dro_results for DRO results, and get_adaptive_policy_results for adaptive-selector results. You may also use get_forecast, get_risk_metrics, get_battery_status, and search_project_docs as needed. Never pass GNN-MPC, CVaR-MPC, DRO-MPC, or their identifiers to run_simulation; those comparisons come from the published/benchmark tools, not a live simulation.
+
+run_simulation is only for approval-gated simulations using one of these exact checkpoint-free controllers: zero_action, price_aware_continuous, price_aware_discrete, self_consumption, battery_preserving. If a controller is rejected, do not retry with another controller name; use the relevant published benchmark tools instead.
 
 The run_simulation tool is approval-gated: if it returns approval_required, do not claim that a simulation ran; tell the user that approval is needed and include the supplied action id."""
 
@@ -50,7 +54,12 @@ class SimulationRequest(BaseModel):
     @classmethod
     def controller_must_be_allowlisted(cls, value: str) -> str:
         if value not in ALLOWED_SIMULATION_CONTROLLERS:
-            raise ValueError("controller must be an allow-listed, checkpoint-free controller.")
+            allowed = ", ".join(sorted(ALLOWED_SIMULATION_CONTROLLERS))
+            raise ValueError(
+                "controller must be an allow-listed, checkpoint-free controller. "
+                f"Allowed controllers: {allowed}. Do not retry with other controller names; "
+                "use the published benchmark tools for GNN-MPC, CVaR-MPC, and DRO-MPC."
+            )
         return value
 
 
@@ -230,6 +239,31 @@ async def _process_mcp_tool_call(ctx, call_tool, name: str, tool_args: dict[str,
     return result
 
 
+def _tool_call_sources(tool_calls: list[dict[str, Any]]) -> list[dict[str, str]]:
+    sources = []
+    for call in tool_calls:
+        tool_result = call["result"]
+        if isinstance(tool_result, dict) and tool_result.get("source"):
+            sources.append({"tool": call["name"], "source": tool_result["source"]})
+    return sources
+
+
+def _partial_answer(tool_calls: list[dict[str, Any]]) -> str:
+    if not tool_calls:
+        return "The agent run stopped before collecting any tool results, so no answer or recommendation is available."
+
+    collected = []
+    for call in tool_calls:
+        result = call["result"]
+        status = result.get("status", "collected") if isinstance(result, dict) else "collected"
+        collected.append(f"{call['name']} ({status})")
+    return (
+        "The agent run stopped before it could complete its response. "
+        f"It collected results from: {', '.join(collected)}. "
+        "The partial tool results are included below; no complete recommendation or comparison was generated."
+    )
+
+
 async def run_agent_chat(
     message: str,
     provider: str | None = None,
@@ -279,17 +313,41 @@ async def run_agent_chat(
         toolsets=[toolset_override or _create_mcp_toolset()],
         tool_timeout=30,
     )
-    result = await agent.run(
-        prompt,
-        deps=context,
-        usage_limits=UsageLimits(tool_calls_limit=AGENT_TOOL_CALL_LIMIT, request_limit=12),
-        timeout=AGENT_TIMEOUT_SECONDS,
-    )
-    sources = []
-    for call in context.tool_calls:
-        tool_result = call["result"]
-        if isinstance(tool_result, dict) and tool_result.get("source"):
-            sources.append({"tool": call["name"], "source": tool_result["source"]})
+    try:
+        result = await agent.run(
+            prompt,
+            deps=context,
+            usage_limits=UsageLimits(tool_calls_limit=AGENT_TOOL_CALL_LIMIT, request_limit=12),
+            timeout=AGENT_TIMEOUT_SECONDS,
+        )
+    except Exception as exc:
+        LOGGER.exception("Agent run failed (type=%s)", type(exc).__name__)
+        response = {
+            "status": "partial",
+            "answer": _partial_answer(context.tool_calls),
+            "tool_calls": context.tool_calls,
+            "sources": _tool_call_sources(context.tool_calls),
+            "provider": selected_provider,
+            "model": selected_model,
+            "memory": {
+                "before_chars": memory["before_chars"],
+                "after_chars": memory["after_chars"],
+                "summarized_turn_count": memory["summarized_turn_count"],
+                "verbatim_turn_count": len(memory["verbatim_turns"]),
+            },
+            "debug": type(exc).__name__,
+        }
+        if context.pending_action_id:
+            response["action_id"] = context.pending_action_id
+            response["answer"] = (
+                "The agent run stopped after requesting approval for a simulation. "
+                "No simulation has run. The pending action is "
+                f"`{context.pending_action_id}`; approve or reject it within 15 minutes. "
+                + response["answer"]
+            )
+        return response
+
+    sources = _tool_call_sources(context.tool_calls)
     response = {
         "status": "approval_required" if context.pending_action_id else "success",
         "answer": str(result.output),
