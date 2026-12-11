@@ -32,7 +32,7 @@
   records; its maximum solar record at 06:00Z is 12:00 local.
 - A live Gemini assistant call succeeded. A live one-hour synthetic agent
   simulation was held for approval and completed after approval. The exact
-  Gemini planning prompt returned the safe `status:error` fallback on four
+  Gemini planning prompt returned the safe   `status:error` fallback on six
   attempts, so that specific live behavior remains unresolved. Full evidence
   is in `docs/live_agent_check.md`.
 

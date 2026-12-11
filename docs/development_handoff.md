@@ -17,7 +17,7 @@
   scene were verified, with screenshots under `docs/screenshots/live/`.
 - Live Gemini assistant and approval-gated one-hour synthetic `zero_action`
   requests succeeded. The exact multi-tool planning question returned the
-  safe error fallback on four attempts; inspect hosted server logs before
+  safe error fallback on six attempts; inspect hosted server logs before
   claiming this planning flow works. Local agent planning succeeded on retry.
   No API key or secret was printed or recorded.
 - Full Python suite:

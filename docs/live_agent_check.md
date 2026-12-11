@@ -80,10 +80,12 @@ provider `gemini`, model `gemini-2.5-flash`, and provenance
 `General energy guidance; no site measurements provided`.
 
 The exact agent planning question (“Plan tomorrow's battery schedule and
-compare GNN-MPC, CVaR-MPC and DRO-MPC”) was sent four times to the live API.
+compare GNN-MPC, CVaR-MPC and DRO-MPC”) was sent six times to the live API.
 Each returned the safe `status: error` response and plain-assistant fallback;
 the exact planning question therefore remains a live issue. Short Gemini
-agent requests can succeed, and the separate approval flow below succeeded.
+agent requests can succeed: a live `get_system_overview` request returned
+`status: success` with that MCP tool marked successful. The separate approval
+flow below also succeeded.
 The browser does not receive raw exceptions; the public response alone does
 not identify the underlying server-side cause.
 
@@ -105,7 +107,7 @@ completed one hour. Screenshot:
   },
   "planning_agent": {
     "request": "Plan tomorrow's battery schedule and compare GNN-MPC, CVaR-MPC and DRO-MPC",
-    "attempts": 4,
+    "attempts": 6,
     "http_status": 200,
     "status": "error",
     "provider": null,
@@ -122,6 +124,18 @@ completed one hour. Screenshot:
     "controller": "zero_action",
     "hours_completed": 1,
     "synthetic": true
+  },
+  "read_tool_agent": {
+    "request": "Use get_system_overview and summarize the system in one sentence.",
+    "http_status": 200,
+    "status": "success",
+    "provider": "gemini",
+    "tool_calls": [
+      {
+        "name": "get_system_overview",
+        "status": "success"
+      }
+    ]
   }
 }
 ```
