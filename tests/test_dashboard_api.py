@@ -89,7 +89,7 @@ def test_assistant_status_payload():
     from src.assistant.rag import RAG_PIPELINE
 
     tools = list_registered_tools()
-    assert len(tools) == 10
+    assert len(tools) == 15
     chunks = RAG_PIPELINE.get_collection().count()
     assert chunks >= 200
 

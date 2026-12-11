@@ -5,19 +5,45 @@ system telemetry, forecasting metrics, battery specifications, controller
 comparisons, and risk/robustness analytics.
 """
 
-from dataclasses import dataclass
+from dataclasses import asdict
+from functools import wraps
 import json
 import logging
+import math
 from pathlib import Path
+import re
+import tempfile
+import time
 from typing import Any, Dict, List, Optional
+import uuid
 
 from mcp.server.mcpserver import MCPServer
 
-from src.dashboard.api import DATA_SOURCE
+from src.dashboard.api import DATA_SOURCE, USER_DATASETS
 
 logger = logging.getLogger("mcp_server")
 
 ROOT = Path(__file__).resolve().parents[2]
+AGENT_RUNS_DIR = ROOT / "results" / "agent_runs"
+MAX_SIMULATION_HOURS = 168
+MAX_SIMULATION_TIMEOUT_SECONDS = 60
+ALLOWED_SIMULATION_CONTROLLERS = frozenset({
+    "zero_action",
+    "price_aware_continuous",
+    "price_aware_discrete",
+    "self_consumption",
+    "battery_preserving",
+})
+REQUIRES_APPROVAL = {"run_simulation"}
+STRICT_ARGUMENT_TOOLS = frozenset({
+    "get_energy_status",
+    "get_forecast",
+    "run_simulation",
+    "get_simulation_results",
+    "get_battery_status",
+    "get_risk_metrics",
+})
+MCP_ENVELOPE_KEYS = frozenset({"status", "data", "source", "synthetic"})
 
 # Initialize official MCP Server
 mcp_server = MCPServer("Adaptive Energy Brain Assistant")
@@ -27,7 +53,6 @@ mcp_server = MCPServer("Adaptive Energy Brain Assistant")
 # Authoritative Read-Only MCP Tool Implementations
 # ---------------------------------------------------------------------------
 
-@mcp_server.tool()
 def get_system_overview() -> Dict[str, Any]:
     """Get high-level overview of the multi-asset microgrid energy system.
     
@@ -69,7 +94,6 @@ def get_system_overview() -> Dict[str, Any]:
     }
 
 
-@mcp_server.tool()
 def get_energy_summary(hours: int = 24, partition: str = "test") -> Dict[str, Any]:
     """Get summarized energy demand, renewable generation, and battery dispatch.
     
@@ -110,7 +134,6 @@ def get_energy_summary(hours: int = 24, partition: str = "test") -> Dict[str, An
     }
 
 
-@mcp_server.tool()
 def get_forecast_metrics() -> Dict[str, Any]:
     """Get reported aggregate metrics for the held-out forecasting test partition."""
     return {
@@ -127,36 +150,6 @@ def get_forecast_metrics() -> Dict[str, Any]:
     }
 
 
-@mcp_server.tool()
-def get_battery_status() -> Dict[str, Any]:
-    """Get battery storage physical specifications, operational limits, and degradation parameters."""
-    return {
-        "capacity_kwh": 500.0,
-        "power_limits_kw": {
-            "charge_max_kw": 150.0,
-            "discharge_max_kw": 150.0,
-            "symmetric": True,
-        },
-        "efficiency": {
-            "charge": 0.95,
-            "discharge": 0.95,
-            "round_trip": 0.9025,
-        },
-        "soc_limits": {
-            "min_soc": 0.10,
-            "max_soc": 0.90,
-            "target_nominal_soc": 0.50,
-        },
-        "degradation": {
-            "model": "Linear throughput degradation",
-            "cost_per_kwh_throughput": 0.02,
-        },
-        "terminal_credit_rate_usd_per_kwh": 0.147368,
-        "note": "Authoritative physical limits strictly enforced at 150 kW.",
-    }
-
-
-@mcp_server.tool()
 def get_controller_comparison(partition: str = "test") -> Dict[str, Any]:
     """Get comparative performance benchmark results for all evaluated controllers.
     
@@ -204,7 +197,6 @@ def get_controller_comparison(partition: str = "test") -> Dict[str, Any]:
         }
 
 
-@mcp_server.tool()
 def get_risk_results(condition: str = "all") -> Dict[str, Any]:
     """Get Phase 10 CVaR risk-aware model predictive control benchmark results.
     
@@ -234,7 +226,6 @@ def get_risk_results(condition: str = "all") -> Dict[str, Any]:
     }
 
 
-@mcp_server.tool()
 def get_dro_results(condition: str = "all") -> Dict[str, Any]:
     """Get Phase 11 Distributionally Robust Optimization (DRO) results over L1 ambiguity sets.
     
@@ -256,7 +247,6 @@ def get_dro_results(condition: str = "all") -> Dict[str, Any]:
     }
 
 
-@mcp_server.tool()
 def get_adaptive_policy_results() -> Dict[str, Any]:
     """Get Phase 12 Adaptive Policy Selection benchmarks and dynamic switching statistics."""
     adaptive_data = DATA_SOURCE.get_adaptive_results()
@@ -286,7 +276,6 @@ def get_adaptive_policy_results() -> Dict[str, Any]:
     }
 
 
-@mcp_server.tool()
 def get_simulation_metadata() -> Dict[str, Any]:
     """Get simulation provenance, dataset details, and reproducibility hashes."""
     return {
@@ -305,7 +294,6 @@ def get_simulation_metadata() -> Dict[str, Any]:
     }
 
 
-@mcp_server.tool()
 def get_research_limitations() -> Dict[str, Any]:
     """Get documented scientific limitations and boundary constraints of the project."""
     return {
@@ -320,6 +308,436 @@ def get_research_limitations() -> Dict[str, Any]:
     }
 
 
+def _tool_result(status, data, source, synthetic, error=None):
+    result = {
+        "status": status,
+        "data": data,
+        "source": source,
+        "synthetic": bool(synthetic),
+    }
+    if error:
+        result["error"] = error
+    return result
+
+
+def _invalid_result(message):
+    return _tool_result("invalid_argument", None, "tool argument validation", False, message)
+
+
+def _first_value(record, *keys):
+    return next((record[key] for key in keys if record.get(key) is not None), None)
+
+
+def _finite_measurement(value, *, soc=False):
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        return None
+    if soc and not 0 <= value <= 1:
+        return None
+    return value
+
+
+def get_energy_status(
+    dataset_id: str | None = None,
+    partition: str = "test",
+    controller_id: str = "mpc_gnn_transformer",
+) -> Dict[str, Any]:
+    """Get latest available generation, demand and battery SOC for a selected source."""
+    if dataset_id is not None:
+        if not isinstance(dataset_id, str) or not re.fullmatch(r"[a-f0-9]{32}", dataset_id):
+            return _invalid_result("dataset_id must be a 32-character uploaded dataset id.")
+        try:
+            analysis = USER_DATASETS.analysis(dataset_id)
+        except (OSError, ValueError, KeyError) as exc:
+            return _tool_result("unavailable", None, "uploaded dataset", False, str(exc))
+        records = analysis.get("records", [])
+        if not records:
+            return _tool_result("unavailable", None, f"uploaded dataset {dataset_id}", False, "No validated records are available.")
+        record = max(records, key=lambda row: row.get("timestamp", ""))
+        solar = _finite_measurement(_first_value(record, "solar_kw"))
+        wind = _finite_measurement(_first_value(record, "wind_kw"))
+        demand = _finite_measurement(_first_value(record, "demand_kw"))
+        soc = _finite_measurement(_first_value(record, "battery_soc"), soc=True)
+        source = f"uploaded dataset {dataset_id} (user-supplied; origin unverified)"
+        synthetic = False
+        timestamp = record.get("timestamp")
+    else:
+        if partition not in ("test", "val"):
+            return _invalid_result("partition must be 'test' or 'val'.")
+        try:
+            from src.evaluation.controller_registry import CONTROLLER_REGISTRY
+            if controller_id not in CONTROLLER_REGISTRY:
+                return _invalid_result("controller_id must identify a registered controller.")
+        except ImportError as exc:
+            return _tool_result("error", None, "controller registry", False, str(exc))
+        records = DATA_SOURCE.get_hourly_records(controller_id, partition=partition)
+        if not records:
+            return _tool_result(
+                "unavailable",
+                None,
+                f"research hourly artifact ({partition}, {controller_id})",
+                True,
+                "Hourly research artifacts are not available in this checkout.",
+            )
+        record = max(records, key=lambda row: row.get("timestamp_utc", row.get("timestamp", "")))
+        solar = _finite_measurement(_first_value(record, "solar_available_kw", "solar_kw", "solar_generation_kw"))
+        wind = _finite_measurement(_first_value(record, "wind_available_kw", "wind_kw", "wind_generation_kw"))
+        demand = _finite_measurement(_first_value(record, "campus_demand_kw", "load_kw", "demand_kw"))
+        soc = _finite_measurement(_first_value(record, "battery_soc_after", "soc_end", "battery_soc"), soc=True)
+        source = f"research hourly artifact ({partition}, {controller_id})"
+        synthetic = bool(record.get("synthetic_inputs_present", True))
+        timestamp = _first_value(record, "timestamp_utc", "timestamp")
+
+    return _tool_result(
+        "success" if all(value is not None for value in (solar, wind, demand, soc)) else "partial",
+        {
+            "timestamp_utc": timestamp,
+            "solar_generation_kw": solar,
+            "wind_generation_kw": wind,
+            "generation_kw": solar + wind if solar is not None and wind is not None else None,
+            "demand_kw": demand,
+            "battery_soc": soc,
+        },
+        source,
+        synthetic,
+    )
+
+
+def get_forecast(horizon_hours: int = 24) -> Dict[str, Any]:
+    """Get saved GNN-Transformer and seasonal-persistence forecasts when available."""
+    if isinstance(horizon_hours, bool) or not isinstance(horizon_hours, int) or not 1 <= horizon_hours <= 168:
+        return _invalid_result("horizon_hours must be an integer from 1 through 168.")
+
+    evaluation_path = ROOT / "results" / "forecasting" / "evaluation.json"
+    predictions_path = ROOT / "results" / "forecasting" / "predictions.npz"
+    documented_metrics = get_forecast_metrics()
+    if not evaluation_path.is_file() or not predictions_path.is_file():
+        return _tool_result(
+            "partial",
+            {
+                "horizon_hours": horizon_hours,
+                "forecasts": None,
+                "metrics": documented_metrics,
+                "message": "Saved hourly forecast artifacts are missing; only the documented aggregate test metrics are available.",
+            },
+            "docs/part5_completion_report.md and results/forecasting/",
+            True,
+        )
+
+    try:
+        import numpy as np
+
+        evaluation = json.loads(evaluation_path.read_text(encoding="utf-8"))
+        dataset_info = evaluation["dataset"]
+        evaluation_info = evaluation["evaluation"]
+        if not isinstance(dataset_info, dict) or not isinstance(evaluation_info, dict):
+            raise ValueError("Evaluation metadata is malformed.")
+        graph_nodes = dataset_info["graph_node_order"]
+        target_names = [item["name"] for item in dataset_info["targets"]]
+        node_indices = [graph_nodes.index(name) for name in target_names]
+        with np.load(predictions_path, allow_pickle=False) as archive:
+            issue_times = archive["issue_times_utc"].astype(str).reshape(-1)
+            if not len(issue_times):
+                raise ValueError("No forecast issue timestamps are saved.")
+            sample_index = max(range(len(issue_times)), key=lambda index: issue_times[index])
+            target_times = archive["target_timestamps_utc"].astype(str)
+            if target_times.ndim < 2 or target_times.shape[0] != len(issue_times):
+                raise ValueError("Saved target timestamps do not match forecast issue times.")
+            timestamps = target_times[sample_index].reshape(-1)
+            forecasts = {}
+            for model_name in ("gnn_transformer", "seasonal_persistence"):
+                key = f"predictions_{model_name}"
+                if key not in archive:
+                    forecasts[model_name] = None
+                    continue
+                values = archive[key]
+                if values.ndim != 4 or values.shape[0] != len(issue_times) or values.shape[2] <= max(node_indices):
+                    raise ValueError(f"Saved {model_name} predictions do not match the evaluation metadata.")
+                count = min(horizon_hours, values.shape[1], len(timestamps))
+                selected_values = values[sample_index, :count, :, 0][:, node_indices]
+                if not np.isfinite(selected_values).all():
+                    raise ValueError(f"Saved {model_name} predictions contain non-finite target values.")
+                forecasts[model_name] = {
+                    "node_order": target_names,
+                    "values_kw": selected_values.tolist(),
+                }
+            returned_horizon = min(horizon_hours, len(timestamps))
+            for value in forecasts.values():
+                if value is not None:
+                    value["values_kw"] = value["values_kw"][:returned_horizon]
+            synthetic = bool(dataset_info.get("synthetic", False))
+            forecast_status = (
+                "success"
+                if returned_horizon == horizon_hours and all(value is not None for value in forecasts.values())
+                else "partial"
+            )
+            return _tool_result(
+                forecast_status,
+                {
+                    "issue_time_utc": issue_times[sample_index],
+                    "horizon_hours": returned_horizon,
+                    "forecasts": forecasts,
+                    "target_timestamps_utc": timestamps[:returned_horizon].tolist(),
+                    "metrics": evaluation_info.get("metrics"),
+                },
+                "results/forecasting/evaluation.json and predictions.npz",
+                synthetic,
+            )
+    except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError, ImportError) as exc:
+        return _tool_result(
+            "unavailable",
+            {"horizon_hours": horizon_hours, "forecasts": None, "metrics": documented_metrics},
+            "results/forecasting/",
+            True,
+            f"Saved forecast artifacts could not be read: {exc}",
+        )
+
+
+def _simulation_data(scenario: str, hours: int):
+    from src.simulation.data_loader import SimulationData, load_simulation_split, prepare_simulation_data
+
+    if scenario == "test":
+        split_root = ROOT / "data" / "processed" / "splits_hypothetical_campus_v1"
+        if not split_root.is_dir():
+            raise FileNotFoundError("The held-out test split artifacts are not available in this checkout.")
+        data = load_simulation_split(split_root, "test")
+        return SimulationData(data[: hours + 1], data.metadata), None
+
+    from src.data.synthetic import generate_synthetic, load_scenario
+
+    config = load_scenario()
+    config["hours"] = hours + 1
+    with tempfile.TemporaryDirectory(prefix="adaptive-energy-agent-") as temp_dir:
+        generated = generate_synthetic(
+            config,
+            sources_path=ROOT / "configs" / "data_sources.yaml",
+            processed_root=Path(temp_dir) / "processed",
+        )
+    if not generated["sources"]:
+        raise ValueError("The synthetic scenario did not produce all required simulator inputs.")
+    data = prepare_simulation_data(generated["sources"])
+    return data, generated["report"]
+
+
+def run_simulation(
+    controller: str = "zero_action",
+    scenario: str = "synthetic",
+    hours: int = 24,
+    timeout_seconds: float = 30,
+) -> Dict[str, Any]:
+    """Run an approval-gated allow-listed controller on synthetic or test data only."""
+    if not isinstance(controller, str):
+        return _invalid_result("controller must be a registered controller id.")
+    if controller not in ALLOWED_SIMULATION_CONTROLLERS:
+        try:
+            from src.evaluation.controller_registry import CONTROLLER_REGISTRY
+            entry = CONTROLLER_REGISTRY.get(controller)
+        except ImportError:
+            entry = None
+        if entry and entry.checkpoint_reference:
+            message = f"Controller '{controller}' requires a trained checkpoint and cannot run in this checkout."
+        else:
+            message = "controller must be one of the allow-listed, checkpoint-free rule-based controllers."
+        return _invalid_result(message)
+    if scenario not in ("synthetic", "test"):
+        return _invalid_result("scenario must be 'synthetic' or 'test'.")
+    if isinstance(hours, bool) or not isinstance(hours, int) or not 1 <= hours <= MAX_SIMULATION_HOURS:
+        return _invalid_result("hours must be an integer from 1 through 168.")
+    if (
+        isinstance(timeout_seconds, bool)
+        or not isinstance(timeout_seconds, (int, float))
+        or not math.isfinite(timeout_seconds)
+        or not 1 <= timeout_seconds <= MAX_SIMULATION_TIMEOUT_SECONDS
+    ):
+        return _invalid_result("timeout_seconds must be finite and between 1 and 60.")
+
+    deadline = time.monotonic() + float(timeout_seconds)
+    try:
+        from src.evaluation.controller_registry import CONTROLLER_REGISTRY
+        from src.simulation.config import load_simulation_config
+        from src.simulation.environment import MicrogridEnvironment
+        from src.simulation.metrics import load_cost_config
+        from scripts.run_simulation import _components
+
+        data, scenario_report = _simulation_data(scenario, hours)
+        if time.monotonic() >= deadline:
+            return _tool_result("timeout", None, f"{scenario} simulation", scenario == "synthetic", "Simulation exceeded its time limit; no result was saved.")
+        controller_instance = CONTROLLER_REGISTRY[controller].factory()
+        renewables, demand = _components(data, ROOT / "configs" / "synthetic_scenario.yaml", "hypothetical_example")
+        environment = MicrogridEnvironment(
+            data,
+            renewables,
+            demand,
+            load_simulation_config(),
+            load_cost_config(),
+        )
+        controller_instance.reset()
+        initial = environment.reset()
+        records = []
+        while not environment.terminated:
+            if time.monotonic() >= deadline:
+                return _tool_result("timeout", None, "synthetic simulation", True, "Simulation exceeded its time limit; no result was saved.")
+            action = controller_instance.select_action(environment.observation)
+            step = environment.step(action)
+            dispatch = step.dispatch
+            records.append({
+                "timestamp_utc": dispatch.timestamp_utc,
+                "solar_generation_kw": sum(item.available_generation_kw for item in dispatch.renewable_outputs if item.generation_type == "solar"),
+                "wind_generation_kw": sum(item.available_generation_kw for item in dispatch.renewable_outputs if item.generation_type == "wind"),
+                "demand_kw": dispatch.demand.campus_load_kw,
+                "battery_soc_before": dispatch.battery.state_before.battery_soc,
+                "battery_soc_after": dispatch.battery.state_after.battery_soc,
+                "battery_requested_kw": dispatch.requested_battery_power_kw,
+                "battery_actual_kw": dispatch.actual_battery_power_kw,
+                "grid_import_kw": dispatch.grid.import_power_kw,
+                "grid_export_kw": dispatch.grid.export_power_kw,
+                "constraint_violations": len(step.metrics.violations),
+                "metrics": asdict(step.metrics.values),
+            })
+        if time.monotonic() > deadline:
+            return _tool_result("timeout", None, "synthetic simulation", True, "Simulation exceeded its time limit; no result was saved.")
+
+        run_id = uuid.uuid4().hex
+        synthetic = scenario == "synthetic" or any(
+            origin in ("synthetic", "simulated")
+            for origin in data.metadata.get("source_origin_summary", {}).values()
+        )
+        result = {
+            "run_id": run_id,
+            "controller": controller,
+            "scenario": scenario,
+            "hours_requested": hours,
+            "hours_completed": len(records),
+            "synthetic": synthetic,
+            "source": "synthetic scenario" if scenario == "synthetic" else "held-out test partition",
+            "initial_soc": initial.state.battery_soc,
+            "terminal_soc": environment.observation.state.battery_soc,
+            "cumulative_metrics": asdict(environment.cumulative_metrics),
+            "constraint_violations": sum(row["constraint_violations"] for row in records),
+            "records": records,
+            "scenario_provenance": scenario_report or data.metadata,
+            "environment_provenance": environment.metadata,
+        }
+        serialized = json.dumps(result, indent=2, allow_nan=False) + "\n"
+        AGENT_RUNS_DIR.mkdir(parents=True, exist_ok=True)
+        result_path = AGENT_RUNS_DIR / f"{run_id}.json"
+        with result_path.open("x", encoding="utf-8") as output:
+            output.write(serialized)
+        return _tool_result(
+            "success",
+            {"run_id": run_id, "controller": controller, "hours_completed": len(records), "result_path": f"results/agent_runs/{run_id}.json"},
+            "synthetic simulation" if synthetic else "held-out test partition",
+            synthetic,
+        )
+    except (ImportError, OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
+        return _tool_result("error", None, f"{scenario} simulation", scenario == "synthetic", str(exc))
+
+
+def get_simulation_results(run_id: str) -> Dict[str, Any]:
+    """Read a previously saved simulation run by its generated id."""
+    if not isinstance(run_id, str) or not re.fullmatch(r"[a-f0-9]{32}", run_id):
+        return _invalid_result("run_id must be a 32-character hexadecimal id.")
+    result_path = AGENT_RUNS_DIR / f"{run_id}.json"
+    if result_path.is_symlink():
+        return _tool_result("invalid_argument", None, "results/agent_runs/", False, "Simulation result paths must not be symbolic links.")
+    if not result_path.is_file():
+        return _tool_result("unavailable", None, f"results/agent_runs/{run_id}.json", False, "Simulation result was not found.")
+    try:
+        result = json.loads(result_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return _tool_result("error", None, f"results/agent_runs/{run_id}.json", False, str(exc))
+    return _tool_result("success", result, result.get("source", "saved simulation run"), result.get("synthetic", False))
+
+
+def get_battery_status(dataset_id: str | None = None, run_id: str | None = None) -> Dict[str, Any]:
+    """Get current SOC, configured limits and available throughput degradation estimate."""
+    if dataset_id is not None and run_id is not None:
+        return _invalid_result("Specify either dataset_id or run_id, not both.")
+    if run_id is not None and (not isinstance(run_id, str) or not re.fullmatch(r"[a-f0-9]{32}", run_id)):
+        return _invalid_result("run_id must be a 32-character hexadecimal id.")
+    try:
+        from src.simulation.config import load_simulation_config
+        from src.simulation.metrics import load_cost_config
+
+        config = load_simulation_config()
+        costs = load_cost_config()
+    except (OSError, ValueError) as exc:
+        return _tool_result("error", None, "simulation configuration", False, str(exc))
+
+    energy = get_energy_status(dataset_id=dataset_id)
+    if energy.get("status") == "invalid_argument":
+        return energy
+    run_result = get_simulation_results(run_id) if run_id is not None else None
+    run_data = run_result.get("data") if run_result and run_result.get("status") == "success" else None
+    metrics = run_data.get("cumulative_metrics", {}) if isinstance(run_data, dict) else {}
+    throughput = metrics.get("battery_throughput_kwh")
+    degradation = metrics.get("battery_degradation_cost")
+    if degradation is None and throughput is not None:
+        degradation = throughput * costs.battery_degradation_per_kwh_throughput
+    battery_soc = (
+        run_data.get("terminal_soc")
+        if run_data is not None
+        else (energy.get("data") or {}).get("battery_soc")
+    )
+    details = {
+        "battery_soc": battery_soc,
+        "capacity_kwh": config.battery.capacity_kwh,
+        "power_limits_kw": {
+            "charge_max_kw": config.battery.charge_limit_kw,
+            "discharge_max_kw": config.battery.discharge_limit_kw,
+        },
+        "efficiency": {
+            "charge": config.battery.charge_efficiency,
+            "discharge": config.battery.discharge_efficiency,
+        },
+        "soc_limits": {
+            "min_soc": config.battery.soc_min,
+            "max_soc": config.battery.soc_max,
+            "target_nominal_soc": config.battery.initial_soc,
+        },
+        "degradation": {
+            "model": "Linear throughput degradation proxy",
+            "cost_per_kwh_throughput": costs.battery_degradation_per_kwh_throughput,
+            "throughput_kwh": throughput,
+            "estimated_cost": degradation,
+            "estimate_source": f"simulation run {run_id}" if run_id and run_data else "unavailable without recorded throughput",
+        },
+    }
+    status = "success" if battery_soc is not None and degradation is not None else "partial"
+    source = f"simulation run {run_id}" if run_id else energy.get("source", "simulation configuration")
+    return _tool_result(status, details, source, energy.get("synthetic", False))
+
+
+def get_risk_metrics() -> Dict[str, Any]:
+    """Get CVaR, DRO and available reported constraint-violation results."""
+    cvar = get_risk_results()
+    dro = get_dro_results()
+    cvar_available = cvar.get("status") != "unavailable"
+    dro_available = dro.get("status") != "unavailable"
+    violations = None
+    trajectory = DATA_SOURCE.get_adaptive_trajectory()
+    if trajectory:
+        counts = [
+            row.get("physical_violations", row.get("constraint_violations"))
+            for row in trajectory if isinstance(row, dict)
+        ]
+        if all(isinstance(value, int) and not isinstance(value, bool) and value >= 0 for value in counts):
+            violations = sum(counts)
+    result_status = "success" if cvar_available and dro_available and violations is not None else "partial"
+    if not cvar_available and not dro_available and violations is None:
+        result_status = "unavailable"
+    return _tool_result(
+        result_status,
+        {
+            "cvar": cvar,
+            "dro": dro,
+            "constraint_violations": violations,
+            "constraint_violations_source": "adaptive switching trajectory" if trajectory else None,
+        },
+        "CVaR/DRO research artifacts and adaptive switching trajectory",
+        True,
+    )
+
+
 # ---------------------------------------------------------------------------
 # Direct Tool Invocation Registry (for Assistant Orchestrator & Testing)
 # ---------------------------------------------------------------------------
@@ -328,7 +746,12 @@ READ_ONLY_TOOLS = {
     "get_system_overview": get_system_overview,
     "get_energy_summary": get_energy_summary,
     "get_forecast_metrics": get_forecast_metrics,
+    "get_energy_status": get_energy_status,
+    "get_forecast": get_forecast,
+    "run_simulation": run_simulation,
+    "get_simulation_results": get_simulation_results,
     "get_battery_status": get_battery_status,
+    "get_risk_metrics": get_risk_metrics,
     "get_controller_comparison": get_controller_comparison,
     "get_risk_results": get_risk_results,
     "get_dro_results": get_dro_results,
@@ -336,6 +759,43 @@ READ_ONLY_TOOLS = {
     "get_simulation_metadata": get_simulation_metadata,
     "get_research_limitations": get_research_limitations,
 }
+
+_RESEARCH_ARTIFACT_TOOLS = frozenset({
+    "get_energy_summary",
+    "get_forecast_metrics",
+    "get_forecast",
+    "get_controller_comparison",
+    "get_risk_results",
+    "get_dro_results",
+    "get_risk_metrics",
+    "get_adaptive_policy_results",
+    "get_simulation_metadata",
+})
+
+
+def _standard_result(name: str, result: Any) -> Dict[str, Any]:
+    if isinstance(result, dict) and MCP_ENVELOPE_KEYS <= result.keys():
+        return result
+    status = "success"
+    if isinstance(result, dict):
+        if result.get("status") in {"unavailable", "error", "partial", "invalid_argument", "timeout"}:
+            status = result["status"]
+        elif result.get("error"):
+            status = "error"
+    source = "project research artifacts" if name in _RESEARCH_ARTIFACT_TOOLS else "project configuration"
+    return _tool_result(status, result, source, True)
+
+
+def _register_mcp_tool(name: str, function):
+    @wraps(function)
+    def handler(*args, **kwargs):
+        try:
+            return _standard_result(name, function(*args, **kwargs))
+        except Exception as exc:
+            logger.exception("MCP tool %s failed", name)
+            return _tool_result("error", None, name, False, str(exc))
+
+    return handler
 
 
 def list_registered_tools() -> List[Dict[str, Any]]:
@@ -349,30 +809,53 @@ def list_registered_tools() -> List[Dict[str, Any]]:
 
 
 def execute_tool(name: str, arguments: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """Execute a registered read-only MCP tool with validation and error handling."""
+    """Execute a registered MCP tool with validated arguments and source metadata."""
     if name not in READ_ONLY_TOOLS:
         raise ValueError(f"Unknown tool: '{name}'. Available: {list(READ_ONLY_TOOLS.keys())}")
-        
+
+    if arguments is None:
+        arguments = {}
+    if not isinstance(arguments, dict):
+        return _tool_result("invalid_argument", None, name, False, "Tool arguments must be an object.")
     fn = READ_ONLY_TOOLS[name]
-    arguments = arguments or {}
-    
     try:
-        # Call function with validated arguments
         import inspect
+
         sig = inspect.signature(fn)
+        if name in STRICT_ARGUMENT_TOOLS and set(arguments) - set(sig.parameters):
+            unknown = sorted(set(arguments) - set(sig.parameters))
+            return _tool_result("invalid_argument", None, name, False, f"Unexpected argument(s): {', '.join(unknown)}.")
         valid_kwargs = {}
         for param in sig.parameters.values():
             if param.name in arguments:
                 valid_kwargs[param.name] = arguments[param.name]
-                
+
         result = fn(**valid_kwargs)
-        return {"status": "success", "tool": name, "data": result}
-    except Exception as e:
-        logger.error(f"Error executing MCP tool {name}: {e}")
-        return {"status": "error", "tool": name, "error": str(e)}
+        return _standard_result(name, result)
+    except Exception as exc:
+        logger.exception("Error executing MCP tool %s", name)
+        return _tool_result("error", None, name, False, str(exc))
+
+
+for _tool_name, _tool_function in READ_ONLY_TOOLS.items():
+    mcp_server.tool()(_register_mcp_tool(_tool_name, _tool_function))
+
+
+def main(argv=None):
+    import argparse
+    import asyncio
+
+    parser = argparse.ArgumentParser(description="Adaptive Energy Brain MCP server")
+    parser.add_argument("--transport", choices=("stdio", "streamable-http"), default="stdio")
+    parser.add_argument("--port", type=int, default=8765)
+    args = parser.parse_args(argv)
+    if not 1 <= args.port <= 65535:
+        parser.error("--port must be between 1 and 65535.")
+    if args.transport == "stdio":
+        asyncio.run(mcp_server.run_stdio_async())
+    else:
+        asyncio.run(mcp_server.run_streamable_http_async(host="127.0.0.1", port=args.port))
 
 
 if __name__ == "__main__":
-    import asyncio
-    print("Starting Adaptive Energy Brain MCP Server (stdio transport)...")
-    asyncio.run(mcp_server.run_stdio_async())
+    main()

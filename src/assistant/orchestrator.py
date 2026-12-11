@@ -218,7 +218,7 @@ class AssistantOrchestrator:
         for tname in tool_names:
             try:
                 res = execute_tool(tname)
-                if res.get("status") == "success":
+                if res.get("status") in ("success", "partial"):
                     mcp_data[tname] = res.get("data")
                     sources.append({
                         "name": tname,
