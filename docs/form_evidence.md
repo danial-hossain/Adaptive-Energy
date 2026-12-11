@@ -23,7 +23,7 @@
 | MCP servers/tools | `src/assistant/mcp_server.py`; 16 registered tools including `search_project_docs`; `docs/mcp_server.md` |
 | MCP transports | stdio and Streamable HTTP in `src/assistant/mcp_server.py`; live HTTP listener on port 8765 |
 | MCP client/framework | PydanticAI `src/assistant/agent.py`; `tests/test_agent.py` |
-| Evaluation | `docs/claims_verification.md`; `docs/test_baseline_failures.txt`; latest full suite: 1,235 passed, 32 failures, 3 warnings. All 32 failing test IDs are in the recorded baseline (33 failures); no new failures. Frontend: 18 tests passed and production build succeeded. |
+| Evaluation | `docs/claims_verification.md`; `docs/test_baseline_failures.txt`; final full suite: 1,265 passed, 32 failures, 27 warnings. All 32 failing test IDs match the recorded baseline; no new failure. Frontend: 18 tests passed and production build succeeded; eval gate: 4 passed. |
 | Guardrails | Approval gate in `src/assistant/agent.py`; loopback Ollama guard; MCP 168-hour/60-second simulation limits |
 | Workflow automation | Previous live local n8n webhook run (`7551108d469c43ada4299770930a8fcc`) and latest n8n one-shot callback/synthetic run (`020746b529d746a38a14b147dc224e04`) are recorded in `docs/n8n_live_run.md`. The latest run completed 24 synthetic hours; ingress returned 404 for CLI-imported workflows, uploaded records were not consumed, and SMTP was omitted. |
 | Local runtimes/models | Ollama live checks with both installed `qwen2.5:3b` and `llama3.2:3b`, using the same battery-SOC question |

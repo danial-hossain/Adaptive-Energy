@@ -1,5 +1,26 @@
 # Development Handoff
 
+## National AI Builders final readiness — Part 7 (2026-12-12)
+
+- Final offline Python suite: **1,265 passed, 32 failed, 27 warnings**.
+  The 32 failure IDs exactly match `docs/test_baseline_failures.txt`; no new
+  failing ID was introduced. The baseline file has 33 historical IDs and
+  already-recorded MCP fixed behavior now passes.
+- Frontend tests: **18 passed**. Frontend production build: **passed**.
+- Eval gate: **4 passed**; focused capstone rail/eval tests: **8 passed**.
+- Graph/MCP focused suite: **41 passed**.
+- Streamlit/Prefect/warehouse focused suite: **8 passed**.
+- CVXPY/PyG/HF optional-method suite: **54 passed** with upstream PyG
+  warnings; a single synthetic PatchTST run is documented as worse than
+  seasonal persistence and is not a measured campus result.
+- Live Ollama: Gemma2:2b and DeepSeek-R1:1.5b answered the same SOC question.
+- Remaining honest partial items: live NREL NSRDB retrieval, meta-policy
+  learner, n8n production activation, live Gemini context-cache measurement,
+  Neo4j/Graph RAG Docker integration, live Langfuse, and hosted screenshot/
+  DOCX reports not completed in this checkout.
+- **Release status:** commit and push remaining work after this handoff; do
+  not stage `.env`, `hub/`, `.agent_harness*`, or scratch files.
+
 ## National AI Builders final readiness — Part 6 (2026-12-12)
 
 - Added a networkx project knowledge graph and `search_knowledge_graph`

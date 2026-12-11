@@ -1,5 +1,16 @@
 # Ten-phase implementation report
 
+## National AI Builders final readiness — Part 7 (2026-12-12)
+
+- Full pytest: 1,265 passed, 32 failed, 27 warnings. Every failure ID matches
+  `docs/test_baseline_failures.txt`; no new failure ID was introduced.
+- Frontend: 18 tests passed and Vite production build succeeded.
+- Eval gate: 4 passed. Graph/MCP: 41 passed. Capstone rails/evals: 8 passed.
+- Streamlit/Prefect/warehouse: 8 passed. Optional CVXPY/PyG/HF: 54 passed.
+- Live local Ollama Gemma2:2b and DeepSeek-R1:1.5b SOC checks completed.
+- Blocked/partial items remain explicitly documented; no key or secret was
+  committed.
+
 ## National AI Builders final readiness — Part 6 (2026-12-12)
 
 - Added a networkx knowledge graph and Graph RAG MCP tool for controllers,
