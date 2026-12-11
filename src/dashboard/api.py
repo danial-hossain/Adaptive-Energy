@@ -94,7 +94,7 @@ def _synthetic_dashboard_day():
             ),
             "battery_soc": dispatch.battery.state_after.battery_soc,
         })
-    return records
+    return records, scenario["campus_timezone"]
 
 
 class ResearchAPIDataSource:
@@ -210,6 +210,7 @@ def _opsd_dashboard_data():
     return {
         "meta": {
             "id": "opsd-DE",
+            "local_timezone": "Europe/Berlin",
             "name": (
                 "Synthetic OPSD-format fixture"
                 if dataset["provenance"]["synthetic"]
@@ -627,7 +628,7 @@ class APIRequestHandler(BaseHTTPRequestHandler):
 
         records = DATA_SOURCE.get_hourly_records(controller_id, partition)
         if not records:
-            records = _synthetic_dashboard_day()
+            records, local_timezone = _synthetic_dashboard_day()
             selected = records[start_step : start_step + limit]
             if downsample_factor > 1:
                 selected = selected[::downsample_factor]
@@ -639,10 +640,14 @@ class APIRequestHandler(BaseHTTPRequestHandler):
                 "downsample_factor": downsample_factor,
                 "source": "src/data/synthetic.py through MicrogridEnvironment",
                 "synthetic": True,
+                "local_timezone": local_timezone,
                 "data": selected,
             })
             return
 
+        from src.data.synthetic import load_scenario
+
+        local_timezone = load_scenario()["campus_timezone"]
         selected = records[start_step : start_step + limit]
         if downsample_factor > 1:
             selected = selected[::downsample_factor]
@@ -667,6 +672,7 @@ class APIRequestHandler(BaseHTTPRequestHandler):
             "total_points": len(formatted),
             "original_length": len(records),
             "downsample_factor": downsample_factor,
+            "local_timezone": local_timezone,
             "data": formatted,
         })
 

@@ -12,6 +12,7 @@ def test_dashboard_opsd_payload_uses_selected_country_data_and_labels_fixture(mo
 
     assert payload["meta"]["id"] == "opsd-DE"
     assert payload["meta"]["synthetic"] is True
+    assert payload["meta"]["local_timezone"] == "Europe/Berlin"
     assert payload["meta"]["origin"] == "synthetic_fixture"
     assert "Synthetic" in payload["meta"]["name"]
     assert len(payload["analysis"]["records"]) == 720

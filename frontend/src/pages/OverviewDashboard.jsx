@@ -5,6 +5,7 @@ import { Database, Zap } from 'lucide-react';
 import { api } from '../api/client';
 import DashboardAgentPanel from '../components/DashboardAgentPanel';
 import { useDataSource } from '../context/DataSourceContext';
+import { formatTimeLabel } from '../utils/formatters';
 
 const PLANNING_PROMPT = "Plan tomorrow's battery schedule and compare GNN-MPC, CVaR-MPC and DRO-MPC.";
 
@@ -25,12 +26,6 @@ function numericValue(value) {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-function timeLabel(value, index) {
-  if (!value) return `${String(index).padStart(2, '0')}:00`;
-  const match = String(value).match(/T(\d{2}:\d{2})/);
-  return match ? match[1] : new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-}
-
 export default function OverviewDashboard() {
   const navigate = useNavigate();
   const { source, analysis, activeMeta } = useDataSource();
@@ -45,6 +40,9 @@ export default function OverviewDashboard() {
   }, []);
 
   const uploaded = source !== 'none' && Boolean(activeMeta);
+  const localTimezone = uploaded
+    ? activeMeta?.local_timezone || activeMeta?.provenance?.local_timezone || activeMeta?.timezone || activeMeta?.provenance?.timezone
+    : series?.local_timezone;
   const chartData = useMemo(() => {
     const records = uploaded && Array.isArray(analysis?.records)
       ? analysis.records
@@ -52,13 +50,13 @@ export default function OverviewDashboard() {
     return records.slice(0, 24).map((row, index) => {
       const rawSoc = numericValue(row.battery_soc ?? row.battery_soc_after ?? row.soc_end);
       return {
-        label: timeLabel(row.timestamp ?? row.timestamp_utc, index),
+        label: formatTimeLabel(row.timestamp ?? row.timestamp_utc, index, localTimezone),
         demand_kw: numericValue(row.demand_kw ?? row.campus_demand_kw ?? row.load_kw),
         solar_kw: numericValue(row.solar_kw ?? row.solar_available_kw ?? row.pv_available_kw),
         battery_soc_pct: rawSoc === null ? null : rawSoc <= 1 ? rawSoc * 100 : rawSoc,
       };
     });
-  }, [uploaded, analysis, series]);
+  }, [uploaded, analysis, series, localTimezone]);
 
   const kpis = overview?.dashboard_kpis || {};
   const selectedDataLabel = source === 'opsd-DE'

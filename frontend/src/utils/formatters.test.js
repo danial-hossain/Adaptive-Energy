@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatCurrency, formatNumber, formatEnergy, formatPower, formatPercent, formatDate } from './formatters.js';
+import { formatCurrency, formatNumber, formatEnergy, formatPower, formatPercent, formatDate, formatTimeLabel } from './formatters.js';
 
 test('formatCurrency formats USD correctly', () => {
   assert.equal(formatCurrency(36532.73), '$36,532.73');
@@ -38,4 +38,10 @@ test('formatPower formats kW and MW properly', () => {
   assert.equal(formatPower(2400), '2.40 MW');
   assert.equal(formatPower(0), '0.0 kW');
   assert.equal(formatPower(null), '0.0 kW');
+});
+
+test('formatTimeLabel displays timestamps in the dataset local timezone', () => {
+  const timestamp = '2026-01-01T00:00:00Z';
+  assert.equal(formatTimeLabel(timestamp, 0, 'Asia/Dhaka'), '06:00');
+  assert.equal(formatTimeLabel(timestamp, 0, 'Europe/Berlin'), '01:00');
 });

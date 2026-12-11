@@ -54,3 +54,12 @@ export function formatDate(isoStr) {
     timeZone: 'UTC',
   }) + ' UTC';
 }
+
+export function formatTimeLabel(value, index, timeZone) {
+  if (!value) return `${String(index).padStart(2, '0')}:00`;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return `${String(index).padStart(2, '0')}:00`;
+  const options = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
+  if (timeZone) options.timeZone = timeZone;
+  return new Intl.DateTimeFormat('en-GB', options).format(date);
+}

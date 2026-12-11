@@ -662,7 +662,15 @@ body { background: transparent; color: #f0f5ff; font-family: Inter, "Segoe UI", 
   background: #3ee8ff; border: 1px solid #3ee8ff; color: #05213a;
   box-shadow: 0 0 24px rgba(62,232,255,.38);
 }
-.dashboard-actions .button-primary:hover, .dashboard-agent-form .button-primary:hover, .agent-send:hover { background: #8df4ff; }
+.dashboard-actions .button-primary:hover, .dashboard-agent-form .button-primary:hover { background: #8df4ff; }
+.agent-send:hover:not(:disabled) { background: #3ee8ff; }
+.agent-send:disabled {
+  background: #3ee8ff;
+  border-color: #3ee8ff;
+  color: #05213a;
+  opacity: 1;
+  box-shadow: none;
+}
 .dashboard-actions .button-secondary { color: #f7f9ff; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.12); }
 .dashboard-kpis { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; }
 .dashboard-kpi {

@@ -1,3 +1,6 @@
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
 from src.dashboard import api
 from src.simulation.config import load_simulation_config
 
@@ -85,11 +88,15 @@ def test_dashboard_timeseries_uses_simulator_backed_synthetic_day_when_artifacts
     assert result["synthetic"] is True
     assert result["source"] == "src/data/synthetic.py through MicrogridEnvironment"
     assert len(result["data"]) == 24
+    assert result["local_timezone"] == "Asia/Dhaka"
     assert all(
         row["timestamp"] and row["demand_kw"] >= 0 and row["solar_kw"] >= 0
         and 0 <= row["battery_soc"] <= 1
         for row in result["data"]
     )
+    peak = max(result["data"], key=lambda row: row["solar_kw"])
+    peak_time = datetime.fromisoformat(peak["timestamp"].replace("Z", "+00:00"))
+    assert 11 <= peak_time.astimezone(ZoneInfo(result["local_timezone"])).hour <= 14
 
 
 def test_research_results_expose_full_cited_published_summary(monkeypatch):

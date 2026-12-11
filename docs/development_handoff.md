@@ -1506,3 +1506,40 @@ Known limits: model-written general explanations can be wrong; only direct recog
   running. `/webhooks/n8n` header authentication was verified.
 - Updated `docs/claims_verification.md`, `docs/session_report.md`,
   `docs/form_evidence.md`, `docs/n8n_live_run.md`, and this handoff.
+
+## Current task: dashboard local-time display and live-check follow-up (2026-12-11)
+
+- Dashboard chart timestamps now format in the dataset's local timezone.
+  Synthetic series report `Asia/Dhaka`; OPSD Germany reports `Europe/Berlin`.
+  The synthetic API test confirms the maximum-solar row is between local hours
+  11 and 14. The retaken `docs/screenshots/dashboard.png` shows solar peaking
+  around noon, and the AI Agent's introductory prompt now has visible sentence
+  spacing.
+- The Send button uses cyan `#3ee8ff` with dark text in both enabled and
+  disabled states; disabled opacity is removed so it remains clearly visible.
+- The same live Ollama question was answered successfully by `qwen2.5:3b` and
+  `llama3.2:3b`: “What does battery state of charge (SOC) mean in an energy
+  storage system?” Qwen described the stored/available share of capacity;
+  Llama described available capacity and the 0–100% range.
+- Docker Desktop and n8n 2.9.4 ran a local dataset-upload webhook test. The
+  workflow returned HTTP 200 and completed a 24-hour synthetic simulation,
+  run `7551108d469c43ada4299770930a8fcc`. The temporary test workflow was
+  unpublished; it omitted SMTP notification and did not use uploaded records.
+  See `docs/n8n_live_run.md`.
+- Gemini assistant and agent requests remain unverified: the ignored `.env`
+  and process environment had no nonempty `GEMINI_API_KEY`. No key was printed
+  or committed.
+- Focused Python command:
+  `.\.venv\Scripts\python.exe -m pytest tests\test_dashboard_overview.py tests\test_dashboard_opsd.py -q -p no:cacheprovider`
+  — **6 passed**. Frontend `npm test --prefix frontend` — **13 passed**;
+  `npm run build --prefix frontend` — passed.
+- Full Python command:
+  `.\.venv\Scripts\python.exe -m pytest tests -q -p no:cacheprovider`
+  — **1,226 passed, 32 failed, 5 warnings**. All 32 failing test IDs are in
+  `docs/test_baseline_failures.txt`; the previously recorded MCP comparison
+  failure is no longer present, and no new failure was observed.
+- **Known issues / next bounded task:** the 32 artifact-dependent baseline
+  failures remain, Gemini needs a configured nonempty key, and the complete
+  n8n email workflow still needs SMTP and Header Auth credentials. After those
+  are supplied, verify the Gemini assistant and agent calls and the full
+  credentialed n8n notification path.

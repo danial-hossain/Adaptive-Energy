@@ -81,7 +81,7 @@ export default function DashboardAgentPanel({ status }) {
       <div ref={scrollRef} className="agent-conversation" role="log" aria-label="Agent conversation" aria-live="polite">
         {!messages.length && (
           <div className="agent-message assistant">
-            Ask the agent to plan tomorrow or compare the published controller evidence.
+            Ask the agent to plan tomorrow or compare the published controller evidence.{' '}
             <button type="button" className="agent-prompt" onClick={() => sendMessage(PLANNING_PROMPT)} disabled={!model || busy}>
               Plan tomorrow and compare controllers
             </button>

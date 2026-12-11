@@ -2,15 +2,17 @@
 
 “Verified live” means exercised against a running local service or generated
 from an actual local run. Unit tests and static configuration checks alone do
-not count. No hosted deployment, cloud tunnel, Gemini request, Docker/n8n
-service, or Sentence Transformers model download was used.
+not count. No hosted deployment or cloud tunnel was used. Gemini remains
+unverified because the ignored `.env` had no nonempty `GEMINI_API_KEY` during
+this run.
 
 | Technology / feature | Implemented | File path | Test name / evidence | Verified live | How to demo |
 |---|---|---|---|---|---|
 | Ollama provider | yes | `src/assistant/ollama_service.py` | `tests/test_ollama_assistant.py::test_ollama_chat_contract_and_history` | yes | Run Ollama locally and ask a question in AI Agent. |
-| Qwen2.5:3b | yes | `.env.example`, `src/assistant/ollama_service.py` | `test_ollama_defaults_to_qwen_and_honors_model_environment` | yes | Set `OLLAMA_MODEL=qwen2.5:3b`; the installed local model answered through `/api/assistant/chat`. |
-| Gemini provider | partial | `src/assistant/gemini_service.py` | `tests/test_ollama_assistant.py::test_explicit_gemini_selection_uses_gemini` (mocked) | no | Configure a server-side `GEMINI_API_KEY` and select Gemini. A real request was not made. |
-| PydanticAI agent | yes | `src/assistant/agent.py` | `tests/test_agent.py`; live `/api/agent/chat` plus approval | yes | Ask the planning question from README, then approve the pending simulation. |
+| Qwen2.5:3b | yes | `.env.example`, `src/assistant/ollama_service.py` | Live same-question check: “What does battery state of charge (SOC) mean in an energy storage system?” Answer described the stored/available share of capacity (including a 50% example). | yes | Select `qwen2.5:3b` in the local Ollama assistant. |
+| Llama3.2:3b | yes | `src/assistant/ollama_service.py` | Same live question as Qwen; answer described SOC as the battery capacity available for use, ranging from 0% to 100%. | yes | Select `llama3.2:3b` in the local Ollama assistant. |
+| Gemini provider | partial | `src/assistant/gemini_service.py` | `tests/test_ollama_assistant.py::test_explicit_gemini_selection_uses_gemini` (mocked); no real call because `GEMINI_API_KEY` was not nonempty in `.env` or the process environment. | no | Configure a server-side `GEMINI_API_KEY`, then select Gemini. |
+| PydanticAI agent | yes | `src/assistant/agent.py` | `tests/test_agent.py`; live Ollama `/api/agent/chat` plus approval. Gemini agent call was blocked by the missing configured key. | yes (Ollama) | Ask the planning question from README, then approve the pending simulation. |
 | MCP server | yes | `src/assistant/mcp_server.py` | `tests/test_mcp_server.py::test_mcp_tools_registration`; stdio/HTTP server and 16-tool registry verified | yes | Run the documented MCP stdio client command or Streamable HTTP on port 8765. |
 | MCP `search_project_docs` | yes | `src/assistant/mcp_server.py` | `tests/test_agentic_rag_memory.py::test_document_search_uses_registered_mcp_tool_fallback`; live MiniLM query | yes | Call `search_project_docs` with a project question; hosted builds use BM25 fallback. |
 | MCP `get_system_overview` | yes | `src/assistant/mcp_server.py` | `test_mcp_system_overview` | no | Call `get_system_overview` from an MCP client. |
@@ -38,7 +40,7 @@ service, or Sentence Transformers model download was used.
 | Hybrid vector/BM25 search | yes | `src/assistant/rag.py`, `configs/rag.yaml` | `test_hybrid_search_uses_lexical_terms_and_source_filter` | no | Query the ingested corpus with lexical terms and a source filter. |
 | FastAPI / Swagger | yes | `src/api_fastapi/app.py` | `tests/test_api_fastapi.py::test_swagger_and_openapi_are_available` | no | Run the documented Uvicorn command and open `/docs`. |
 | Prefect flow | yes | `flows/energy_pipeline.py` | `tests/test_energy_pipeline.py::test_flow_connects_validation_forecast_simulation_and_storage` | yes | Run `python -m flows.energy_pipeline --hours 2` with a new warehouse path. |
-| n8n workflows | partial | `n8n/workflows/` | Workflow JSONs are configuration examples; Docker CLI present but Linux engine unavailable | no | Import a workflow when Docker Desktop is running; callbacks remain demo-only. |
+| n8n workflows | partial | `n8n/workflows/`, `docs/n8n_live_run.md` | Live local webhook execution returned HTTP 200 and completed a 24-hour synthetic simulation (`7551108d469c43ada4299770930a8fcc`). This test clone omitted SMTP notification and was unpublished afterward; uploaded records were not used. | yes (local demo) | Configure n8n credentials before using the full notification workflow. |
 | Rolling summary memory | yes | `src/assistant/memory.py`, `src/assistant/agent.py` | `tests/test_agentic_rag_memory.py::test_rolling_summary...`; live 9,978→7,052-character run | yes | Send more than the configured trigger length and inspect `/agent/chat` memory counts. |
 | OPSD public data | yes | `src/data/opsd.py`, `docs/opsd.md` | `tests/test_opsd.py`, real cached 720-hour DE run, existing-simulator replay | yes | Select OPSD Germany in the UI after downloading the official cache. |
 | OPSD tree baselines | yes | `src/forecasting/opsd.py`, `scripts/run_opsd_tree_baselines.py` | `tests/test_opsd_tree_adapter.py`; real and synthetic fixture runs | yes | Run the documented OPSD tree-baseline command; country scope remains explicit. |
@@ -56,6 +58,6 @@ service, or Sentence Transformers model download was used.
 | cloudflared/ngrok tunnel scripts | yes | `scripts/tunnel.ps1`, `scripts/tunnel.sh` | PowerShell AST parse and Bash `-n` syntax checks | no | Review `docs/tunnel.md`; public exposure requires `DEMO_MODE=true` and explicit confirmation. |
 | Spec-Kit-style documents | partial | `specs/spec.md`, `specs/plan.md`, `specs/tasks.md` | Manual content review; no Spec-Kit CLI was run | no | Read the three project specification documents. |
 | AGENTS.md | yes | `AGENTS.md` | Read at task start; no automated test | no | Open the repository instructions before development. |
-| React / Recharts | yes | `frontend/src/` | `npm test --prefix frontend` (12 passed); production build; local screenshots | yes | Run Vite and open the Dashboard or Forecast page. |
+| React / Recharts | yes | `frontend/src/` | Frontend tests/build; refreshed `docs/screenshots/dashboard.png` shows dataset-local chart hours and the solar peak near noon. | yes | Run Vite and open the Dashboard or Forecast page. |
 | Glass UI theme | yes | `frontend/src/index.css`, `frontend/src/components/GridBackdrop.jsx` | Frontend tests/build; Dashboard, Battery, and AI Agent screenshots | yes | Open the local dashboard in dark or light appearance. |
 | Render deployment configuration | partial | `render.yaml`, `requirements-render.txt`, `scripts/start_render.py` | Minimal profile resolved, hosted build not deployed | no | Deploy through Render with required Gemini environment variables; no hosted deployment is claimed. |
