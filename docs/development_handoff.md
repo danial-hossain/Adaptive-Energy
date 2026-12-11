@@ -94,6 +94,27 @@
 - **Next bounded task:** Phase 5, expose the existing data-source functions
   through the typed FastAPI/Swagger service.
 
+## Phase 5: FastAPI and Swagger
+
+- Added `src/api_fastapi/app.py` with Pydantic request/response models for
+  health, energy status, forecast, battery, risk, controller comparison,
+  simulation results/requests, agent chat/approval, and authenticated n8n
+  webhooks. It calls the existing dashboard data source and MCP tools; the
+  original `src/dashboard/api.py` remains in place.
+- Simulation inputs enforce the MCP allow-list, synthetic/test scenarios,
+  1–168 hours, and a 60-second maximum. Saved-run exports support CSV, JSON,
+  and XLSX. Swagger is at `/docs`; startup instructions are in
+  `docs/api_fastapi.md` and the README.
+- Pinned `fastapi==0.167.0`, `uvicorn==0.56.0`, and `openpyxl==3.1.5` in
+  `requirements-assistant.txt`. Render already installs that optional
+  requirements file.
+- `.\.venv\Scripts\python.exe -m pytest tests\test_api_fastapi.py -q -p no:cacheprovider --tb=short`
+  passed **6 tests**, including validation, mocked agent calls, webhook
+  authentication, all export formats, and Swagger/OpenAPI. No external
+  service was contacted.
+- **Next bounded task:** Phase 6, add local Prefect orchestration,
+  DuckDB/Parquet storage, and n8n workflow examples.
+
 ## Previous task: Forecast result consistency and assistant dependencies
 
 - Corrected MCP forecast metrics and offline response to use the Part 5

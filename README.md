@@ -177,6 +177,15 @@ API on port 8000.
 The `python main.py` command prints a project status summary only. It does not
 start the dashboard.
 
+The optional typed API can be started separately:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn src.api_fastapi.app:app --port 8001
+```
+
+Its Swagger UI is available at `http://127.0.0.1:8001/docs`; see
+[docs/api_fastapi.md](docs/api_fastapi.md).
+
 ## Assistant configuration
 
 The assistant supports local Ollama and Gemini. It prefers Ollama when available
