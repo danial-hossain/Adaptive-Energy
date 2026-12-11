@@ -1,5 +1,25 @@
 # Development Handoff
 
+## Dark-only theme/loading closeout (2026-12-12)
+
+- Removed the theme toggle and light-mode styling; the HTML critical path now
+  sets dark mode before React and paints the dusk image behind a compact
+  branded cold-start message. The route-level Suspense fallback is inside the
+  shared layout, uses a reduced-motion-aware glass skeleton, and prefetches
+  route chunks only after the first page is interactive.
+- Updated the AI Agent to use glass conversation surfaces, a #1051b9 user
+  bubble, muted glass assistant bubble, cyan-outline prompt chips, and dark
+  provider/model controls. Added all-route contrast assertions.
+- Verified `npm test --prefix frontend` — **21 passed**;
+  `npm run build --prefix frontend` — **passed**; and
+  `$env:PLAYWRIGHT_BASE_URL='http://127.0.0.1:8001'; .\.venv\Scripts\python.exe -m pytest frontend\tests\test_loading_theme_playwright.py -q`
+  — **5 passed** with throttled loading checks on `/`, `/about`, and `/docs`.
+- Captured all 13 routes at 1440x960 and 1920x1080 under
+  `docs/screenshots/theme/`. The public Render redeploy and its requested
+  cold-start loading screenshot are pending after push.
+- **Next bounded task:** push these changes, verify the Render redeploy, then
+  capture `docs/screenshots/live/loading_state.png` from the live service.
+
 ## National AI Builders final readiness — closeout rerun (2026-12-12)
 
 - Acquired the real 168-row Dhaka NSRDB Himawari sample from NLR's

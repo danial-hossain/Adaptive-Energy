@@ -5,11 +5,88 @@
     <link rel="icon" type="image/svg+xml" href="./src/assets/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Adaptive Energy Brain — AI Microgrid Management</title>
+    <script>
+      document.documentElement.classList.add('dark');
+    </script>
+    <style>
+      html, body {
+        min-height: 100%;
+        background: #060f2e url("/backgrounds/dusk-grid-background-wide.png") center bottom / cover fixed no-repeat;
+        color: #eef3ff;
+      }
+      body { margin: 0; }
+      .cold-start-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        background: rgba(6, 15, 46, .22);
+        color: #eef3ff;
+        font: 14px/1.5 Inter, "Segoe UI", system-ui, sans-serif;
+        backdrop-filter: blur(2px);
+      }
+      .cold-start-card {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        width: min(100%, 400px);
+        padding: 16px 18px;
+        border: 1px solid rgba(160, 200, 255, .2);
+        border-radius: 16px;
+        background: rgba(8, 18, 52, .78);
+        box-shadow: 0 12px 40px rgba(0, 0, 20, .36);
+        backdrop-filter: blur(12px);
+      }
+      .cold-start-logo {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        flex: none;
+        place-items: center;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #1051b9, #06b6d4);
+        box-shadow: 0 0 22px rgba(62, 232, 255, .3);
+      }
+      .cold-start-logo svg { width: 21px; height: 21px; fill: #fff; }
+      .cold-start-title { display: block; font-size: 15px; font-weight: 700; letter-spacing: -.02em; }
+      .cold-start-copy { display: block; margin-top: 3px; color: #c3cff2; font-size: 12px; }
+      .cold-start-shimmer {
+        width: 100%;
+        height: 2px;
+        margin-top: 10px;
+        overflow: hidden;
+        border-radius: 2px;
+        background: linear-gradient(90deg, transparent, #3ee8ff, transparent);
+        background-size: 200% 100%;
+        animation: cold-start-shimmer 1.8s ease-in-out infinite;
+      }
+      @keyframes cold-start-shimmer {
+        from { background-position: 100% 0; }
+        to { background-position: -100% 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .cold-start-shimmer { animation: none; background: #3ee8ff; }
+      }
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   </head>
-  <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased min-h-screen">
+  <body class="font-sans antialiased min-h-screen">
+    <div id="cold-start-loader" class="cold-start-loader" role="status" aria-label="Waking up the free server">
+      <div class="cold-start-card">
+        <span class="cold-start-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M13.2 1.5 4.7 13h5.7l-.8 9.5L19.3 10h-5.8l-.3-8.5Z" /></svg>
+        </span>
+        <span>
+          <strong class="cold-start-title">Adaptive Energy Brain</strong>
+          <span class="cold-start-copy">Waking up the free server, about 30-60 s on first visit</span>
+          <span class="cold-start-shimmer" aria-hidden="true"></span>
+        </span>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

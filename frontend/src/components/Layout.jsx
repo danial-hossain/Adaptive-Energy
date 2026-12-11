@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Menu } from 'lucide-react';
 import SourceBoundary from './SourceBoundary';
@@ -8,13 +8,13 @@ import Sidebar from './Sidebar';
 import GridBackdrop from './GridBackdrop';
 import { api } from '../api/client';
 import { PageShell } from './DesignSystem';
+import LoadingState from './LoadingState';
 
 export default function Layout() {
   const { source, setSource, datasets, activeMeta } = useDataSource();
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [assistantPrompt, setAssistantPrompt] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('energy-appearance') !== 'light');
   const [assistantStatus, setAssistantStatus] = useState(null);
   const location = useLocation();
 
@@ -24,10 +24,9 @@ export default function Layout() {
   };
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', darkMode);
-    document.documentElement.classList.toggle('light', !darkMode);
-    localStorage.setItem('energy-appearance', darkMode ? 'dark' : 'light');
-  }, [darkMode]);
+    document.documentElement.classList.add('dark');
+    document.documentElement.classList.remove('light');
+  }, []);
 
   useEffect(() => {
     api.getAssistantStatus().then(setAssistantStatus).catch(() => setAssistantStatus(null));
@@ -61,8 +60,6 @@ export default function Layout() {
         <Sidebar
           open={mobileMenuOpen}
           setOpen={setMobileMenuOpen}
-          darkMode={darkMode}
-          setDarkMode={setDarkMode}
           systemStatus={systemStatus}
           source={source}
           setSource={setSource}
@@ -80,7 +77,9 @@ export default function Layout() {
           </button>
           <main>
             <PageShell>
-              <SourceBoundary />
+              <Suspense fallback={<LoadingState />}>
+                <SourceBoundary />
+              </Suspense>
             </PageShell>
           </main>
         </div>

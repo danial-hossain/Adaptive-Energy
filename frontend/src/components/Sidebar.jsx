@@ -8,10 +8,8 @@ import {
   FileText,
   GitCompare,
   LayoutDashboard,
-  Moon,
   ShieldAlert,
   Sliders,
-  Sun,
   TrendingUp,
   UploadCloud,
   X,
@@ -51,8 +49,6 @@ const navigationGroups = [
 export default function Sidebar({
   open,
   setOpen,
-  darkMode,
-  setDarkMode,
   systemStatus,
   source,
   setSource,
@@ -119,15 +115,6 @@ export default function Sidebar({
               </select>
             </label>
           </section>
-          <button
-            type="button"
-            className="theme-toggle"
-            onClick={() => setDarkMode(!darkMode)}
-            aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
-          >
-            {darkMode ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}
-            <span>{darkMode ? 'Light theme' : 'Dark theme'}</span>
-          </button>
         </div>
       </aside>
     </>

@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test src/utils/formatters.test.js src/utils/dataPolicy.test.js src/utils/energyAnalysis.test.js src/utils/dashboardChart.test.js src/api/datasets.test.js src/api/timeseries.test.js src/config/site.test.js"
+    "test": "node --test src/utils/formatters.test.js src/utils/dataPolicy.test.js src/utils/energyAnalysis.test.js src/utils/dashboardChart.test.js src/api/datasets.test.js src/api/timeseries.test.js src/config/site.test.js src/components/LoadingState.test.js"
   },
   "dependencies": {
     "clsx": "^2.1.1",

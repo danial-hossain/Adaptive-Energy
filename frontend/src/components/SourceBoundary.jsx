@@ -3,12 +3,11 @@ import { useLocation, Link, Outlet } from 'react-router-dom';
 import { useDataSource } from '../context/DataSourceContext';
 import { useAssistant } from './FloatingAssistant';
 import { sourcePolicy } from '../utils/dataPolicy';
+import LoadingState from './LoadingState';
 const DatasetAnalytics = lazy(() => import('./DatasetAnalytics'));
 const WeatherDatasetAnalytics = lazy(() => import('./WeatherDatasetAnalytics'));
 
-export function Skeleton() {
-  return <div className="space-y-5" role="status" aria-label="Loading energy data"><div className="skeleton h-32" /><div className="grid sm:grid-cols-2 gap-5"><div className="skeleton h-64" /><div className="skeleton h-64" /></div><span className="sr-only">Loading energy data...</span></div>;
-}
+export const Skeleton = LoadingState;
 export default function SourceBoundary() {
   const { source, setSource, loading, error, analysis, activeMeta } = useDataSource();
   const openAssistant = useAssistant();
