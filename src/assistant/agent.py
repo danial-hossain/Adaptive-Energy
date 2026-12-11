@@ -22,7 +22,11 @@ AGENT_TIMEOUT_SECONDS = 90
 AGENT_TOOL_CALL_LIMIT = 8
 PENDING_ACTION_TTL_SECONDS = 15 * 60
 
-AGENT_INSTRUCTIONS = """You are Adaptive Energy Brain's research assistant. Answer clearly and distinguish documented research artifacts from user-provided data. Do not invent measurements, controller performance, or physical capabilities. All research results are synthetic case-study references, not live utility telemetry. Use MCP tools for factual project information. The run_simulation tool is approval-gated: if it returns approval_required, do not claim that a simulation ran; tell the user that approval is needed and include the supplied action id."""
+AGENT_INSTRUCTIONS = """You are Adaptive Energy Brain's research assistant. Answer clearly and distinguish documented research artifacts from user-provided data. Do not invent measurements, controller performance, or physical capabilities. All research results are synthetic case-study references, not live utility telemetry. Use MCP tools for factual project information.
+
+For planning questions, first use get_controller_comparison, get_forecast, get_risk_metrics, get_battery_status, and search_project_docs as needed. Do not translate GNN-MPC, CVaR-MPC or DRO-MPC into the approval-gated run_simulation controller argument unless the request explicitly chooses a permitted checkpoint-free run controller. The run_simulation allow-list is zero_action, price_aware_continuous, price_aware_discrete, self_consumption, and battery_preserving. GNN/CVaR/DRO planning is returned from research tools, not a live simulation.
+
+The run_simulation tool is approval-gated: if it returns approval_required, do not claim that a simulation ran; tell the user that approval is needed and include the supplied action id."""
 
 
 class SimulationRequest(BaseModel):
@@ -194,6 +198,7 @@ async def run_agent_chat(
     *,
     model_override=None,
     toolset_override=None,
+    history: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     if not isinstance(message, str) or not message.strip() or len(message) > 4000:
         return {"status": "invalid_input", "answer": "Enter a question of up to 4,000 characters.", "tool_calls": [], "sources": []}
@@ -209,6 +214,22 @@ async def run_agent_chat(
         selected_model = model or getattr(model_override, "model_name", "test")
         selected_model_instance = model_override
 
+    from src.assistant.memory import rolling_summary
+
+    memory = rolling_summary(history)
+    prompt = message.strip()
+    if memory["summary"]:
+        prompt = (
+            "Rolling conversation summary:\n"
+            f"{memory['summary']}\n\n"
+            "Recent conversation verbatim:\n"
+            + "\n".join(
+                f"{turn.get('role', 'unknown')}: {turn.get('content', turn.get('text', ''))}"
+                for turn in memory["verbatim_turns"]
+            )
+            + "\n\nCurrent question:\n"
+            + prompt
+        )
     context = AgentRunContext(message.strip(), selected_provider, selected_model)
     from pydantic_ai import Agent, UsageLimits
 
@@ -220,7 +241,7 @@ async def run_agent_chat(
         tool_timeout=30,
     )
     result = await agent.run(
-        message.strip(),
+        prompt,
         deps=context,
         usage_limits=UsageLimits(tool_calls_limit=AGENT_TOOL_CALL_LIMIT, request_limit=12),
         timeout=AGENT_TIMEOUT_SECONDS,
@@ -237,6 +258,12 @@ async def run_agent_chat(
         "sources": sources,
         "provider": selected_provider,
         "model": selected_model,
+        "memory": {
+            "before_chars": memory["before_chars"],
+            "after_chars": memory["after_chars"],
+            "summarized_turn_count": memory["summarized_turn_count"],
+            "verbatim_turn_count": len(memory["verbatim_turns"]),
+        },
     }
     if context.pending_action_id:
         response["action_id"] = context.pending_action_id

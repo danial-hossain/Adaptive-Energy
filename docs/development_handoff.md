@@ -1424,3 +1424,27 @@ Known limits: model-written general explanations can be wrong; only direct recog
   simulator adapter, and tree-baseline commands.
 - **Next bounded task:** Phase 15, add agentic RAG document search and rolling
   conversation memory, with measured local token evidence.
+
+## Phase 15: Agentic RAG and rolling conversation memory
+
+- Added the registered MCP tool `search_project_docs(query, top_k)`. It uses
+  the existing contextual ChromaDB/hybrid RAG pipeline when available and
+  otherwise ranks the local README/docs corpus with a deterministic
+  lexical/BM25-style fallback. Both paths are tested without downloads.
+- Added `src/assistant/memory.py` for deterministic rolling summaries. A
+  configurable threshold summaries older turns and retains the last N turns
+  verbatim; `run_agent_chat` now accepts conversation history and reports
+  before/after character counts and summarized/verbatim turn counts.
+- Added `docs/token_optimization.md` with the measured deterministic memory
+  fixture and live Ollama model availability. The local memory fixture changed
+  from 9,978 to 7,052 characters (29.32% reduction).
+- Live local model checks used the resolved Ollama executable and loopback API.
+  `qwen2.5:3b` answered the held-out/model-selection question; `llama3.2:3b`
+  was not installed and was not pulled. A live Qwen agent planning question
+  used `get_controller_comparison` and returned a research-only comparison
+  without claiming that GNN/CVaR/DRO simulation results had run.
+- Focused tests:
+  `.\.venv\Scripts\python.exe -m pytest tests/test_agentic_rag_memory.py tests/test_rag.py tests/test_agent.py -q -p no:cacheprovider`
+  passed **19 tests**.
+- **Next bounded task:** Phase 16, add the 512 MB Render requirements profile
+  and verify graceful optional-module degradation.

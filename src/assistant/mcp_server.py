@@ -43,6 +43,7 @@ STRICT_ARGUMENT_TOOLS = frozenset({
     "get_simulation_results",
     "get_battery_status",
     "get_risk_metrics",
+    "search_project_docs",
 })
 MCP_ENVELOPE_KEYS = frozenset({"status", "data", "source", "synthetic"})
 
@@ -784,6 +785,61 @@ def get_simulation_results(run_id: str) -> Dict[str, Any]:
     return _tool_result("success", result, result.get("source", "saved simulation run"), result.get("synthetic", False))
 
 
+def search_project_docs(query: str, top_k: int = 4) -> Dict[str, Any]:
+    """Search project documentation semantically, with a BM25 fallback."""
+    if not isinstance(query, str) or not query.strip() or len(query) > 1000:
+        return _invalid_result("query must be nonempty text up to 1,000 characters.")
+    if isinstance(top_k, bool) or not isinstance(top_k, int) or not 1 <= top_k <= 10:
+        return _invalid_result("top_k must be an integer from 1 to 10.")
+    try:
+        from src.assistant.rag import ProjectRAGPipeline
+
+        pipeline = ProjectRAGPipeline()
+        chunks = pipeline.retrieve(query, top_k=top_k)
+        if chunks:
+            return _tool_result(
+                "success",
+                {"query": query, "backend": "chroma_hybrid", "matches": [chunk.to_dict() for chunk in chunks]},
+                "project documentation RAG index",
+                False,
+            )
+    except (ImportError, ModuleNotFoundError, RuntimeError, ValueError, OSError) as exc:
+        fallback_error = str(exc)
+    else:
+        fallback_error = "RAG index returned no matches."
+
+    terms = set(re.findall(r"[a-z0-9]+", query.lower()))
+    if not terms:
+        return _tool_result("unavailable", None, "README and docs Markdown", False, fallback_error)
+    matches = []
+    for path in [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]:
+        if not path.is_file():
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            continue
+        lower = text.lower()
+        score = sum(lower.count(term) for term in terms)
+        if score:
+            lines = [line.strip() for line in text.splitlines() if line.strip()]
+            matches.append({
+                "source_file": str(path.relative_to(ROOT)).replace("\\", "/"),
+                "section_title": next((line.lstrip("# ").strip() for line in lines if line.startswith("#")), "General"),
+                "relevance_score": float(score),
+                "text": "\n".join(lines[:12]),
+            })
+    matches.sort(key=lambda item: (-item["relevance_score"], item["source_file"]))
+    if not matches:
+        return _tool_result("unavailable", None, "README and docs Markdown", False, "No local document match was found.")
+    return _tool_result(
+        "success",
+        {"query": query, "backend": "bm25_fallback", "matches": matches[:top_k]},
+        "README and docs Markdown",
+        False,
+    )
+
+
 def get_battery_status(dataset_id: str | None = None, run_id: str | None = None) -> Dict[str, Any]:
     """Get current SOC, configured limits and available throughput degradation estimate."""
     if dataset_id is not None and run_id is not None:
@@ -896,6 +952,7 @@ READ_ONLY_TOOLS = {
     "get_adaptive_policy_results": get_adaptive_policy_results,
     "get_simulation_metadata": get_simulation_metadata,
     "get_research_limitations": get_research_limitations,
+    "search_project_docs": search_project_docs,
 }
 
 _RESEARCH_ARTIFACT_TOOLS = frozenset({

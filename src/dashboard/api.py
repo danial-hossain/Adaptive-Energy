@@ -452,6 +452,7 @@ class APIRequestHandler(BaseHTTPRequestHandler):
                 message=data.get("message", ""),
                 provider=data.get("provider"),
                 model=data.get("model"),
+                history=data.get("history"),
             )
         )
         self.send_json(response, status=200)

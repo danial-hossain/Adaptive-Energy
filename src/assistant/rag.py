@@ -9,8 +9,12 @@ from pathlib import Path
 import re
 from typing import Any, Callable, Dict, List, Optional
 
-import chromadb
-from chromadb.api.models.Collection import Collection
+try:
+    import chromadb
+    from chromadb.api.models.Collection import Collection
+except ImportError:
+    chromadb = None
+    Collection = Any
 import yaml
 
 logger = logging.getLogger("rag")
@@ -81,7 +85,9 @@ class ProjectRAGPipeline:
         self._client: Optional[chromadb.PersistentClient] = None
         self._collection: Optional[Collection] = None
 
-    def _get_client(self) -> chromadb.PersistentClient:
+    def _get_client(self):
+        if chromadb is None:
+            raise ImportError("ChromaDB is not installed.")
         if self._client is None:
             self._client = chromadb.PersistentClient(path=str(self.persist_dir))
         return self._client
