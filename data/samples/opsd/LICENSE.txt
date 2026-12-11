@@ -1,0 +1,9 @@
+This file is a synthetic offline test fixture created for Adaptive Energy.
+It contains no records copied from the Open Power System Data package and is
+not a sample of measured German electricity data. Its values are generated
+deterministically for parser and integration tests only.
+
+No third-party data license or attribution applies to these generated values.
+The OPSD package's own terms and source-specific rights are separate; review
+https://open-power-system-data.org/terms before acquiring or redistributing
+any actual OPSD observations.

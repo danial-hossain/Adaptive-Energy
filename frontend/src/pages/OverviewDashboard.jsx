@@ -61,7 +61,11 @@ export default function OverviewDashboard() {
   }, [uploaded, analysis, series]);
 
   const kpis = overview?.dashboard_kpis || {};
-  const selectedDataLabel = uploaded
+  const selectedDataLabel = source === 'opsd-DE'
+    ? activeMeta?.provenance?.synthetic
+      ? 'Synthetic OPSD-format fixture · Germany-shaped columns'
+      : 'OPSD Germany · country-level grid observations'
+    : uploaded
     ? `Uploaded data · origin unverified (${activeMeta?.name || 'user dataset'})`
     : series?.synthetic || series?._data_source === 'saved_or_illustrative'
       ? 'Illustrative synthetic day'

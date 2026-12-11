@@ -180,6 +180,12 @@ npm run dev
 Then open `http://127.0.0.1:5173`. Vite proxies `/api` requests to the Python
 API on port 8000.
 
+The sidebar data-source selector includes the optional **OPSD Germany ·
+country-level** source. Acquire the publisher package first; see
+[docs/opsd.md](docs/opsd.md) for its provenance, license caveat, offline
+fixture, and simulator/tree-baseline adapters. OPSD records are national-grid
+observations and must not be interpreted as campus measurements.
+
 The `python main.py` command prints a project status summary only. It does not
 start the dashboard.
 

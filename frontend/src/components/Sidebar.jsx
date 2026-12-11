@@ -115,6 +115,7 @@ export default function Sidebar({
               <span>Data · {systemStatus?.dataSource || 'unavailable'}</span>
               <select aria-label="Active data source" value={source} onChange={event => setSource(event.target.value)}>
                 <option value="none">Published synthetic study</option>
+                <option value="opsd-DE">OPSD Germany · country-level</option>
                 {readyDatasets.map(dataset => <option key={dataset.id} value={dataset.id}>{dataset.name}</option>)}
               </select>
             </label>

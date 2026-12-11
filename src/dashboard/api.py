@@ -176,10 +176,58 @@ class ResearchAPIDataSource:
 
 DATA_SOURCE = ResearchAPIDataSource()
 
-from src.data.user_datasets import DatasetStore, DatasetError, MAX_BYTES
+from src.data.user_datasets import DatasetStore, DatasetError, MAX_BYTES, analyze
 from src.published_study import load_published_study_summary
 
 USER_DATASETS = DatasetStore()
+
+
+def _opsd_dashboard_data():
+    """Return one explicitly country-level OPSD dataset and its descriptive analysis."""
+    from src.data.opsd import load_opsd, opsd_records_for_dashboard
+
+    try:
+        dataset = load_opsd("DE")
+    except ValueError as exc:
+        raise DatasetError(str(exc), 503) from exc
+    records = opsd_records_for_dashboard(dataset)
+    text_rows = [
+        {
+            key: "" if row.get(key) is None else str(row[key])
+            for key in ("timestamp", "demand_kw", "solar_kw", "wind_kw")
+        }
+        for row in records
+    ]
+    mapping = {
+        "timestamp": {"column": "timestamp", "unit": "ISO8601"},
+        "demand_kw": {"column": "demand_kw", "unit": "kW"},
+        "solar_kw": {"column": "solar_kw", "unit": "kW"},
+        "wind_kw": {"column": "wind_kw", "unit": "kW"},
+    }
+    analysis = analyze(text_rows, mapping)
+    analysis["provenance"] = dataset["provenance"]
+    analysis["synthetic"] = dataset["provenance"]["synthetic"]
+    return {
+        "meta": {
+            "id": "opsd-DE",
+            "name": (
+                "Synthetic OPSD-format fixture"
+                if dataset["provenance"]["synthetic"]
+                else "OPSD Germany country-level grid data"
+            ),
+            "status": "ready",
+            "origin": (
+                "synthetic_fixture"
+                if dataset["provenance"]["synthetic"]
+                else "public_country_source"
+            ),
+            "synthetic": dataset["provenance"]["synthetic"],
+            "record_count": len(records),
+            "created_at": dataset["provenance"]["retrieved_at_utc"],
+            "provenance": dataset["provenance"],
+        },
+        "analysis": analysis,
+    }
 
 
 class APIRequestHandler(BaseHTTPRequestHandler):
@@ -286,6 +334,10 @@ class APIRequestHandler(BaseHTTPRequestHandler):
             if not write:
                 if path == "/api/datasets":
                     self.send_json({"datasets": USER_DATASETS.list(), "storage": USER_DATASETS.info()})
+                elif len(parts) == 4 and parts[3] == "opsd-DE":
+                    self.send_json(_opsd_dashboard_data()["meta"])
+                elif len(parts) == 5 and parts[3] == "opsd-DE" and parts[4] == "analysis":
+                    self.send_json(_opsd_dashboard_data()["analysis"])
                 elif len(parts) == 4:
                     self.send_json(USER_DATASETS.get(parts[3]))
                 elif len(parts) == 5 and parts[4] == "analysis":
@@ -357,11 +409,24 @@ class APIRequestHandler(BaseHTTPRequestHandler):
         history = data.get("history", [])
         summary = None
         if data.get("dataset_id"):
-            try:
-                summary = USER_DATASETS.analysis(data["dataset_id"])["summary"]
-            except DatasetError as exc:
-                self.send_json({"error": str(exc)}, status=exc.status)
-                return
+            if data["dataset_id"] == "opsd-DE":
+                try:
+                    opsd = _opsd_dashboard_data()
+                    summary = {
+                        **opsd["analysis"]["summary"],
+                        "source_scope": "Germany country-level electricity grid, not campus data",
+                        "source_url": opsd["meta"]["provenance"]["source_url"],
+                        "synthetic": opsd["meta"]["synthetic"],
+                    }
+                except DatasetError as exc:
+                    self.send_json({"error": str(exc)}, status=exc.status)
+                    return
+            else:
+                try:
+                    summary = USER_DATASETS.analysis(data["dataset_id"])["summary"]
+                except DatasetError as exc:
+                    self.send_json({"error": str(exc)}, status=exc.status)
+                    return
         from src.assistant.energy_assistant import answer_energy_query
         response = answer_energy_query(
             message=message,

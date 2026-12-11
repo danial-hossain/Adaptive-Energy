@@ -1388,3 +1388,39 @@ Known limits: model-written general explanations can be wrong; only direct recog
   tool list.
 - **Next bounded task:** Phase 14, add the attributed OPSD country-level data
   source and offline sample.
+
+## Phase 14: OPSD country-level data source
+
+- Added `src/data/opsd.py` for the official OPSD Germany 60-minute package,
+  configurable country/date bounds, UTC hourly filtering, SHA-256 sidecars,
+  canonical cleaning/schema mapping, dashboard data conversion, and a derived
+  existing-simulator adapter. The raw cache is ignored under `data/raw/opsd/`.
+- Added a 30-day real OPSD cache locally for the 2020-09-01 through
+  2020-10-01 UTC period. Publisher checksum verification passed:
+  `6a7f2bc571314cbf9c321cc03437691cd4be95c3a6f075e60ff99e8035c704c8`.
+  It contains 720 rows for load, solar, and wind with zero missing values in
+  the selected period. These are country-level grid observations, not campus
+  measurements.
+- A real one-step replay used the existing `MicrogridEnvironment`,
+  `prepare_simulation_data`, and battery/renewable components. The adapter
+  explicitly scaled country MW profiles to configured hypothetical kW limits
+  and paired them with a clearly synthetic USD tariff source. No actual OPSD
+  sample or rows were committed.
+- Added `data/samples/opsd/` with a 30,491-byte synthetic OPSD-format fixture
+  and attribution/licensing limitation text. Tests use only this local fixture.
+- Added `src/forecasting/opsd.py` and
+  `scripts/run_opsd_tree_baselines.py` to reuse chronological splitting,
+  train-fitted scaling, the shared masked target contract, validation selection,
+  and one test evaluation for RandomForest and XGBoost.
+- Verification: `tests/test_opsd.py`,
+  `tests/test_opsd_tree_adapter.py`, `tests/test_dashboard_opsd.py`, and
+  `tests/test_dashboard_overview.py` passed **13 tests**. Frontend tests passed
+  **12 tests** and the Vite production build succeeded. The synthetic fixture
+  tree run ranked RandomForest above XGBoost; a real cached 720-hour OPSD run
+  was also executed and explicitly remains a country-level result.
+- The package is pending redistribution review and is registered in
+  `configs/data_sources.yaml` as pending; `docs/opsd.md` records provenance,
+  upstream URL, license caveat, retrieval/checksum procedure, offline fixture,
+  simulator adapter, and tree-baseline commands.
+- **Next bounded task:** Phase 15, add agentic RAG document search and rolling
+  conversation memory, with measured local token evidence.

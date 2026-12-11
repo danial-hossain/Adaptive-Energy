@@ -88,3 +88,30 @@ sources:
     time_zone: null
     license: null
     status: pending
+
+  - id: opsd_time_series_2020_10_06_DE
+    category: demand
+    description: >-
+      Open Power System Data 2020-10-06 hourly Germany national-grid load,
+      solar and wind actuals. Country-level data, not campus measurements.
+      Keep pending in the shared synthetic generator until redistribution rights
+      are reviewed; the explicit OPSD loader verifies the official checksum.
+    type: local_csv
+    local_path: null
+    download_url: null
+    filename: time_series_60min_singleindex.csv
+    expected_columns:
+      - utc_timestamp
+      - DE_load_actual_entsoe_transparency
+      - DE_solar_generation_actual
+      - DE_wind_generation_actual
+    units:
+      utc_timestamp: ISO 8601 UTC datetime
+      DE_load_actual_entsoe_transparency: MW
+      DE_solar_generation_actual: MW
+      DE_wind_generation_actual: MW
+    time_resolution: 60 minutes
+    time_zone: UTC
+    license: null
+    sha256: null
+    status: pending
