@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-12-12",
+  "captured_at": "2026-12-12T07:21:12.211166Z",
   "live_url": "https://adaptive-energy-brain-aeb.onrender.com",
   "viewport": {
     "width": 1440,
@@ -46,7 +46,7 @@
       "page_errors": [],
       "failed_requests": [],
       "capture_error": null,
-      "heading": "Understand your energy.\nMake informed decisions.",
+      "heading": "Your energy, in perspective.",
       "dark": true,
       "background_css": "url(\"https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png\")",
       "background_loaded": true,
@@ -54,15 +54,16 @@
         "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background-wide.png",
         "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png"
       ],
-      "content_nodes": 1,
-      "chart_nodes": 0,
-      "card_nodes": 1,
+      "content_nodes": 11,
+      "chart_nodes": 4,
+      "card_nodes": 7,
       "viewport": {
         "width": 1440,
         "height": 900
       },
-      "page_height": 932,
-      "loader_visible": false
+      "page_height": 2237,
+      "loader_visible": false,
+      "data_source": "app-provided energy-example.csv; 3 synthetic sample records"
     },
     {
       "page": "My Energy Data",
@@ -130,7 +131,7 @@
       "page_errors": [],
       "failed_requests": [],
       "capture_error": null,
-      "heading": "Understand your energy.\nMake informed decisions.",
+      "heading": "Recorded battery charge.",
       "dark": true,
       "background_css": "url(\"https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png\")",
       "background_loaded": true,
@@ -138,31 +139,27 @@
         "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background-wide.png",
         "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png"
       ],
-      "content_nodes": 1,
-      "chart_nodes": 0,
-      "card_nodes": 1,
+      "content_nodes": 6,
+      "chart_nodes": 2,
+      "card_nodes": 4,
       "viewport": {
         "width": 1440,
         "height": 900
       },
-      "page_height": 932,
-      "loader_visible": false
+      "page_height": 1435,
+      "loader_visible": false,
+      "data_source": "app-provided energy-example.csv; 3 synthetic sample records"
     },
     {
       "page": "Smart control",
       "route": "/adaptive",
       "file": "adaptive_1440.png",
       "http_status": 200,
-      "network_idle": false,
-      "console_errors": [
-        "Failed to load resource: the server responded with a status of 500 ()"
-      ],
+      "network_idle": true,
+      "console_errors": [],
       "page_errors": [],
-      "failed_requests": [
-        "GET 500 https://adaptive-energy-brain-aeb.onrender.com/api/meta-selector/results"
-      ],
+      "failed_requests": [],
       "capture_error": null,
-      "network_idle_timeout": "Page.wait_for_load_state: Timeout 20000ms exceeded.",
       "heading": "Smart Energy Control & Policy Routing",
       "dark": true,
       "background_css": "url(\"https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png\")",
@@ -171,14 +168,14 @@
         "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background-wide.png",
         "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png"
       ],
-      "content_nodes": 21,
-      "chart_nodes": 6,
-      "card_nodes": 15,
+      "content_nodes": 5,
+      "chart_nodes": 5,
+      "card_nodes": 0,
       "viewport": {
         "width": 1440,
         "height": 900
       },
-      "page_height": 1928,
+      "page_height": 2243,
       "loader_visible": false
     },
     {

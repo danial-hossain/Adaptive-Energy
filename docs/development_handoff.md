@@ -28,9 +28,23 @@
   served `GET /api/meta-selector/results` as HTTP 200 with status `success`.
   Local Playwright used the app's built-in example CSV and rendered energy
   trend and battery-SOC charts with 0 page errors; it did not change defaults.
-- **Next bounded task:** push the code fix, verify the live endpoint after
-  Render redeploy, then capture the live Smart control, Energy use, and Battery
-  storage screenshots and update their capture records/contact sheet.
+- After commit `c777d79` deployed, the live
+  `GET /api/meta-selector/results` returned HTTP 200 with `status: success`.
+  The Smart control, Energy use, and Battery storage screenshots were
+  recaptured from Render at 1440x900/dark; all three returned HTTP 200, reached
+  network idle, and had 0 console errors and 0 failed requests. Energy and
+  Battery used the existing app-provided three-row synthetic example through
+  the data-source selector; the default no-source behavior remains unchanged.
+  Visual inspection confirmed the dusk background, dark glass theme, and
+  populated charts. `docs/screenshots/live/README.md`,
+  `route_check.json`, `contact_sheet.png`, and this evidence handoff were
+  updated; `docs/claims_verification.md` no longer describes the fixed 500 as
+  current.
+- **Known issue:** GitHub Actions results could not be read because the local
+  GitHub CLI is unauthenticated; the local Python and frontend checks above
+  passed.
+- **Next bounded task:** verify the GitHub Actions run when authenticated
+  access is available; no further screenshot recapture is pending.
 
 ## GitHub Actions CI reliability (2026-12-12)
 
