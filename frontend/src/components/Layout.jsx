@@ -10,6 +10,7 @@ import { api } from '../api/client';
 import { PageShell } from './DesignSystem';
 import LoadingState from './LoadingState';
 import TourProvider, { useTour } from './tour/TourProvider';
+import { OverviewModeContext } from './overview/OverviewModeContext';
 
 function AppTopBar({ onOpenMenu, menuOpen }) {
   const { startTour } = useTour();
@@ -37,6 +38,7 @@ export default function Layout() {
   const [assistantPrompt, setAssistantPrompt] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [assistantStatus, setAssistantStatus] = useState(null);
+  const [cinematic, setCinematic] = useState(false);
   const location = useLocation();
 
   const openAssistant = (prompt = '') => {
@@ -78,7 +80,8 @@ export default function Layout() {
     <AssistantContext.Provider value={openAssistant}>
       <TourProvider>
         <GridBackdrop />
-        <div className="app-shell">
+        <OverviewModeContext.Provider value={{ cinematic, setCinematic }}>
+          <div className={`app-shell${cinematic ? ' is-overview-cinematic' : ''}`}>
           <Sidebar
             open={mobileMenuOpen}
             setOpen={setMobileMenuOpen}
@@ -104,7 +107,8 @@ export default function Layout() {
             initialPrompt={assistantPrompt}
             setInitialPrompt={setAssistantPrompt}
           />
-        </div>
+          </div>
+        </OverviewModeContext.Provider>
       </TourProvider>
     </AssistantContext.Provider>
   );

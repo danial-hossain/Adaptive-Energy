@@ -131,7 +131,7 @@ export default function DocsPage() {
 
       <section className="docs-section surface" data-tour="docs-story-demo">
         <h2>Overview story and Demo tour</h2>
-        <p>Use the <a href="/overview">Overview story</a> for a source-grounded guide to the project’s evidence and limitations. Select <strong>Demo</strong> in the top bar, or press <kbd>D</kbd>, to tour the widgets on the current page. Tours never submit questions or approve actions.</p>
+        <p>Use the <a href="/overview">Overview story</a> for a source-grounded guide to the project’s evidence and limitations, with an orbit-to-campus scene and optional <strong>Play story</strong> autoplay. The data-source arcs map to repository sources; the forecast ribbon is illustrative. Select <strong>Demo</strong> in the top bar, or press <kbd>D</kbd>, to tour the widgets on the current page. Tours never submit questions or approve actions.</p>
         <p className="docs-note">Story metrics are maintained in <code>frontend/src/config/storyFacts.js</code> and checked against their cited repository sources.</p>
       </section>
 

@@ -38,8 +38,11 @@ synthetic study evidence. The **Demo** button (or `D`) starts a route-specific
 tour of the visible widgets; tours do not submit questions or approve actions.
 Story numbers are maintained in `frontend/src/config/storyFacts.js` and
 checked against their source files.
+The orbit-to-campus scene maps data-source arcs to repository sources; the
+forecast ribbon is illustrative. **Play story** runs the nine chapters without
+audio or API writes.
 
-![Overview story, chapter 1](docs/screenshots/overview/chapter_1.png)
+![Overview story, orbit chapter](docs/screenshots/overview/cinematic_01_1440.png)
 
 ![Dashboard Demo tour](docs/screenshots/tour/dashboard.png)
 

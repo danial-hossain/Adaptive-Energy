@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { tours } from '../../config/tours';
 import TourOverlay from './TourOverlay';
 
@@ -32,18 +32,28 @@ export function useTour() {
 
 export default function TourProvider({ children }) {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const [tour, setTour] = useState(null);
   const [auto, setAuto] = useState(false);
   const [toastVisible, setToastVisible] = useState(false);
+  const [pendingTourPath, setPendingTourPath] = useState(null);
   const previousPath = useRef(pathname);
   const dashboardTipShown = useRef(false);
 
-  const startTour = useCallback(() => {
-    const steps = tours[pathname];
+  const startTourForPath = useCallback((targetPath) => {
+    const steps = tours[targetPath];
     if (!steps?.length) return;
     setAuto(false);
-    setTour({ pathname, steps, index: 0 });
-  }, [pathname]);
+    if (targetPath === pathname) {
+      setTour({ pathname: targetPath, steps, index: 0 });
+      return;
+    }
+    setPendingTourPath(targetPath);
+    navigate(targetPath);
+  }, [navigate, pathname]);
+
+  const startTour = useCallback(() => startTourForPath(pathname), [pathname, startTourForPath]);
+  const startDashboardTour = useCallback(() => startTourForPath('/'), [startTourForPath]);
 
   const closeTour = useCallback(() => {
     setTour(null);
@@ -69,8 +79,12 @@ export default function TourProvider({ children }) {
       previousPath.current = pathname;
       setTour(null);
       setAuto(false);
+      if (pendingTourPath === pathname) {
+        setTour({ pathname, steps: tours[pathname], index: 0 });
+        setPendingTourPath(null);
+      }
     }
-  }, [pathname]);
+  }, [pathname, pendingTourPath]);
 
   useEffect(() => {
     if (pathname !== '/' || dashboardTipShown.current || readStorage(DASHBOARD_TIP_KEY)) return undefined;
@@ -96,7 +110,7 @@ export default function TourProvider({ children }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [startTour, tour]);
 
-  const value = { startTour, closeTour, active: Boolean(tour) };
+  const value = { startTour, startDashboardTour, closeTour, active: Boolean(tour) };
 
   return (
     <TourContext.Provider value={value}>

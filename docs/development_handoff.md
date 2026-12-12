@@ -1,5 +1,32 @@
 # Development Handoff
 
+## Overview orbit-to-campus cinematic rebuild
+
+- **Current phase/task:** Overview presentation experience; rebuilt the scene
+  from orbit to the dusk campus and added hands-free nine-chapter playback.
+  The Earth-source arcs use repository sources; synthetic scenarios remain
+  labelled, the forecast ribbon is illustrative, and story metrics still come
+  from `frontend/src/config/storyFacts.js`.
+- The scene and playback were checked locally at 1440x900 and 1920x1080;
+  mobile 390x844 and reduced-motion behavior were also checked. Captures are
+  under `docs/screenshots/overview/cinematic_*.png`. Browser checks recorded
+  0 console errors, 0 failed requests, and no POST requests. A ten-second
+  headless Chromium/SwiftShader sample averaged **3.14 FPS** (32 frames in
+  10.19 seconds); treat this as an environment-specific performance result.
+- Verification:
+  `npm --prefix frontend test` — **24 passed**;
+  `npm --prefix frontend run build` — **passed**;
+  `.\.venv\Scripts\python.exe -m pytest tests -q -p no:cacheprovider` —
+  **1,278 passed, 33 skipped, 0 failures, 27 warnings**.
+- Bundle comparison with the preceding Overview baseline: `ThreeScene` is
+  **154.26 KB gzip** versus **137.84 KB** (+16.42 KB, below the 220 KB cap);
+  the main chunk is **81.90 KB gzip** versus **81.71 KB** (+0.19 KB, below
+  the 5 KB growth cap).
+- **Deployment status:** not pushed or live-verified. `gh auth status` reports
+  no authenticated GitHub host, so Render redeploy and the live screenshot
+  remain pending. Next bounded task: authenticate, push the two local commits,
+  wait for Render, and verify `/overview?autoplay=1` live.
+
 ## Overview story and Demo tour
 
 - Added `/overview` as a source-grounded nine-chapter story, with a generated
