@@ -123,16 +123,18 @@ these responses did not produce or validate an hourly battery schedule.
 
 ## Live Render verification
 
-The deployed UI loaded all 12 requested routes at 1440x960 and 1920x1080.
-Every route returned HTTP 200 after hydration; the browser recorded no
-JavaScript console errors or failed HTTP requests. Dashboard screenshots wait
-for the chart and bundled background to load. Sidebar geometry was consistent
-across routes (x=32, width 220 at 1440px; x=256, width 220 at 1920px), and the
-390px dashboard had no horizontal overflow. The local dusk scene, city/tree
-silhouettes, and tower are visible in
-`docs/screenshots/live/vibe_1920.png` and
-`docs/screenshots/live/vibe_1440.png`. The page contact sheet is
-`docs/screenshots/live/all_pages.png`.
+The 12 Dec 2026 deployed-UI refresh captured all 12 requested routes at
+1440x900 with dark color scheme and device scale factor 1. Every route returned
+HTTP 200. Eleven routes had zero console errors and failed requests; Smart
+control emitted one console error because
+`GET /api/meta-selector/results` returned HTTP 500. Its visible policy timeline
+still rendered, but the learned selector section reported that its result
+summary was unavailable. The dusk scene, city/tree silhouettes, and tower are
+visible in the current captures. See
+`docs/screenshots/live/README.md` and
+`docs/screenshots/live/contact_sheet.png` for the inventory and per-route
+checks. The AI Agent battery-status answer is captured in
+`docs/screenshots/live/live-agent-answer.png`.
 
 The live timeseries endpoint returned 24 illustrative synthetic records with
 `local_timezone: Asia/Dhaka`; the maximum solar record is timestamped
@@ -153,12 +155,12 @@ flow below also succeeded.
 The browser does not receive raw exceptions; the public response alone does
 not identify the underlying server-side cause.
 
-A separate live Gemini agent request for a one-hour synthetic `zero_action`
-simulation returned `approval_required`. The pending response was rendered in
-the browser, then the Approve button submitted the decision to the live API.
-The API returned `success`; the result was explicitly marked synthetic and
-completed one hour. Screenshot:
-`docs/screenshots/live/agent_approval_live.png`.
+A separate historical live Gemini agent request for a one-hour synthetic
+`zero_action` simulation returned `approval_required`. The pending response
+was rendered and approved at that time; the API returned `success`, and the
+result was explicitly marked synthetic and completed one hour. Its old
+approval screenshot was retired in the current-theme refresh. No approval
+action was taken during the 12 Dec 2026 screenshot capture.
 
 ```json
 {

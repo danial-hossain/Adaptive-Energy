@@ -61,10 +61,11 @@
   `docs/test_baseline_failures.txt`; one baseline failure was resolved and no
   new failures were introduced.
 - Commit `ca241cb` was pushed and deployed. The requested 12 live routes and
-  chart were verified; 1440x960 and 1920x1080 page screenshots, `all_pages.png`,
-  both dusk-vibe screenshots, and a live approval screenshot are in
-  `docs/screenshots/live/`. The chart API returned 24 synthetic Asia/Dhaka
-  records; its maximum solar record at 06:00Z is 12:00 local.
+  chart were verified; the interim 1440x960 and 1920x1080 page screenshots,
+  `all_pages.png`, both dusk-vibe screenshots, and a live approval screenshot
+  were later superseded or removed in the 12 Dec 2026 refresh documented in
+  `docs/screenshots/live/README.md`. The chart API returned 24 synthetic
+  Asia/Dhaka records; its maximum solar record at 06:00Z is 12:00 local.
 - A live Gemini assistant call succeeded. A live one-hour synthetic agent
   simulation was held for approval and completed after approval. The exact
   Gemini planning prompt returned the safe   `status:error` fallback on six

@@ -1,436 +1,385 @@
 {
+  "captured_at": "2026-12-12",
+  "live_url": "https://adaptive-energy-brain-aeb.onrender.com",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "device_scale_factor": 1,
+  "color_scheme": "dark",
   "records": [
     {
+      "page": "Dashboard",
       "route": "/",
-      "viewport": 1440,
-      "http": 200,
-      "h1": "Good evening, grid operator",
-      "sidebar": {
-        "x": 32,
-        "width": 220
-      },
-      "body": {
-        "scroll": 1440,
-        "client": 1440
-      },
+      "file": "dashboard_1440.png",
+      "http_status": 200,
+      "network_idle": true,
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "capture_error": null,
+      "heading": "Good afternoon, grid operator",
       "dark": true,
+      "background_css": "url(\"https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png\")",
       "background_loaded": true,
-      "chart_area": 1
+      "background_requests": [
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background-wide.png",
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png"
+      ],
+      "content_nodes": 8,
+      "chart_nodes": 2,
+      "card_nodes": 6,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "page_height": 996,
+      "loader_visible": false
     },
     {
+      "page": "Energy use",
       "route": "/energy",
-      "viewport": 1440,
-      "http": 200,
-      "h1": "Understand your energy.\nMake informed decisions.",
-      "sidebar": {
-        "x": 32,
-        "width": 220
-      },
-      "body": {
-        "scroll": 1440,
-        "client": 1440
-      },
+      "file": "energy_1440.png",
+      "http_status": 200,
+      "network_idle": true,
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "capture_error": null,
+      "heading": "Understand your energy.\nMake informed decisions.",
       "dark": true,
+      "background_css": "url(\"https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png\")",
       "background_loaded": true,
-      "chart_area": 0
+      "background_requests": [
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background-wide.png",
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png"
+      ],
+      "content_nodes": 1,
+      "chart_nodes": 0,
+      "card_nodes": 1,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "page_height": 932,
+      "loader_visible": false
     },
     {
+      "page": "My Energy Data",
       "route": "/data",
-      "viewport": 1440,
-      "http": 200,
-      "h1": "Bring your energy into focus.",
-      "sidebar": {
-        "x": 32,
-        "width": 220
-      },
-      "body": {
-        "scroll": 1440,
-        "client": 1440
-      },
+      "file": "data_1440.png",
+      "http_status": 200,
+      "network_idle": true,
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "capture_error": null,
+      "heading": "Bring your energy into focus.",
       "dark": true,
+      "background_css": "url(\"https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png\")",
       "background_loaded": true,
-      "chart_area": 0
+      "background_requests": [
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background-wide.png",
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png"
+      ],
+      "content_nodes": 2,
+      "chart_nodes": 0,
+      "card_nodes": 2,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "page_height": 932,
+      "loader_visible": false
     },
     {
+      "page": "Forecast",
       "route": "/forecasting",
-      "viewport": 1440,
-      "http": 200,
-      "h1": "Forecast",
-      "sidebar": {
-        "x": 32,
-        "width": 220
-      },
-      "body": {
-        "scroll": 1440,
-        "client": 1440
-      },
+      "file": "forecasting_1440.png",
+      "http_status": 200,
+      "network_idle": true,
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "capture_error": null,
+      "heading": "Forecast",
       "dark": true,
+      "background_css": "url(\"https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png\")",
       "background_loaded": true,
-      "chart_area": 0
+      "background_requests": [
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background-wide.png",
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png"
+      ],
+      "content_nodes": 11,
+      "chart_nodes": 4,
+      "card_nodes": 7,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "page_height": 1458,
+      "loader_visible": false
     },
     {
+      "page": "Battery storage",
       "route": "/battery",
-      "viewport": 1440,
-      "http": 200,
-      "h1": "Understand your energy.\nMake informed decisions.",
-      "sidebar": {
-        "x": 32,
-        "width": 220
-      },
-      "body": {
-        "scroll": 1440,
-        "client": 1440
-      },
+      "file": "battery_1440.png",
+      "http_status": 200,
+      "network_idle": true,
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "capture_error": null,
+      "heading": "Understand your energy.\nMake informed decisions.",
       "dark": true,
+      "background_css": "url(\"https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png\")",
       "background_loaded": true,
-      "chart_area": 0
+      "background_requests": [
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background-wide.png",
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png"
+      ],
+      "content_nodes": 1,
+      "chart_nodes": 0,
+      "card_nodes": 1,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "page_height": 932,
+      "loader_visible": false
     },
     {
+      "page": "Smart control",
       "route": "/adaptive",
-      "viewport": 1440,
-      "http": 200,
-      "h1": "Smart Energy Control & Policy Routing",
-      "sidebar": {
-        "x": 32,
-        "width": 220
-      },
-      "body": {
-        "scroll": 1440,
-        "client": 1440
-      },
+      "file": "adaptive_1440.png",
+      "http_status": 200,
+      "network_idle": false,
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 500 ()"
+      ],
+      "page_errors": [],
+      "failed_requests": [
+        "GET 500 https://adaptive-energy-brain-aeb.onrender.com/api/meta-selector/results"
+      ],
+      "capture_error": null,
+      "network_idle_timeout": "Page.wait_for_load_state: Timeout 20000ms exceeded.",
+      "heading": "Smart Energy Control & Policy Routing",
       "dark": true,
+      "background_css": "url(\"https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png\")",
       "background_loaded": true,
-      "chart_area": 0
+      "background_requests": [
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background-wide.png",
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png"
+      ],
+      "content_nodes": 21,
+      "chart_nodes": 6,
+      "card_nodes": 15,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "page_height": 1928,
+      "loader_visible": false
     },
     {
+      "page": "Compare strategies",
       "route": "/comparison",
-      "viewport": 1440,
-      "http": 200,
-      "h1": "Which Energy Strategy Works Best?",
-      "sidebar": {
-        "x": 32,
-        "width": 220
-      },
-      "body": {
-        "scroll": 1440,
-        "client": 1440
-      },
+      "file": "comparison_1440.png",
+      "http_status": 200,
+      "network_idle": true,
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "capture_error": null,
+      "heading": "Which Energy Strategy Works Best?",
       "dark": true,
+      "background_css": "url(\"https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png\")",
       "background_loaded": true,
-      "chart_area": 0
+      "background_requests": [
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background-wide.png",
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png"
+      ],
+      "content_nodes": 5,
+      "chart_nodes": 4,
+      "card_nodes": 1,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "page_height": 1396,
+      "loader_visible": false
     },
     {
+      "page": "Risk",
       "route": "/risk",
-      "viewport": 1440,
-      "http": 200,
-      "h1": "Energy Risk & Reliability",
-      "sidebar": {
-        "x": 32,
-        "width": 220
-      },
-      "body": {
-        "scroll": 1440,
-        "client": 1440
-      },
+      "file": "risk_1440.png",
+      "http_status": 200,
+      "network_idle": true,
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "capture_error": null,
+      "heading": "Energy Risk & Reliability",
       "dark": true,
+      "background_css": "url(\"https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png\")",
       "background_loaded": true,
-      "chart_area": 0
+      "background_requests": [
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background-wide.png",
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png"
+      ],
+      "content_nodes": 18,
+      "chart_nodes": 8,
+      "card_nodes": 10,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "page_height": 2283,
+      "loader_visible": false
     },
     {
+      "page": "AI Agent",
       "route": "/assistant",
-      "viewport": 1440,
-      "http": 200,
-      "h1": "Ask Your Energy AI",
-      "sidebar": {
-        "x": 32,
-        "width": 220
-      },
-      "body": {
-        "scroll": 1440,
-        "client": 1440
-      },
+      "file": "assistant_1440.png",
+      "http_status": 200,
+      "network_idle": true,
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "capture_error": null,
+      "heading": "Ask Your Energy AI",
       "dark": true,
+      "background_css": "url(\"https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png\")",
       "background_loaded": true,
-      "chart_area": 0
+      "background_requests": [
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background-wide.png",
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png"
+      ],
+      "content_nodes": 12,
+      "chart_nodes": 0,
+      "card_nodes": 12,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "page_height": 1275,
+      "loader_visible": false
     },
     {
+      "page": "Study & methods",
       "route": "/research",
-      "viewport": 1440,
-      "http": 200,
-      "h1": "Scientific Research Findings & Post-Evaluation Audit",
-      "sidebar": {
-        "x": 32,
-        "width": 220
-      },
-      "body": {
-        "scroll": 1440,
-        "client": 1440
-      },
+      "file": "research_1440.png",
+      "http_status": 200,
+      "network_idle": true,
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "capture_error": null,
+      "heading": "Scientific Research Findings & Post-Evaluation Audit",
       "dark": true,
+      "background_css": "url(\"https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png\")",
       "background_loaded": true,
-      "chart_area": 0
+      "background_requests": [
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background-wide.png",
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png"
+      ],
+      "content_nodes": 10,
+      "chart_nodes": 0,
+      "card_nodes": 10,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "page_height": 1466,
+      "loader_visible": false
     },
     {
+      "page": "Docs",
       "route": "/docs",
-      "viewport": 1440,
-      "http": 200,
-      "h1": "Adaptive Energy Brain",
-      "sidebar": {
-        "x": 32,
-        "width": 220
-      },
-      "body": {
-        "scroll": 1440,
-        "client": 1440
-      },
+      "file": "docs_1440.png",
+      "http_status": 200,
+      "network_idle": true,
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "capture_error": null,
+      "heading": "Adaptive Energy Brain",
       "dark": true,
+      "background_css": "url(\"https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png\")",
       "background_loaded": true,
-      "chart_area": 0
+      "background_requests": [
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background-wide.png",
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png"
+      ],
+      "content_nodes": 8,
+      "chart_nodes": 0,
+      "card_nodes": 8,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "page_height": 4543,
+      "loader_visible": false
     },
     {
+      "page": "About",
       "route": "/about",
-      "viewport": 1440,
-      "http": 200,
-      "h1": "About the Adaptive Energy Brain Project",
-      "sidebar": {
-        "x": 32,
-        "width": 220
-      },
-      "body": {
-        "scroll": 1440,
-        "client": 1440
-      },
+      "file": "about_1440.png",
+      "http_status": 200,
+      "network_idle": true,
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "capture_error": null,
+      "heading": "About the Adaptive Energy Brain Project",
       "dark": true,
+      "background_css": "url(\"https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png\")",
       "background_loaded": true,
-      "chart_area": 0
+      "background_requests": [
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background-wide.png",
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png"
+      ],
+      "content_nodes": 4,
+      "chart_nodes": 0,
+      "card_nodes": 4,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "page_height": 1410,
+      "loader_visible": false
     },
     {
-      "route": "/",
-      "viewport": 1920,
-      "http": 200,
-      "h1": "Good evening, grid operator",
-      "sidebar": {
-        "x": 256,
-        "width": 220
-      },
-      "body": {
-        "scroll": 1920,
-        "client": 1920
-      },
-      "dark": true,
-      "background_loaded": true,
-      "chart_area": 1
-    },
-    {
-      "route": "/energy",
-      "viewport": 1920,
-      "http": 200,
-      "h1": "Understand your energy.\nMake informed decisions.",
-      "sidebar": {
-        "x": 256,
-        "width": 220
-      },
-      "body": {
-        "scroll": 1920,
-        "client": 1920
-      },
-      "dark": true,
-      "background_loaded": true,
-      "chart_area": 0
-    },
-    {
-      "route": "/data",
-      "viewport": 1920,
-      "http": 200,
-      "h1": "Bring your energy into focus.",
-      "sidebar": {
-        "x": 256,
-        "width": 220
-      },
-      "body": {
-        "scroll": 1920,
-        "client": 1920
-      },
-      "dark": true,
-      "background_loaded": true,
-      "chart_area": 0
-    },
-    {
-      "route": "/forecasting",
-      "viewport": 1920,
-      "http": 200,
-      "h1": "Forecast",
-      "sidebar": {
-        "x": 256,
-        "width": 220
-      },
-      "body": {
-        "scroll": 1920,
-        "client": 1920
-      },
-      "dark": true,
-      "background_loaded": true,
-      "chart_area": 0
-    },
-    {
-      "route": "/battery",
-      "viewport": 1920,
-      "http": 200,
-      "h1": "Understand your energy.\nMake informed decisions.",
-      "sidebar": {
-        "x": 256,
-        "width": 220
-      },
-      "body": {
-        "scroll": 1920,
-        "client": 1920
-      },
-      "dark": true,
-      "background_loaded": true,
-      "chart_area": 0
-    },
-    {
-      "route": "/adaptive",
-      "viewport": 1920,
-      "http": 200,
-      "h1": "Smart Energy Control & Policy Routing",
-      "sidebar": {
-        "x": 256,
-        "width": 220
-      },
-      "body": {
-        "scroll": 1920,
-        "client": 1920
-      },
-      "dark": true,
-      "background_loaded": true,
-      "chart_area": 0
-    },
-    {
-      "route": "/comparison",
-      "viewport": 1920,
-      "http": 200,
-      "h1": "Which Energy Strategy Works Best?",
-      "sidebar": {
-        "x": 256,
-        "width": 220
-      },
-      "body": {
-        "scroll": 1920,
-        "client": 1920
-      },
-      "dark": true,
-      "background_loaded": true,
-      "chart_area": 0
-    },
-    {
-      "route": "/risk",
-      "viewport": 1920,
-      "http": 200,
-      "h1": "Energy Risk & Reliability",
-      "sidebar": {
-        "x": 256,
-        "width": 220
-      },
-      "body": {
-        "scroll": 1920,
-        "client": 1920
-      },
-      "dark": true,
-      "background_loaded": true,
-      "chart_area": 0
-    },
-    {
+      "page": "AI Agent answer",
       "route": "/assistant",
-      "viewport": 1920,
-      "http": 200,
-      "h1": "Ask Your Energy AI",
-      "sidebar": {
-        "x": 256,
-        "width": 220
-      },
-      "body": {
-        "scroll": 1920,
-        "client": 1920
-      },
+      "file": "live-agent-answer.png",
+      "question": "What is the battery status right now?",
+      "http_status": 200,
+      "network_idle": null,
+      "console_errors": [],
+      "page_errors": [],
+      "failed_requests": [],
+      "capture_error": null,
+      "heading": "Ask Your Energy AI",
       "dark": true,
+      "background_css": "url(\"https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png\")",
       "background_loaded": true,
-      "chart_area": 0
-    },
-    {
-      "route": "/research",
-      "viewport": 1920,
-      "http": 200,
-      "h1": "Scientific Research Findings & Post-Evaluation Audit",
-      "sidebar": {
-        "x": 256,
-        "width": 220
+      "background_requests": [
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background-wide.png",
+        "https://adaptive-energy-brain-aeb.onrender.com/backgrounds/dusk-grid-background.png"
+      ],
+      "content_nodes": 14,
+      "chart_nodes": 0,
+      "card_nodes": 14,
+      "viewport": {
+        "width": 1440,
+        "height": 900
       },
-      "body": {
-        "scroll": 1920,
-        "client": 1920
-      },
-      "dark": true,
-      "background_loaded": true,
-      "chart_area": 0
-    },
-    {
-      "route": "/docs",
-      "viewport": 1920,
-      "http": 200,
-      "h1": "Adaptive Energy Brain",
-      "sidebar": {
-        "x": 256,
-        "width": 220
-      },
-      "body": {
-        "scroll": 1920,
-        "client": 1920
-      },
-      "dark": true,
-      "background_loaded": true,
-      "chart_area": 0
-    },
-    {
-      "route": "/about",
-      "viewport": 1920,
-      "http": 200,
-      "h1": "About the Adaptive Energy Brain Project",
-      "sidebar": {
-        "x": 256,
-        "width": 220
-      },
-      "body": {
-        "scroll": 1920,
-        "client": 1920
-      },
-      "dark": true,
-      "background_loaded": true,
-      "chart_area": 0
-    },
-    {
-      "route": "/",
-      "viewport": 1920,
-      "height": 900,
-      "http": 200,
-      "vibe": true
-    },
-    {
-      "route": "/energy",
-      "viewport": 1440,
-      "height": 960,
-      "http": 200,
-      "vibe": true
-    },
-    {
-      "route": "/",
-      "viewport": 390,
-      "body": {
-        "scroll": 390,
-        "client": 390
-      }
+      "page_height": 1275,
+      "loader_visible": false,
+      "tool_card_count": 1,
+      "tool_card_status": "partial",
+      "approve_button_present": false
     }
-  ],
-  "console_errors": [],
-  "http_errors": []
+  ]
 }

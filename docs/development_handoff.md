@@ -54,10 +54,10 @@
 - Captured all 13 routes at 1440x960 and 1920x1080 under
   `docs/screenshots/theme/`. After pushing `e3c6113` and `e7f6b04`, verified
   Render served the rebuilt `index-CAy9SI8H.js` bundle. The same 5 Playwright
-  checks passed against the live URL. Captured
-  `docs/screenshots/live/loading_state.png` from `/about` before the app bundle
-  ran; the dusk image loaded, the loader remained visible, and a stale saved
-  `light` preference was ignored.
+  checks passed against the live URL. The historical pre-bundle `/about`
+  loader capture was retired in the 12 Dec 2026 screenshot refresh; the
+  current loaded page capture is `docs/screenshots/live/about_1440.png`, with
+  the current capture inventory in `docs/screenshots/live/README.md`.
 - **Release status:** deployed and verified on Render. No remaining work in
   this UI task.
 
