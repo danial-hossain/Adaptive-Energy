@@ -108,13 +108,16 @@ export default function OverviewDashboard() {
         <span className="dashboard-chip">● Renewable microgrid · risk-aware control</span>
         <h1>{greeting()}, grid operator</h1>
         <p>Forecast solar and demand, schedule the battery, and hedge price risk with CVaR and DRO, then ask the agent to explain or plan the next 24 hours.</p>
+        <Link to="/overview" className="dashboard-story-link" data-tour="dashboard-story-link">
+          New here? Watch the 2-minute story
+        </Link>
         <div className="dashboard-actions">
-          <PrimaryButton onClick={openAgent}>Plan tomorrow&apos;s schedule</PrimaryButton>
+          <PrimaryButton onClick={openAgent} data-tour="dashboard-plan-action">Plan tomorrow&apos;s schedule</PrimaryButton>
           <SecondaryButton as={Link} to="/data">Upload energy data</SecondaryButton>
         </div>
       </section>
 
-      <section className="dashboard-kpis" aria-label="Published study key performance indicators">
+      <section className="dashboard-kpis" aria-label="Published study key performance indicators" data-tour="dashboard-kpis">
         <article className="surface dashboard-kpi">
           <div className="dashboard-kpi-heading">
             <span>Lowest deployable net cost</span>
@@ -158,7 +161,7 @@ export default function OverviewDashboard() {
       </section>
 
       <section className="dashboard-main-grid">
-        <article className="surface dashboard-chart-panel">
+        <article className="surface dashboard-chart-panel" data-tour="dashboard-chart">
           <div className="dashboard-panel-heading">
             <h2>{isWeatherSource ? 'Weather observations over a day' : 'Solar, demand and battery over a day'}</h2>
             <span className="dashboard-source-label">{selectedDataNote}</span>

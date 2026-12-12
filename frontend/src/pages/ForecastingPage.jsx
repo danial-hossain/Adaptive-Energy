@@ -112,7 +112,7 @@ export default function ForecastingPage() {
       </div>
 
       {/* 2. Four Two-Layer Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" data-tour="forecast-metrics">
         <MetricCard
           title="GNN-Transformer RMSE"
           technicalTitle="Held-out test RMSE"
@@ -179,7 +179,7 @@ export default function ForecastingPage() {
       </div>
 
       {/* 3. Interactive Forecast Inspector */}
-      <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm space-y-4">
+      <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm space-y-4" data-tour="forecast-inspector">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800/80">
           <div>
             <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
@@ -193,6 +193,7 @@ export default function ForecastingPage() {
           <div className="flex items-center gap-2">
             <span className="text-xs text-slate-500 font-medium">Select Asset:</span>
             <select
+              data-tour="forecast-asset-select"
               value={selectedNode}
               onChange={(e) => setSelectedNode(e.target.value)}
               className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
@@ -207,7 +208,7 @@ export default function ForecastingPage() {
           </div>
         </div>
 
-        <div className="h-72 w-full">
+        <div className="h-72 w-full" data-tour="forecast-chart">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={sampleForecast} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" opacity={0.15} />

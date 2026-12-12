@@ -156,7 +156,7 @@ export default function ControllerComparison() {
 
         <div className="flex flex-wrap items-center gap-3">
           {/* Partition Selector */}
-          <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-1 shadow-sm text-xs">
+          <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-1 shadow-sm text-xs" data-tour="comparison-partition">
             <button
               onClick={() => setPartition('test')}
               className={`px-3 py-1.5 rounded-lg font-semibold transition-colors ${
@@ -203,7 +203,7 @@ export default function ControllerComparison() {
       {/* 3. Comparative Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Adjusted Operating Cost Comparison */}
-        <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm space-y-3">
+        <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm space-y-3" data-tour="comparison-cost-chart">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800/80">
             <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
               Total Operating Cost ($) — Lower is Better
@@ -232,7 +232,7 @@ export default function ControllerComparison() {
         </div>
 
         {/* Battery Throughput Comparison */}
-        <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm space-y-3">
+        <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm space-y-3" data-tour="comparison-throughput-chart">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800/80">
             <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
               Battery Throughput (kWh Cycled)
@@ -255,7 +255,7 @@ export default function ControllerComparison() {
       </div>
 
       {/* 4. Comprehensive Benchmark Data Table */}
-      <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 rounded-3xl shadow-sm overflow-hidden">
+      <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 rounded-3xl shadow-sm overflow-hidden" data-tour="comparison-results-table">
         <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <div>
             <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">

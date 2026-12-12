@@ -9,6 +9,27 @@ import GridBackdrop from './GridBackdrop';
 import { api } from '../api/client';
 import { PageShell } from './DesignSystem';
 import LoadingState from './LoadingState';
+import TourProvider, { useTour } from './tour/TourProvider';
+
+function AppTopBar({ onOpenMenu, menuOpen }) {
+  const { startTour } = useTour();
+  return (
+    <header className="app-topbar">
+      <button
+        type="button"
+        className="mobile-menu-toggle"
+        aria-label="Open navigation menu"
+        aria-expanded={menuOpen}
+        onClick={onOpenMenu}
+      >
+        <Menu size={20} />
+      </button>
+      <button type="button" className="demo-tour-launcher" onClick={startTour}>
+        Demo <kbd>D</kbd>
+      </button>
+    </header>
+  );
+}
 
 export default function Layout() {
   const { source, setSource, datasets, activeMeta } = useDataSource();
@@ -55,42 +76,36 @@ export default function Layout() {
 
   return (
     <AssistantContext.Provider value={openAssistant}>
-      <GridBackdrop />
-      <div className="app-shell">
-        <Sidebar
-          open={mobileMenuOpen}
-          setOpen={setMobileMenuOpen}
-          systemStatus={systemStatus}
-          source={source}
-          setSource={setSource}
-          datasets={datasets}
-        />
-        <div className="app-content">
-          <button
-            type="button"
-            className="mobile-menu-toggle"
-            aria-label="Open navigation menu"
-            aria-expanded={mobileMenuOpen}
-            onClick={() => setMobileMenuOpen(true)}
-          >
-            <Menu size={20} />
-          </button>
-          <main>
-            <PageShell>
-              <Suspense fallback={<LoadingState />}>
-                <SourceBoundary />
-              </Suspense>
-            </PageShell>
-          </main>
+      <TourProvider>
+        <GridBackdrop />
+        <div className="app-shell">
+          <Sidebar
+            open={mobileMenuOpen}
+            setOpen={setMobileMenuOpen}
+            systemStatus={systemStatus}
+            source={source}
+            setSource={setSource}
+            datasets={datasets}
+          />
+          <div className="app-content">
+            <AppTopBar onOpenMenu={() => setMobileMenuOpen(true)} menuOpen={mobileMenuOpen} />
+            <main>
+              <PageShell>
+                <Suspense fallback={<LoadingState />}>
+                  <SourceBoundary />
+                </Suspense>
+              </PageShell>
+            </main>
+          </div>
+          <FloatingAssistant
+            hidden={location.pathname === '/assistant' || location.pathname === '/'}
+            open={assistantOpen}
+            setOpen={setAssistantOpen}
+            initialPrompt={assistantPrompt}
+            setInitialPrompt={setAssistantPrompt}
+          />
         </div>
-        <FloatingAssistant
-          hidden={location.pathname === '/assistant' || location.pathname === '/'}
-          open={assistantOpen}
-          setOpen={setAssistantOpen}
-          initialPrompt={assistantPrompt}
-          setInitialPrompt={setAssistantPrompt}
-        />
-      </div>
+      </TourProvider>
     </AssistantContext.Provider>
   );
 }

@@ -45,7 +45,7 @@ export default function ResearchResults() {
 
   return (
     <div className="space-y-6">
-      <nav aria-label="Study tools" className="study-tools surface">
+      <nav aria-label="Study tools" className="study-tools surface" data-tour="research-tools">
         <div><span className="eyebrow">STUDY & METHODS</span><p>Explore the evidence behind the energy insights.</p></div>
         <div className="flex flex-wrap gap-2">
           <Link className="button-secondary" to="/comparison">Compare strategies</Link>
@@ -61,7 +61,7 @@ export default function ResearchResults() {
       />
 
       {/* Audit Banner */}
-      <div className="bg-blue-500/10 border border-blue-500/30 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-blue-500/10 border border-blue-500/30 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4" data-tour="research-audit">
         <div className="flex items-start gap-3">
           <div className="p-2 rounded-xl bg-blue-500 text-white shrink-0">
             <CheckCircle2 className="w-5 h-5" />
@@ -88,7 +88,7 @@ export default function ResearchResults() {
       </div>
 
       {/* Primary Research Quantitative Highlights */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" data-tour="research-results">
         <StatCard
           title="GNN-MPC Adjusted Cost"
           value={formatCurrency(36532.73)}

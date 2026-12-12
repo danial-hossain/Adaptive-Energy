@@ -8,6 +8,7 @@ test('uploaded sources use their own analysis and reference pages stay separate'
   for (const route of ['/forecasting', '/adaptive', '/assistant']) assert.equal(sourcePolicy('upload-id', route), 'unsupported');
   for (const route of ['/docs', '/research', '/comparison', '/risk']) assert.equal(sourcePolicy('upload-id', route), 'standard');
   assert.equal(sourcePolicy('none', '/'), 'standard');
+  assert.equal(sourcePolicy('none', '/overview'), 'standard');
   for (const route of ['/forecasting', '/adaptive', '/assistant']) assert.equal(sourcePolicy('none', route), 'standard');
   assert.equal(sourcePolicy('campus', '/forecasting'), 'standard');
   assert.equal(sourcePolicy('upload-id', '/data'), 'standard');

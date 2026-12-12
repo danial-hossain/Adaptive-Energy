@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   ShieldAlert,
   Sliders,
+  Sparkles,
   TrendingUp,
   UploadCloud,
   X,
@@ -20,6 +21,7 @@ const navigationGroups = [
   {
     title: 'Monitor',
     items: [
+      { name: 'Overview', path: '/overview', icon: Sparkles },
       { name: 'Dashboard', path: '/', icon: LayoutDashboard },
       { name: 'Energy use', path: '/energy', icon: Activity },
       { name: 'My Energy Data', path: '/data', icon: UploadCloud },
@@ -106,7 +108,7 @@ export default function Sidebar({
             <label className="system-status-source">
               <span className="system-status-dot is-online" aria-hidden="true" />
               <span>Data: {systemStatus?.dataSource || 'unavailable'}</span>
-              <select aria-label="Active data source" value={source} onChange={event => setSource(event.target.value)}>
+              <select aria-label="Active data source" data-tour="sidebar-data-source" value={source} onChange={event => setSource(event.target.value)}>
                 <option value="none">Published synthetic study</option>
                 <option value="opsd-DE">OPSD Germany · country-level</option>
                 <option value="noaa-Dhaka">NOAA Dhaka · weather station</option>

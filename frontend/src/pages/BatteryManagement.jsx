@@ -68,6 +68,7 @@ export default function BatteryManagement() {
           <div className="flex items-center gap-2">
             <span className="text-xs text-slate-500 font-medium">Select Controller:</span>
             <select
+              data-tour="battery-controller"
               value={controllerId}
               onChange={(e) => setControllerId(e.target.value)}
               className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-sm focus:ring-2 focus:ring-blue-500"
@@ -87,14 +88,16 @@ export default function BatteryManagement() {
       {/* 1. Main Battery Gauge & Physical Specs Card */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-4">
-          <BatteryGauge
-            soc={metrics.terminal_soc}
-            powerKw={0}
-            capacityKwh={specs.nominal_capacity_kwh}
-          />
+          <div data-tour="battery-gauge">
+            <BatteryGauge
+              soc={metrics.terminal_soc}
+              powerKw={0}
+              capacityKwh={specs.nominal_capacity_kwh}
+            />
+          </div>
 
           {/* Quick Metrics Grid with InfoTooltips */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" data-tour="battery-metrics">
             <MetricCard
               title="Throughput"
               technicalTitle="Total Cycled Energy"
@@ -162,7 +165,7 @@ export default function BatteryManagement() {
         </div>
 
         {/* Physical Specs Sidebar */}
-        <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm space-y-4">
+        <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm space-y-4" data-tour="battery-limits">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800/80">
             <h3 className="font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Storage Physical Limits
@@ -211,7 +214,7 @@ export default function BatteryManagement() {
       </div>
 
       {/* 2. SOC Trajectory Chart */}
-      <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm space-y-4">
+      <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm space-y-4" data-tour="battery-trajectory">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800/80">
           <div>
             <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">

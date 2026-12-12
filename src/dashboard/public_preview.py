@@ -25,7 +25,7 @@ READ_ROUTES = {
     "/api/simulations/export", "/api/datasets",
 }
 PAGE_ROUTES = {
-    "/", "/data", "/energy", "/forecasting", "/battery", "/adaptive",
+    "/", "/overview", "/data", "/energy", "/forecasting", "/battery", "/adaptive",
     "/comparison", "/risk", "/explorer", "/research", "/about",
     "/assistant", "/docs",
 }

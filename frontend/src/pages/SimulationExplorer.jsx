@@ -71,7 +71,7 @@ export default function SimulationExplorer() {
         title="Simulation Run Explorer"
         subtitle="Follow hourly energy use, battery decisions, and costs."
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2" data-tour="explorer-downloads">
             <button
               onClick={handleDownloadCsv}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold shadow-xs transition-colors"
@@ -91,7 +91,7 @@ export default function SimulationExplorer() {
       />
 
       {/* Control Configuration Bar */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-4" data-tour="explorer-controls">
         <div className="flex flex-wrap items-center gap-4 text-xs">
           <div>
             <label className="block text-slate-400 font-semibold mb-1 uppercase tracking-wider text-[10px]">
@@ -135,7 +135,7 @@ export default function SimulationExplorer() {
       </div>
 
       {/* Primary Chart: Campus Load, Renewables & Grid Flow */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-5 shadow-sm space-y-4">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-5 shadow-sm space-y-4" data-tour="explorer-dispatch-chart">
         <div>
           <h3 className="font-semibold text-sm text-slate-800 dark:text-slate-200">
             Physical Microgrid Dispatch & Power Balance
@@ -176,7 +176,7 @@ export default function SimulationExplorer() {
       </div>
 
       {/* Secondary Chart: Step-by-Step Hourly Cost */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-5 shadow-sm space-y-4">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-5 shadow-sm space-y-4" data-tour="explorer-cost-chart">
         <div>
           <h3 className="font-semibold text-sm text-slate-800 dark:text-slate-200">
             Hourly Net Operating Cost Breakdown ($ / Hour)

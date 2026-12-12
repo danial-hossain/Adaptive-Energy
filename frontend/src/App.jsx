@@ -17,6 +17,7 @@ const routeLoaders = {
   research: () => import('./pages/ResearchResults'),
   docs: () => import('./pages/DocsPage'),
   about: () => import('./pages/AboutPage'),
+  overviewStory: () => import('./pages/OverviewStory'),
 };
 
 const OverviewDashboard = lazy(routeLoaders.overview);
@@ -32,6 +33,7 @@ const SimulationExplorer = lazy(routeLoaders.explorer);
 const ResearchResults = lazy(routeLoaders.research);
 const DocsPage = lazy(routeLoaders.docs);
 const AboutPage = lazy(routeLoaders.about);
+const OverviewStory = lazy(routeLoaders.overviewStory);
 
 export default function App() {
   useEffect(() => {
@@ -84,6 +86,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Layout />}>
+            <Route path="overview" element={<OverviewStory />} />
             <Route index element={<OverviewDashboard />} />
             <Route path="data" element={<MyEnergyData />} />
             <Route path="energy" element={<EnergyMonitoring />} />

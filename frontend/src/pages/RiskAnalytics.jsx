@@ -137,7 +137,7 @@ export default function RiskAnalytics() {
       )}
 
       {/* Formulation Selection Tabs */}
-      <div className="flex border-b border-slate-200 dark:border-slate-800 gap-4">
+      <div className="flex border-b border-slate-200 dark:border-slate-800 gap-4" data-tour="risk-tab-controls">
         <button
           onClick={() => setActiveTab('cvar')}
           className={`pb-3 px-3 text-xs sm:text-sm font-bold flex items-center gap-2 border-b-2 transition-colors ${
@@ -165,7 +165,7 @@ export default function RiskAnalytics() {
       {activeTab === 'cvar' ? (
         <>
           {/* CVaR Hero / Stat Cards using MetricCard with InfoTooltip */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" data-tour="risk-metrics">
             <MetricCard
               title="Worst-Hour Peak Shaving"
               technicalTitle="Maximum Hourly Cost Reduction"
@@ -234,7 +234,7 @@ export default function RiskAnalytics() {
           </div>
 
           {/* Scenario Condition Selector Tabs */}
-          <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm space-y-4">
+          <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm space-y-4" data-tour="risk-scenario-selector">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800/80">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
@@ -274,7 +274,7 @@ export default function RiskAnalytics() {
             </div>
 
             {/* Comparative Performance Table */}
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" data-tour="risk-results-table">
               <table className="w-full text-left text-xs border-collapse font-mono">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-sans text-[11px] uppercase font-semibold">
@@ -336,7 +336,7 @@ export default function RiskAnalytics() {
           </div>
 
           {/* Visual Analytics Grid: Risk Comparison & Pareto Frontier */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6" data-tour="risk-cost-chart">
             <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm space-y-4">
               <div>
                 <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">

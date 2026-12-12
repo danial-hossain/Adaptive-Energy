@@ -21,7 +21,7 @@ export default function AboutPage() {
       />
 
       {/* High-Level Overview */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-6 shadow-sm space-y-4">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-6 shadow-sm space-y-4" data-tour="about-mission">
         <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
           <Zap className="w-5 h-5 text-blue-500" />
           <span>Project Mission & Overview</span>
@@ -61,7 +61,7 @@ export default function AboutPage() {
       </div>
 
       {/* System Architecture Flow Diagram */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-6 shadow-sm space-y-4">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-6 shadow-sm space-y-4" data-tour="about-architecture">
         <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
           <Layers className="w-5 h-5 text-blue-500" />
           <span>End-to-End System Architecture</span>
@@ -112,7 +112,7 @@ export default function AboutPage() {
       </div>
 
       {/* Control Paradigms: MPC vs PPO vs Heuristics */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-6 shadow-sm space-y-4">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-6 shadow-sm space-y-4" data-tour="about-controls">
         <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
           <GitBranch className="w-5 h-5 text-purple-500" />
           <span>Understanding Control Approaches: MPC vs PPO vs Rule-Based</span>
@@ -161,7 +161,7 @@ export default function AboutPage() {
       </div>
 
       {/* Technology Stack & Reproducibility */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-6 shadow-sm space-y-4">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-6 shadow-sm space-y-4" data-tour="about-tech-stack">
         <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
           <Server className="w-5 h-5 text-blue-500" />
           <span>Technology Stack & Reproducibility</span>

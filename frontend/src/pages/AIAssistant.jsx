@@ -144,6 +144,7 @@ export default function AIAssistant() {
         model: res.model || model,
         status: res.status || 'success',
         tool_calls: res.tool_calls || [],
+        trace_id: res.trace_id,
         action_id: res.action_id,
         approval: res.action_id ? 'pending' : null,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
@@ -272,7 +273,7 @@ export default function AIAssistant() {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" data-tour="assistant-example-chips">
           {SUGGESTED_PROMPTS.map((prompt, idx) => (
             <button
               key={idx}
@@ -316,10 +317,11 @@ export default function AIAssistant() {
                 >
                   <div className="whitespace-pre-wrap">{msg.text}</div>
                   {msg.provider && <div className="mt-2 text-[10px] font-semibold opacity-80">{msg.provider === 'ollama' ? 'Local Ollama' : 'Gemini'} · {msg.model}</div>}
+                  {msg.trace_id && <div className="mt-2 text-[10px] opacity-80" data-tour="assistant-trace-id">Trace ID: <code>{msg.trace_id}</code></div>}
                 </div>
 
                 {msg.sender === 'assistant' && msg.tool_calls?.length > 0 && (
-                  <div className="space-y-2" aria-label="Agent tool calls">
+                  <div className="space-y-2" aria-label="Agent tool calls" data-tour="assistant-tool-call-cards">
                     {msg.tool_calls.map((call, index) => {
                       const result = call.result || {};
                       const waiting = call.name === 'run_simulation' && msg.approval === 'pending';
@@ -333,7 +335,7 @@ export default function AIAssistant() {
                           </div>
                           <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-words text-[11px] text-slate-600 dark:text-slate-300">{JSON.stringify(call.args || {}, null, 2)}</pre>
                           {waiting && msg.action_id && (
-                            <div className="mt-3 flex flex-wrap gap-2">
+                            <div className="mt-3 flex flex-wrap gap-2" data-tour="assistant-approval-area">
                               <button type="button" onClick={() => handleApproval(msg.id, msg.action_id, 'approve')} disabled={approvingMessage === msg.id} className="inline-flex items-center gap-1 rounded-lg bg-cyan-500 px-3 py-2 font-semibold text-slate-950 disabled:opacity-50">
                                 <Check className="h-3.5 w-3.5" /> Approve
                               </button>
@@ -442,6 +444,7 @@ export default function AIAssistant() {
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               aria-label="Your energy question"
+              data-tour="assistant-input"
               placeholder="Ask about energy use, batteries, forecasts, or savings..."
               disabled={isLoading || !provider || !model}
               className="field agent-chat-input flex-1 text-xs sm:text-sm px-4 py-3 rounded-2xl border focus:outline-hidden focus:ring-2 focus:ring-blue-500 transition-colors"

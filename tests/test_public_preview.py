@@ -10,6 +10,7 @@ def test_preview_never_serves_repository_or_encoded_traversal(tmp_path):
     (tmp_path / "assets").mkdir()
     (tmp_path / "assets" / "app.js").write_text("app")
     assert safe_static("/data", tmp_path) == tmp_path / "index.html"
+    assert safe_static("/overview", tmp_path) == tmp_path / "index.html"
     assert safe_static("/assets/app.js", tmp_path) == tmp_path / "assets" / "app.js"
     for path in ("/.env", "/src/main.jsx", "/configs/data_sources.yaml", "/assets/%2e%2e/.env", "/assets/..%5c.env", "/C:/Windows/win.ini", "/@vite/client"):
         assert safe_static(path, tmp_path) is None

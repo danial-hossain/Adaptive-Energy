@@ -86,7 +86,7 @@ export default function DashboardAgentPanel({ status }) {
   }
 
   return (
-    <GlassCard as="aside" className="dashboard-agent-panel" aria-label="AI Agent">
+    <GlassCard as="aside" className="dashboard-agent-panel" aria-label="AI Agent" data-tour="dashboard-agent-panel">
       <div className="dashboard-panel-heading">
         <h2>AI Agent</h2>
         <span className="agent-status-badge">Agent mode · {model || 'checking model'}</span>

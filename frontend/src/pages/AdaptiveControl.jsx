@@ -199,7 +199,7 @@ export default function AdaptiveControl() {
         </p>
       </div>
 
-      <section className="bg-white/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm space-y-4">
+      <section className="bg-white/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm space-y-4" data-tour="adaptive-meta-selector">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Learned Meta-Policy Selector</h3>
@@ -248,7 +248,7 @@ export default function AdaptiveControl() {
       </section>
 
       {/* 3. KPI Cards using MetricCard with InfoTooltip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" data-tour="adaptive-metrics">
         <MetricCard
           title="Active Candidate Models"
           technicalTitle="Deployable Controllers"
@@ -335,7 +335,7 @@ export default function AdaptiveControl() {
         </div>
 
         {/* Step Slider */}
-        <div className="space-y-1">
+        <div className="space-y-1" data-tour="adaptive-controls">
           <input
             type="range"
             min="0"
@@ -454,7 +454,7 @@ export default function AdaptiveControl() {
         )}
 
         {/* 72-Hour Composed Area & Line Chart */}
-        <div className="h-64 pt-3">
+        <div className="h-64 pt-3" data-tour="adaptive-trajectory">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={trajectory} margin={{ top: 10, right: 10, left: -10, bottom: 10 }}>
               <CartesianGrid strokeDasharray="3 3" opacity={0.15} />

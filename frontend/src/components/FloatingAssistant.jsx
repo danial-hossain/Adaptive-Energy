@@ -104,6 +104,6 @@ export default function FloatingAssistant({
       {error && <div className="assistant-error" role="alert">{error}</div>}
       <form className="assistant-composer" onSubmit={e => { e.preventDefault(); send(); }}><label className="sr-only" htmlFor="floating-question">Your energy question</label><input ref={inputRef} id="floating-question" value={input} onChange={e => setInput(e.target.value)} disabled={busy} placeholder="Ask an energy question..." maxLength={4000} /><button aria-label="Send message" disabled={busy || !input.trim() || !provider || !model}><Send size={18} /></button></form>
     </section>
-    <button ref={triggerRef} className="assistant-launcher" onClick={() => open ? close() : setOpen(true)} aria-label={open ? 'Minimize energy assistant' : 'Open energy assistant'} aria-expanded={open} aria-controls="energy-assistant-window"><Bot size={23} /><span>Ask energy assistant</span>{open && <ChevronDown size={15} />}</button>
+    <button ref={triggerRef} className="assistant-launcher" data-tour="floating-assistant" onClick={() => open ? close() : setOpen(true)} aria-label={open ? 'Minimize energy assistant' : 'Open energy assistant'} aria-expanded={open} aria-controls="energy-assistant-window"><Bot size={23} /><span>Ask energy assistant</span>{open && <ChevronDown size={15} />}</button>
   </>;
 }

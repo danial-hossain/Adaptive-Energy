@@ -101,7 +101,7 @@ export default function DocsPage() {
 
   return (
     <div className="docs-page">
-      <header className="docs-hero">
+      <header className="docs-hero" data-tour="docs-overview">
         <span className="docs-eyebrow"><FileText size={14} aria-hidden="true" /> PROJECT DOCUMENTATION</span>
         <h1>Adaptive Energy Brain</h1>
         <p>A research prototype for forecasting, battery dispatch, and risk-aware microgrid studies. Published results are synthetic case-study evidence, not measurements or predictions for a user's site.</p>
@@ -129,7 +129,13 @@ export default function DocsPage() {
         </div>
       </section>
 
-      <section className="docs-section surface">
+      <section className="docs-section surface" data-tour="docs-story-demo">
+        <h2>Overview story and Demo tour</h2>
+        <p>Use the <a href="/overview">Overview story</a> for a source-grounded guide to the project’s evidence and limitations. Select <strong>Demo</strong> in the top bar, or press <kbd>D</kbd>, to tour the widgets on the current page. Tours never submit questions or approve actions.</p>
+        <p className="docs-note">Story metrics are maintained in <code>frontend/src/config/storyFacts.js</code> and checked against their cited repository sources.</p>
+      </section>
+
+      <section className="docs-section surface" data-tour="docs-sources">
         <h2>Data provenance</h2>
         <div className="docs-columns">
           <article><h3>Synthetic research data</h3><p>Built-in demonstration and study values are synthetic or simulated and are labelled as such. The reported research studies use different horizons; their costs are not a single combined controller ranking.</p></article>
@@ -162,7 +168,7 @@ export default function DocsPage() {
         </div>
       </section>
 
-      <section className="docs-section surface">
+      <section className="docs-section surface" data-tour="docs-mcp-tools">
         <h2>Assistant and MCP tools</h2>
         <div className="docs-provider-grid">
           <article><h3>Local Ollama</h3><p>Installed: {assistantStatus?.providers?.ollama?.models?.join(', ') || 'not reported'}<br />Configured: {assistantStatus?.providers?.ollama?.model || 'not reported'}</p><StatusValue value={assistantStatus?.providers?.ollama?.available} unavailable="Local runtime unavailable" /></article>
@@ -197,7 +203,7 @@ export default function DocsPage() {
         <p className="docs-caveat">Held-out aggregate forecast metrics report lower MAE and RMSE for seasonal persistence than for the GNN-Transformer. See the cited Part 5.10 report; do not infer per-horizon results from aggregate values.</p>
       </section>
 
-      <section className="docs-section surface">
+      <section className="docs-section surface" data-tour="docs-limits">
         <h2>Limitations and future work</h2>
         <ul className="docs-limitations">
           <li>Study values are synthetic reports; full Colab split, checkpoint, and benchmark artifacts are absent from this checkout.</li>
