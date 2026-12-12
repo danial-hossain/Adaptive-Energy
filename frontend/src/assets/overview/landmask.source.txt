@@ -1,0 +1,7 @@
+Source: Natural Earth 1:110m Physical Land, public domain.
+Download: https://naturalearth.s3.amazonaws.com/110m_physical/ne_110m_land.zip
+Coverage: global land polygons in longitude/latitude coordinates.
+Transformation: rasterized to a 360x180 equirectangular grayscale PNG; white
+pixels represent land and black pixels represent water. The source coordinates
+were mapped linearly to pixel centers. No measured energy or campus values are
+encoded in this visualization asset.
