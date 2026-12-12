@@ -30,6 +30,19 @@ The free Render instance may take about 60 seconds to wake.
 - Contextual ChromaDB retrieval, FastAPI, Prefect, n8n examples, and DuckDB/Parquet storage
 - Public-demo safeguards for rate limiting and request validation
 
+## Overview story and Demo tour
+
+The [Overview story](https://adaptive-energy-brain-aeb.onrender.com/overview)
+explains the research workflow using repository-sourced facts and labels
+synthetic study evidence. The **Demo** button (or `D`) starts a route-specific
+tour of the visible widgets; tours do not submit questions or approve actions.
+Story numbers are maintained in `frontend/src/config/storyFacts.js` and
+checked against their source files.
+
+![Overview story, chapter 1](docs/screenshots/overview/chapter_1.png)
+
+![Dashboard Demo tour](docs/screenshots/tour/dashboard.png)
+
 ## Research status
 
 The data pipeline, simulator, rule-based baselines, GNN-Transformer forecasting

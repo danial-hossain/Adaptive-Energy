@@ -43,6 +43,10 @@ to the requested phase and follow the contracts below.
   optional technologies must remain optional.
 - Record assumptions explicitly. Never present synthetic or hypothetical
   values as measured campus data.
+- The Overview story's numeric claims have one source of truth in
+  `frontend/src/config/storyFacts.js`. Update those facts and their source
+  checks whenever published results change; do not copy new numbers directly
+  into the story UI.
 
 ## Dataset and experiment reproducibility
 

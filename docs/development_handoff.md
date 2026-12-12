@@ -1,5 +1,38 @@
 # Development Handoff
 
+## Overview story and Demo tour
+
+- Added `/overview` as a source-grounded nine-chapter story, with a generated
+  Three.js microgrid in a lazy chunk and a static dusk fallback for reduced
+  motion or unavailable WebGL. `frontend/src/config/storyFacts.js` is the
+  single source for story numbers; its test checks the cited JSON and Markdown
+  evidence. The documented $2,735 zero-action saving and a team name were not
+  supported by repository evidence and were not claimed.
+- Added the route-specific Demo tour, accessible overlay, `D` shortcut,
+  reduced-motion support, safe per-route completion storage, and explanatory
+  tour targets. The AI Agent tour only points out existing UI elements; it
+  never submits a question or approves/rejects an action.
+- Updated the public-preview gateway allowlist so `/overview` serves the SPA;
+  the route fallback and asset serving are covered by the existing gateway
+  tests.
+- Verification:
+  `npm test --prefix frontend` — **24 passed**;
+  `npm run build --prefix frontend` — **passed**;
+  `.\.venv\Scripts\python.exe -m pytest tests -q -p no:cacheprovider` —
+  **1,278 passed, 33 Colab-artifact skips, 0 failures, 27 warnings**.
+  The local browser checked all 14 routes at 1440x900, 1920x1080, and
+  390x844, with 0 console errors, 0 failed requests, and no horizontal
+  overflow. Overview chapters and the Dashboard, Forecast, Risk, and AI Agent
+  tour steps were captured in `docs/screenshots/`; reduced-motion mode showed
+  the static Overview scene and the mobile Dashboard tour remained usable.
+- Bundle comparison: the main JavaScript chunk is **81.71 KB gzip**, up from
+  **75.39 KB** before this task (**+6.32 KB**, below the 15 KB limit).
+  `ThreeScene` is a separate **137.84 KB gzip** chunk; dependency
+  `three@0.187.0`.
+- **Pending:** push the changes, verify the Render deployment and live
+  `/overview`, then save the two requested live screenshots. Until that is
+  done, no hosted verification is claimed.
+
 ## Hosted meta-selector runtime and populated data charts (2026-12-12)
 
 - Confirmed the live 500 was caused by importing
