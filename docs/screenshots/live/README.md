@@ -17,5 +17,13 @@ Captured **12 Dec 2026** from [https://adaptive-energy-brain-aeb.onrender.com](h
 | Docs (`/docs`) | `docs_1440.png` | 0 console errors, 0 failed requests |
 | About (`/about`) | `about_1440.png` | 0 console errors, 0 failed requests |
 | AI Agent answer (`/assistant`) | `live-agent-answer.png` | 0 console errors, 0 failed requests; 1 partial tool card |
+| Overview story (`/overview`) | `overview_1440.png` | 0 console errors, 0 page errors, 0 failed requests; hero chapter |
+| Dashboard Demo tour (`/`) | `tour_dashboard_1440.png` | 0 console errors, 0 page errors, 0 failed requests; step 1 of 5 |
 
 Energy use and Battery storage use the app-provided `energy-example.csv` with three **synthetic** records to demonstrate measured-value charts. This sample is not campus data, and the application's default no-source onboarding behavior was not changed. The AI Agent answer follows the question, “What is the battery status right now?”; it reports partial status because no live battery telemetry is configured. No Approve action was clicked. `contact_sheet.png` shows the 12 route captures plus the answer state.
+
+The Overview and Dashboard Demo tour captures were taken after the new build
+was served by Render, at 1440x900, device scale factor 1, and dark color scheme.
+Both routes returned HTTP 200 and were visually checked for the rendered dusk
+scene, absence of the loader, and expected page content. The tour screenshot
+shows the first step and does not change settings or submit an assistant query.

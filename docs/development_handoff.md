@@ -29,9 +29,16 @@
   **75.39 KB** before this task (**+6.32 KB**, below the 15 KB limit).
   `ThreeScene` is a separate **137.84 KB gzip** chunk; dependency
   `three@0.187.0`.
-- **Pending:** push the changes, verify the Render deployment and live
-  `/overview`, then save the two requested live screenshots. Until that is
-  done, no hosted verification is claimed.
+- Commits `63394f2` and `f67c3e1` were pushed to `master`. Render served the
+  expected new application bundle on the fifth 30-second poll. Live `/overview`
+  and `/` both returned HTTP 200 with 0 console errors, 0 page errors, and
+  0 failed requests. The live hero and first Dashboard tour step are saved as
+  `docs/screenshots/live/overview_1440.png` and
+  `docs/screenshots/live/tour_dashboard_1440.png`; both were visually checked.
+- GitHub Actions CI run 13 for `f67c3e1` completed successfully:
+  https://github.com/danial-hossain/Adaptive-Energy/actions/runs/48950776907.
+- **Release status:** deployed and verified locally and on Render. No further
+  bounded work remains for this feature.
 
 ## Hosted meta-selector runtime and populated data charts (2026-12-12)
 
