@@ -22,10 +22,13 @@
   **154.26 KB gzip** versus **137.84 KB** (+16.42 KB, below the 220 KB cap);
   the main chunk is **81.90 KB gzip** versus **81.71 KB** (+0.19 KB, below
   the 5 KB growth cap).
-- **Deployment status:** not pushed or live-verified. `gh auth status` reports
-  no authenticated GitHub host, so Render redeploy and the live screenshot
-  remain pending. Next bounded task: authenticate, push the two local commits,
-  wait for Render, and verify `/overview?autoplay=1` live.
+- Commits `ed026e9` and `b55a647` were pushed to `master`; Render served the
+  expected bundle. Live `/overview?autoplay=1` returned HTTP 200 with one
+  canvas, 0 console/page errors, 0 failed requests, and no non-GET requests.
+  The visually checked live capture is
+  `docs/screenshots/live/overview_1440.png`.
+- **Release status:** deployed and verified on Render. No further bounded work
+  remains for this Overview task.
 
 ## Overview story and Demo tour
 
