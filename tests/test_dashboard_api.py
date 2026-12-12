@@ -2,6 +2,7 @@ import json
 import builtins
 import io
 import pytest
+import yaml
 from src.dashboard.api import DATA_SOURCE, APIRequestHandler
 
 def test_api_data_source_loads_registry():
@@ -100,16 +101,27 @@ def test_assistant_orchestrator_integration(monkeypatch):
     assert "data_provenance" in res
 
 
-def test_assistant_status_payload():
-    from src.assistant.gemini_service import GEMINI_SERVICE
+def test_assistant_registry_and_document_corpus():
     from src.assistant.mcp_server import list_registered_tools
-    from src.assistant.rag import RAG_PIPELINE
+    from src.assistant.rag import CONFIG_PATH, CORE_DOCS, ROOT, ProjectRAGPipeline
 
     tools = list_registered_tools()
     assert len(tools) == 18
     assert "search_project_docs" in {tool["name"] for tool in tools}
     assert "get_meta_selector_results" in {tool["name"] for tool in tools}
-    chunks = RAG_PIPELINE.get_collection().count()
+
+    config = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))
+    chunks = sum(
+        len(
+            ProjectRAGPipeline.chunk_markdown(
+                (ROOT / path).read_text(encoding="utf-8"),
+                path,
+                chunk_size=config["chunking"]["max_size_chars"],
+                overlap=config["chunking"]["overlap_chars"],
+            )
+        )
+        for path in CORE_DOCS
+    )
     assert chunks >= 200
 
 

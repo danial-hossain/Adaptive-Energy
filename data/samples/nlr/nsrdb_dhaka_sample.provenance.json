@@ -33,7 +33,7 @@
   "bytes": 370090,
   "attribution": "National Laboratory of the Rockies (NLR), NSRDB Himawari PSM v3 (formerly NREL).",
   "sample_path": "data/samples/nlr/nsrdb_dhaka_sample.csv",
-  "sample_sha256": "f4069916c2c246b474f39f98ea80d5b5385bac09e4e57622794d62ec53c9e662",
+  "sample_sha256": "e5e789257953bfb3ee8fc377900b0fb076aebe765a7fc9e3914c81027e4e9c9f",
   "sample_bytes": 9409,
   "sample_coverage_start_utc": "2020-01-01T00:00:00Z",
   "sample_coverage_end_utc": "2020-01-07T23:00:00Z",

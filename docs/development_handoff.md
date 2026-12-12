@@ -22,10 +22,14 @@
   — **4 passed**; `ci-venv\Scripts\python.exe scripts/pin_check.py` — passed.
   `npm test --prefix frontend` — **21 passed**; `npm run build --prefix
   frontend` — passed. `git diff --check` passed.
-- **Known blocker:** GitHub CLI reports no authenticated host. Changes are not
-  pushed, and no GitHub Actions result can be confirmed from this environment.
-- **Next bounded task:** authenticate GitHub access, push this CI change, and
-  verify the resulting Actions run before claiming hosted CI is green.
+- The first pushed run (`8bdb59d`) found four checkout-specific failures:
+  three artifact hashes differed because Windows CRLF bytes were compared to
+  Linux LF checkouts, and one RAG test depended on an ignored local Chroma
+  index. Added explicit LF attributes and corrected hashes to the canonical
+  committed bytes; the RAG check now verifies the document corpus without
+  requiring a prebuilt local database. The four focused regressions pass.
+- **Next bounded task:** push these follow-up portability fixes and verify the
+  resulting GitHub Actions run; the first hosted run was not green.
 
 ## Dark-only theme/loading closeout (2026-12-12)
 

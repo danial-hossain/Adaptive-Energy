@@ -103,11 +103,11 @@
     "mpc_dro_robust": "battery_preserving"
   },
   "reproducibility": {
-    "source_configuration_sha256": "33dd54e69a0e896501a67af698c6cfdd8829399374abebf55c4ac8c7f35e4e3f",
-    "source_catalog_sha256": "f6e4d8668c9e0fc7cf2b16459ba9bbe5af0dcc60c129b700a9f2b5b62c00d043",
-    "selector_source_sha256": "3fef4941726b91821a299a84a8b280ceccbebb269ade9db53b55314d02da7d27",
-    "training_partition_sha256": "77b2eb6e598225ffd4483b817a214e1f1ff64a8f75948251a806688df6695ac4",
-    "heldout_partition_sha256": "91ebdab3fcaeb42daf203302fc71771f7662d9cb52004d3f9bcb0745dc6d8018",
+    "source_configuration_sha256": "29b2856254c0dc1beb2f3fcd11bb6436147a954f5c01730563fa4d87fb6d0f1c",
+    "source_catalog_sha256": "36d4c296bf31a134f2d32b4e79105ddbad308dc3c3b6008212df8fe4ba929cf5",
+    "selector_source_sha256": "562438f65aa95673a2bcf9e9d6f9728c207bf6d22f80ae98f7d0f8eba8e4b95a",
+    "training_partition_sha256": "2bc574ec0cf4f56b3172f2e426c75abe5d620a4756c5f7fdfb20a52e9e51d08e",
+    "heldout_partition_sha256": "ab54c466a81a1cf6f9a9ef4926ef56c742868edb9353dd23a41cba4df3f8119d",
     "software": {
       "python": "3.13.1",
       "numpy": "2.5.5",
@@ -121,8 +121,8 @@
       "scaler_fit_partition": "training episodes only"
     },
     "artifact_hashes": {
-      "training_data_json": "77b2eb6e598225ffd4483b817a214e1f1ff64a8f75948251a806688df6695ac4",
-      "heldout_data_json": "91ebdab3fcaeb42daf203302fc71771f7662d9cb52004d3f9bcb0745dc6d8018"
+      "training_data_json": "2bc574ec0cf4f56b3172f2e426c75abe5d620a4756c5f7fdfb20a52e9e51d08e",
+      "heldout_data_json": "ab54c466a81a1cf6f9a9ef4926ef56c742868edb9353dd23a41cba4df3f8119d"
     }
   },
   "limitations": [
