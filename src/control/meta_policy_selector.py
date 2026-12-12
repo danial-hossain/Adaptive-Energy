@@ -26,10 +26,10 @@ from src.simulation.data_loader import SimulationData, prepare_simulation_data
 from src.simulation.environment import MicrogridEnvironment
 from src.simulation.metrics import load_cost_config
 from src.simulation.config import load_simulation_config
+from src.results.meta_selector_summary import SUMMARY_PATH, load_meta_selector_summary
 
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS_DIR = ROOT / "results" / "meta_selector"
-SUMMARY_PATH = RESULTS_DIR / "summary.json"
 TRAINING_DATA_PATH = RESULTS_DIR / "training_data.json"
 CHECKPOINT_FREE_CONTROLLERS = (
     "zero_action",
@@ -134,16 +134,6 @@ class MetaPolicySelector:
             [row["label"] for row in rows],
             n_neighbors=payload.get("n_neighbors", 5),
         )
-
-
-def load_meta_selector_summary(path: str | Path = SUMMARY_PATH) -> dict:
-    """Load the committed, held-out experiment summary."""
-    payload = json.loads(Path(path).read_text(encoding="utf-8"))
-    if not isinstance(payload, dict) or payload.get("schema_version") != 1:
-        raise ValueError("Meta-selector summary has an unsupported schema.")
-    if not isinstance(payload.get("evaluation"), dict) or not isinstance(payload["evaluation"].get("strategies"), dict):
-        raise ValueError("Meta-selector summary is missing its evaluation strategy metrics.")
-    return payload
 
 
 def _synthetic_episode(episode_id: int, seed: int, horizon_hours: int, extractor: AdaptivePolicySelector):

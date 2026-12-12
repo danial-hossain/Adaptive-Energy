@@ -1275,10 +1275,16 @@ class APIRequestHandler(BaseHTTPRequestHandler):
         self.send_json(traj)
 
     def handle_meta_selector_results(self):
-        from src.control.meta_policy_selector import load_meta_selector_summary
-
         try:
+            from src.results.meta_selector_summary import load_meta_selector_summary
+
             summary = load_meta_selector_summary()
+        except ImportError:
+            self.send_json({
+                "status": "unavailable",
+                "error": "Meta-selector results are unavailable because the lightweight results loader could not be imported.",
+            }, status=503)
+            return
         except FileNotFoundError:
             self.send_json({"status": "unavailable", "error": "Meta-selector results have not been generated."}, status=503)
             return

@@ -105,7 +105,7 @@
   "reproducibility": {
     "source_configuration_sha256": "29b2856254c0dc1beb2f3fcd11bb6436147a954f5c01730563fa4d87fb6d0f1c",
     "source_catalog_sha256": "36d4c296bf31a134f2d32b4e79105ddbad308dc3c3b6008212df8fe4ba929cf5",
-    "selector_source_sha256": "562438f65aa95673a2bcf9e9d6f9728c207bf6d22f80ae98f7d0f8eba8e4b95a",
+    "selector_source_sha256": "d019b47b57a53ccb8b3644fdc080c60deedc1953abad0ba85c51000fb4029af1",
     "training_partition_sha256": "2bc574ec0cf4f56b3172f2e426c75abe5d620a4756c5f7fdfb20a52e9e51d08e",
     "heldout_partition_sha256": "ab54c466a81a1cf6f9a9ef4926ef56c742868edb9353dd23a41cba4df3f8119d",
     "software": {

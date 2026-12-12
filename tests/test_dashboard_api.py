@@ -138,6 +138,34 @@ def test_meta_selector_results_endpoint_exposes_synthetic_evaluation(monkeypatch
     assert "meta_knn" in payload["data"]["evaluation"]["strategies"]
 
 
+def test_meta_selector_import_error_returns_service_unavailable(monkeypatch):
+    from src.assistant.mcp_server import get_meta_selector_results
+
+    handler = APIRequestHandler.__new__(APIRequestHandler)
+    response = {}
+    monkeypatch.setattr(
+        handler,
+        "send_json",
+        lambda value, status=200: response.update({"body": value, "status": status}),
+    )
+    real_import = builtins.__import__
+
+    def reject_summary_loader(name, *args, **kwargs):
+        if name == "src.results.meta_selector_summary":
+            raise ImportError("results loader unavailable")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", reject_summary_loader)
+    handler.handle_meta_selector_results()
+    assert response["status"] == 503
+    assert response["body"]["status"] == "unavailable"
+    assert "lightweight results loader" in response["body"]["error"]
+
+    result = get_meta_selector_results()
+    assert result["status"] == "unavailable"
+    assert "lightweight results loader" in result["error"]
+
+
 def test_assistant_status_does_not_import_optional_research_dependencies(monkeypatch):
     from src.assistant.energy_assistant import OLLAMA_SERVICE
 

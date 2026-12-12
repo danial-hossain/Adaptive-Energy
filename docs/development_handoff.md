@@ -1,5 +1,37 @@
 # Development Handoff
 
+## Hosted meta-selector runtime and populated data charts (2026-12-12)
+
+- Confirmed the live 500 was caused by importing
+  `src.control.meta_policy_selector` in the request handler: Python first ran
+  `src.control.__init__`, which eagerly imported the GNN-MPC module and
+  PyTorch. Moved the validated summary reader to the stdlib-only
+  `src.results.meta_selector_summary`; retained the old import as a
+  compatibility re-export and refreshed the source/provenance hashes only.
+- Made `src.control` and `src.evaluation` exports lazy. This also prevents
+  request-time controller-registry imports from loading torch or matplotlib.
+  The dashboard endpoint and MCP tool now use the light reader and return an
+  explicit unavailable response if its import fails.
+- Added a fresh-process regression test that blocks torch, matplotlib,
+  stable-baselines3, and torch-geometric imports, exercises the HTTP route and
+  MCP tool, and runs as an explicit CI step. Added a recorded battery-SOC chart
+  only when uploaded data contains SOC; the default no-source onboarding
+  behavior is unchanged.
+- Verification:
+  `.\.venv\Scripts\python.exe -m pytest tests -q -p no:cacheprovider --strict-markers -ra --tb=no`
+  — **1,278 passed, 33 Colab-artifact skips, 0 failures**;
+  `npm test --prefix frontend` — **21 passed**;
+  `npm run build --prefix frontend` — **passed**.
+- A fresh Python 3.13.1 venv installed only `requirements-render.txt`;
+  `pip check` passed and torch/matplotlib/stable-baselines3/torch-geometric
+  were absent. With `PYTHON_DOTENV_DISABLED=1`, `scripts/start_render.py`
+  served `GET /api/meta-selector/results` as HTTP 200 with status `success`.
+  Local Playwright used the app's built-in example CSV and rendered energy
+  trend and battery-SOC charts with 0 page errors; it did not change defaults.
+- **Next bounded task:** push the code fix, verify the live endpoint after
+  Render redeploy, then capture the live Smart control, Energy use, and Battery
+  storage screenshots and update their capture records/contact sheet.
+
 ## GitHub Actions CI reliability (2026-12-12)
 
 - Added `requirements-ci.txt` with the CPU-only PyTorch index and test/runtime

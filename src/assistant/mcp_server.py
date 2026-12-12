@@ -388,10 +388,18 @@ def get_adaptive_policy_results() -> Dict[str, Any]:
 
 def get_meta_selector_results() -> Dict[str, Any]:
     """Get held-out synthetic evaluation results for the learned k-NN meta-policy selector."""
-    from src.control.meta_policy_selector import load_meta_selector_summary
-
     try:
+        from src.results.meta_selector_summary import load_meta_selector_summary
+
         summary = load_meta_selector_summary()
+    except ImportError:
+        return _tool_result(
+            "unavailable",
+            None,
+            "results/meta_selector/summary.json",
+            True,
+            "Meta-selector results are unavailable because the lightweight results loader could not be imported.",
+        )
     except FileNotFoundError:
         return _tool_result(
             "unavailable",
