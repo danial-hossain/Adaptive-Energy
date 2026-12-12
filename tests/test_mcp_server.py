@@ -101,6 +101,9 @@ def test_mcp_battery_status(monkeypatch):
     assert status["data"]["soc_limits"]["max_soc"] == 0.90
 
 
+@pytest.mark.requires_colab_artifacts(
+    "results/part8_comparative_benchmark/test_evaluation/test_benchmark_results.json"
+)
 def test_mcp_controller_comparison_test_partition():
     res = get_controller_comparison(partition="test")
     assert res["partition"].startswith("test")

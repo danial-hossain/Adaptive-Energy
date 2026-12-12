@@ -43,18 +43,27 @@ def test_audit_excess_power_limit_clamping() -> None:
     assert res.test_case_id == "REL-05-POWER-LIMIT-CLAMPING"
 
 
+@pytest.mark.requires_colab_artifacts(
+    split_partitions=("train", "validation", "test")
+)
 def test_audit_controller_fallback_to_idle() -> None:
     res = audit_controller_fallback_to_idle()
     assert res.safe_fallback_verified is True
     assert res.test_case_id == "REL-06-CONTROLLER-IDLE-FALLBACK"
 
 
+@pytest.mark.requires_colab_artifacts(
+    split_partitions=("train", "validation", "test")
+)
 def test_run_all_reliability_audits() -> None:
     results = run_all_reliability_audits()
     assert len(results) == 6
     assert all(r.safe_fallback_verified for r in results)
 
 
+@pytest.mark.requires_colab_artifacts(
+    split_partitions=("train", "validation", "test")
+)
 def test_warmup_state_isolation() -> None:
     """Verify that warm-up steps do not alter initial state, SOC, index, or replay outcomes."""
     from pathlib import Path

@@ -1,5 +1,6 @@
 # Adaptive Energy Brain
 
+[![CI](https://github.com/danial-hossain/Adaptive-Energy/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/danial-hossain/Adaptive-Energy/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![License](https://img.shields.io/badge/license-TBD-lightgrey)](#license)

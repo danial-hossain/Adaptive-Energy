@@ -33,6 +33,15 @@ def make_dummy_observation(step: int, soc: float = 0.5) -> AgentObservation:
     )
 
 
+@pytest.mark.requires_colab_artifacts(
+    "data/processed/splits_hypothetical_campus_v1/preprocessing.json",
+    any_of=(
+        (
+            r"E:\AdaptiveEnergyBrainStorage\checkpoints\part5_9-colab-20261111T172326Z\best.pt",
+            "checkpoints/part5_9-colab-20261111T172326Z/best.pt",
+        ),
+    ),
+)
 def test_cvar_controller_initialization_and_reset():
     controller = CVaRRiskAwareMPCController()
     assert controller.config.version == 1
@@ -43,6 +52,15 @@ def test_cvar_controller_initialization_and_reset():
     assert len(controller.step_diagnostics) == 0
 
 
+@pytest.mark.requires_colab_artifacts(
+    "data/processed/splits_hypothetical_campus_v1/preprocessing.json",
+    any_of=(
+        (
+            r"E:\AdaptiveEnergyBrainStorage\checkpoints\part5_9-colab-20261111T172326Z\best.pt",
+            "checkpoints/part5_9-colab-20261111T172326Z/best.pt",
+        ),
+    ),
+)
 def test_cvar_controller_select_action_physical_limits():
     controller = CVaRRiskAwareMPCController(override_lambda=2.0)
     obs = make_dummy_observation(step=0, soc=0.5)

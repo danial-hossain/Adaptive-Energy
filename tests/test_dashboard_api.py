@@ -10,6 +10,9 @@ def test_api_data_source_loads_registry():
     assert "mpc_gnn_transformer" in reg
     assert reg["mpc_gnn_transformer"]["causality"] == "strictly_causal"
 
+@pytest.mark.requires_colab_artifacts(
+    "results/part8_comparative_benchmark/test_evaluation/test_benchmark_results.json"
+)
 def test_api_data_source_loads_test_benchmark():
     test_res = DATA_SOURCE.get_test_benchmark()
     assert test_res.get("all_succeeded") is True
@@ -19,6 +22,9 @@ def test_api_data_source_loads_test_benchmark():
     gnn_m = results["mpc_gnn_transformer"]["metrics"]
     assert gnn_m["inventory_adjusted_cost_usd"] == pytest.approx(36532.73, abs=0.01)
 
+@pytest.mark.requires_colab_artifacts(
+    "results/part8_comparative_benchmark/benchmark_table.json"
+)
 def test_api_data_source_loads_val_benchmark():
     val_res = DATA_SOURCE.get_val_benchmark()
     assert len(val_res) == 7
@@ -26,6 +32,9 @@ def test_api_data_source_loads_val_benchmark():
     gnn_val = val_res["mpc_gnn_transformer"]["metrics"]
     assert gnn_val["inventory_adjusted_cost_usd"] == pytest.approx(43702.87, abs=0.01)
 
+@pytest.mark.requires_colab_artifacts(
+    "results/part8_comparative_benchmark/test_evaluation/mpc_gnn_transformer/hourly_records.json"
+)
 def test_api_data_source_loads_hourly_records():
     hourly = DATA_SOURCE.get_hourly_records("mpc_gnn_transformer", partition="test")
     assert hourly is not None

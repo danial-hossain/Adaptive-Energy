@@ -225,6 +225,11 @@ class TestComparativeRunnerAndSafety:
         with pytest.raises(ValueError, match="Unknown or unsupported partition"):
             reproduce_controller_replay("zero_action", partition="eval_split_xyz")
 
+    @pytest.mark.requires_colab_artifacts(
+        "results/part8_comparative_benchmark/zero_action/summary.json",
+        "results/part8_comparative_benchmark/price_aware_continuous/summary.json",
+        "results/part8_comparative_benchmark/price_aware_discrete/summary.json",
+    )
     def test_import_historical_benchmark(self):
         """Importing historical benchmark loads authoritative adjusted cost for primary controllers."""
         for cid in ["zero_action", "price_aware_continuous", "price_aware_discrete"]:
@@ -241,6 +246,9 @@ class TestComparativeRunnerAndSafety:
             ("price_aware_continuous", 43645.30),
             ("price_aware_discrete", 43632.76),
         ],
+    )
+    @pytest.mark.requires_colab_artifacts(
+        split_partitions=("train", "validation", "test")
     )
     def test_rule_based_deterministic_replay_parity(
         self, controller_id: str, expected_adj_cost: float

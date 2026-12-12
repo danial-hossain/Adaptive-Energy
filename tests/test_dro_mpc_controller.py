@@ -32,6 +32,15 @@ def make_dummy_observation(step: int, soc: float = 0.5) -> AgentObservation:
     )
 
 
+@pytest.mark.requires_colab_artifacts(
+    "data/processed/splits_hypothetical_campus_v1/preprocessing.json",
+    any_of=(
+        (
+            r"E:\AdaptiveEnergyBrainStorage\checkpoints\part5_9-colab-20261111T172326Z\best.pt",
+            "checkpoints/part5_9-colab-20261111T172326Z/best.pt",
+        ),
+    ),
+)
 def test_dro_controller_initialization_and_reset():
     controller = DistributionallyRobustMPCController(override_epsilon=0.5)
     assert controller.epsilon == 0.5
@@ -43,6 +52,15 @@ def test_dro_controller_initialization_and_reset():
     assert controller._latest_record is None
 
 
+@pytest.mark.requires_colab_artifacts(
+    "data/processed/splits_hypothetical_campus_v1/preprocessing.json",
+    any_of=(
+        (
+            r"E:\AdaptiveEnergyBrainStorage\checkpoints\part5_9-colab-20261111T172326Z\best.pt",
+            "checkpoints/part5_9-colab-20261111T172326Z/best.pt",
+        ),
+    ),
+)
 def test_dro_controller_select_action_physical_limits():
     sim_cfg = load_simulation_config()
     controller = DistributionallyRobustMPCController(override_epsilon=1.0)
@@ -63,6 +81,15 @@ def test_dro_controller_select_action_physical_limits():
     assert diag.solve_time_seconds > 0.0
 
 
+@pytest.mark.requires_colab_artifacts(
+    "data/processed/splits_hypothetical_campus_v1/preprocessing.json",
+    any_of=(
+        (
+            r"E:\AdaptiveEnergyBrainStorage\checkpoints\part5_9-colab-20261111T172326Z\best.pt",
+            "checkpoints/part5_9-colab-20261111T172326Z/best.pt",
+        ),
+    ),
+)
 def test_dro_controller_epsilon_zero_recovers_nominal():
     controller = DistributionallyRobustMPCController(override_epsilon=0.0)
     obs = make_dummy_observation(step=0, soc=0.5)

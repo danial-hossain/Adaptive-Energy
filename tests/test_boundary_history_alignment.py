@@ -33,6 +33,11 @@ from src.simulation.environment import MicrogridEnvironment
 from src.simulation.state import AgentObservation
 
 
+pytestmark = pytest.mark.requires_colab_artifacts(
+    split_partitions=("train", "validation", "test")
+)
+
+
 def create_synthetic_hourly_observation(
     timestamp_utc: str,
     unique_id: int,
@@ -175,6 +180,10 @@ def test_seasonal_persistence_mpc_first_decision_history():
     assert diag.forecast_demand_kw[23] == 400.0 + (2000 % 100) * 2.0
 
 
+@pytest.mark.requires_colab_artifacts(
+    r"E:\AdaptiveEnergyBrainStorage\checkpoints\part5_9-colab-20261111T172326Z\best.pt",
+    "data/processed/splits_hypothetical_campus_v1/preprocessing.json",
+)
 def test_gnn_transformer_mpc_first_decision_history():
     """Verify GNN-Transformer MPC history lookback at first decision step."""
     val_tail, test_head, metadata = build_synthetic_boundary_fixture()
@@ -260,6 +269,10 @@ def test_one_shot_runner_safety_and_overwrite_protection():
         assert (tmp_path / "zero_action" / "summary.json").is_file()
 
 
+@pytest.mark.requires_colab_artifacts(
+    r"E:\AdaptiveEnergyBrainStorage\checkpoints\part5_9-colab-20261111T172326Z\best.pt",
+    "data/processed/splits_hypothetical_campus_v1/preprocessing.json",
+)
 def test_reproduce_controller_replay_test_partition_branch_with_synthetic_injection(monkeypatch):
     """Verify the actual partition='test' branch in reproduce_controller_replay() using synthetic injection."""
     from src.evaluation.comparative_runner import reproduce_controller_replay

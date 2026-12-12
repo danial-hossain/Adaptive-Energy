@@ -140,6 +140,9 @@ def test_2_future_validation_perturbations_cannot_change_current_decision(synthe
     assert action_base.requested_power_kw == pytest.approx(action_pert.requested_power_kw, abs=1e-6)
 
 
+@pytest.mark.requires_colab_artifacts(
+    split_partitions=("train", "validation", "test")
+)
 def test_3_training_validation_history_continuity():
     """3. Verify that training and validation partitions connect with strictly continuous hourly timestamps."""
     root = Path(__file__).resolve().parents[1] / "data" / "processed" / "splits_hypothetical_campus_v1"

@@ -1,5 +1,32 @@
 # Development Handoff
 
+## GitHub Actions CI reliability (2026-12-12)
+
+- Added `requirements-ci.txt` with the CPU-only PyTorch index and test/runtime
+  dependencies, including the missing `rank-bm25==0.2.2` used by RAG tests.
+  CI now uses Python 3.12 (matching `render.yaml`), caches pip, installs this
+  manifest, and runs the full suite with strict markers and visible failure
+  and skip totals. The eval, image-pin, and frontend gates remain enabled.
+- Added the shared `requires_colab_artifacts` marker and applied it to the 33
+  historical test cases requiring absent Colab-produced split, checkpoint, or
+  benchmark artifacts. Missing paths are reported as skips; present or
+  malformed artifacts still reach existing test assertions. Added focused
+  tests for required/alternative paths and split-manifest contents, and
+  documented why this checkout's baseline has 33 cases (not the 32 cited in
+  the request).
+- Fresh local venv verification (Python 3.13.1; Python 3.12 is not installed):
+  `ci-venv\Scripts\python.exe -m pytest tests -q -p no:cacheprovider -ra --strict-markers`
+  — **1,275 passed, 34 skipped (33 Colab artifacts), 0 failures, 0 errors,
+  3 warnings**. `python -m pip check` passed;
+  `ci-venv\Scripts\python.exe -m pytest tests/test_evals.py -q -p no:cacheprovider`
+  — **4 passed**; `ci-venv\Scripts\python.exe scripts/pin_check.py` — passed.
+  `npm test --prefix frontend` — **21 passed**; `npm run build --prefix
+  frontend` — passed. `git diff --check` passed.
+- **Known blocker:** GitHub CLI reports no authenticated host. Changes are not
+  pushed, and no GitHub Actions result can be confirmed from this environment.
+- **Next bounded task:** authenticate GitHub access, push this CI change, and
+  verify the resulting Actions run before claiming hosted CI is green.
+
 ## Dark-only theme/loading closeout (2026-12-12)
 
 - Removed the theme toggle and light-mode styling; the HTML critical path now

@@ -11,10 +11,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements-ci.txt
+            requirements.txt
+            requirements-ml.txt
+            requirements-optimization.txt
+            requirements-rl.txt
+            requirements-rl-training.txt
       - run: python -m pip install --upgrade pip
-      - run: python -m pip install -r requirements.txt
-      - run: python -m pytest tests -q -p no:cacheprovider
+      - run: python -m pip install -r requirements-ci.txt
+      - name: No new failures (artifact-dependent tests skip only when missing)
+        run: python -m pytest tests -q -p no:cacheprovider -ra --strict-markers
       - run: python -m pytest tests/test_evals.py -q -p no:cacheprovider
       - run: python scripts/pin_check.py
       - uses: actions/setup-node@v4

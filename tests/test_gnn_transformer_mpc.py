@@ -20,6 +20,10 @@ from src.simulation.renewables import SolarPV, WindGeneration
 ROOT = Path(__file__).resolve().parents[1]
 CHECKPOINT_PATH = Path(r"E:\AdaptiveEnergyBrainStorage\checkpoints\part5_9-colab-20261111T172326Z\best.pt")
 PREPROCESSING_PATH = ROOT / "data/processed/splits_hypothetical_campus_v1/preprocessing.json"
+pytestmark = pytest.mark.requires_colab_artifacts(
+    str(CHECKPOINT_PATH),
+    str(PREPROCESSING_PATH),
+)
 
 
 @pytest.fixture

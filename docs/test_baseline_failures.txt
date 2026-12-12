@@ -4,8 +4,20 @@ Command:
 .\.venv\Scripts\python.exe -m pytest tests -q -p no:cacheprovider --tb=no
 
 Result: 1,127 passed, 33 failed, 3 warnings in 124.10 seconds.
-The failures are artifact-dependent; the local checkout lacks the split,
-benchmark, and trained-checkpoint files required by these tests.
+The baseline recorded 33 failing test cases (including parametrized cases),
+all requiring split, benchmark, or trained-checkpoint files produced in Colab
+and absent from this checkout. This is one more case than the 32 cited in the
+CI task; the list below is the original pytest output and is the source of
+truth for the skip count.
+
+CI now applies the shared `requires_colab_artifacts` marker only to tests that
+consume those files. The marker checks each explicitly declared path and, for
+split bundles, the files listed by `split_manifest.json` (plus
+`preprocessing.json`). It skips only when a required file is absent; malformed
+or changed artifacts still reach the test and fail through the existing
+assertions and validation. When the artifacts are present locally, the marked
+tests run normally and every assertion remains active. Pytest prints both the
+failure count and skip count; a nonzero failure count fails the workflow.
 
 Failing test ids:
 tests/test_boundary_history_alignment.py::test_boundary_timestamps_and_simulator_step_semantics

@@ -30,6 +30,9 @@ ROOT = Path(__file__).resolve().parents[1]
 class TestResearchDashboard:
     """Tests for research dashboard generation and data integrity."""
 
+    @pytest.mark.requires_colab_artifacts(
+        "results/part8_comparative_benchmark/benchmark_table.json"
+    )
     def test_load_benchmark_data_integrity(self):
         """Loads validated benchmark data without missing fields."""
         data = load_benchmark_data()
@@ -52,6 +55,12 @@ class TestResearchDashboard:
         }
         assert expected_cids.issubset(cids)
 
+    @pytest.mark.requires_colab_artifacts(
+        "results/part8_comparative_benchmark/benchmark_table.json",
+        "results/part8_comparative_benchmark/mpc_gnn_transformer/hourly_records.json",
+        "results/part8_comparative_benchmark/price_aware_continuous/hourly_records.json",
+        "results/part7_4_gnn_mpc/matched_forecast_metrics_reconciled.json",
+    )
     def test_generate_figures(self, tmp_path):
         """Generates all 4 publication figures with valid png file sizes."""
         fig_dir = tmp_path / "figures"
@@ -71,6 +80,9 @@ class TestResearchDashboard:
             assert f.exists()
             assert f.stat().st_size > 15_000, f"Figure {f.name} too small: {f.stat().st_size} bytes"
 
+    @pytest.mark.requires_colab_artifacts(
+        "results/part8_comparative_benchmark/benchmark_table.json"
+    )
     def test_generate_dashboard_html(self, tmp_path):
         """Generates valid offline HTML with embedded JSON payload and all primary controllers."""
         html_file = tmp_path / "dashboard.html"
@@ -107,6 +119,13 @@ class TestResearchDashboard:
         assert "Strictly Causal" in content or "strictly_causal" in content
         assert "Noncausal Lookahead" in content or "noncausal_lookahead" in content
 
+    @pytest.mark.requires_colab_artifacts(
+        "results/part8_comparative_benchmark/benchmark_table.json",
+        "results/part8_comparative_benchmark/mpc_gnn_transformer/hourly_records.json",
+        "results/part8_comparative_benchmark/price_aware_continuous/hourly_records.json",
+        "results/part7_4_gnn_mpc/matched_forecast_metrics_reconciled.json",
+        "data/processed/splits_hypothetical_campus_v1/test",
+    )
     def test_read_only_safety_invariant(self, tmp_path):
         """Dashboard generation does not alter benchmark table or touch test data."""
         bench_table_before = (DEFAULT_BENCHMARK_DIR / "benchmark_table.json").read_text(encoding="utf-8")

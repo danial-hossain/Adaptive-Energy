@@ -1,0 +1,27 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+-r requirements.txt
+-r requirements-ml.txt
+-r requirements-optimization.txt
+-r requirements-rl.txt
+-r requirements-rl-training.txt
+
+# ChromaDB is needed by persistence tests; injected fake embedders keep model
+# downloads and sentence-transformers out of CI.
+mcp==2.3.0
+fastmcp-slim[client]==4.2.5
+fastapi==0.165.2
+httpx
+pydantic-ai-slim[mcp,openai,google]==2.80.0
+chromadb==1.5.9
+rank-bm25==0.2.2
+google-genai==2.34.0
+python-dotenv==1.2.4
+openai==3.66.0
+# Required by tests that import the project's Prefect flow during collection.
+prefect==3.9.8
+
+# Optional storage and graph packages exercised by the test suite.
+duckdb==1.4.3
+networkx==3.5
+pyarrow==21.0.0
